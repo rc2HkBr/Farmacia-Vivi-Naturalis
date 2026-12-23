@@ -9,7 +9,7 @@ const brlFormatter = new Intl.NumberFormat('pt-BR', {
 
 // Versão dos arquivos locais em /assets: muda a cada deploy para furar o cache
 // "immutable" de 1 ano quando uma imagem é trocada mantendo o mesmo nome.
-const ASSET_VERSION = (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 8);
+const ASSET_VERSION = (process.env.VERCEL_GIT_COMMIT_SHA || process.env.SOURCE_COMMIT || '').slice(0, 8);
 
 export function versionAssetUrl(url) {
   if (!ASSET_VERSION || typeof url !== 'string' || !url.startsWith('/assets/') || url.includes('?')) return url;

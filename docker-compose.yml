@@ -1,0 +1,58 @@
+# Loja + Postgres. Nenhuma porta é publicada: o acesso vem do proxy.
+#   Coolify (build pack "Docker Compose"): use este arquivo.
+#   VPS sem painel: some o docker-compose.vps.yml (Caddy com HTTPS).
+# Guia: docs/DEPLOY-VPS-COOLIFY.md
+services:
+  app:
+    build:
+      context: .
+      args:
+        CLIENT: ${CLIENT:-vivinaturalis}
+        VITE_MERCADOPAGO_PUBLIC_KEY: ${VITE_MERCADOPAGO_PUBLIC_KEY:-}
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      CLIENT: ${CLIENT:-vivinaturalis}
+      DATABASE_URL: postgres://loja:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}@db:5432/loja
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:?defina DATA_ENCRYPTION_KEY}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?defina PUBLIC_BASE_URL}
+      ADMIN_INITIAL_EMAIL: ${ADMIN_INITIAL_EMAIL:-}
+      ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:-}
+      ADMIN_INITIAL_TOTP_SECRET: ${ADMIN_INITIAL_TOTP_SECRET:-}
+      CRON_SECRET: ${CRON_SECRET:-}
+      MERCADOPAGO_ACCESS_TOKEN: ${MERCADOPAGO_ACCESS_TOKEN:-}
+      MERCADOPAGO_WEBHOOK_SECRET: ${MERCADOPAGO_WEBHOOK_SECRET:-}
+      SUPERFRETE_TOKEN: ${SUPERFRETE_TOKEN:-}
+      MELHOR_ENVIO_TOKEN: ${MELHOR_ENVIO_TOKEN:-}
+      NFE_PROVIDER: ${NFE_PROVIDER:-focusnfe}
+      NFE_API_TOKEN: ${NFE_API_TOKEN:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      STORE_WHATSAPP: ${STORE_WHATSAPP:-}
+      STORE_EMAIL: ${STORE_EMAIL:-}
+    expose:
+      - "3000"
+    volumes:
+      - uploads:/data/uploads
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: loja
+      POSTGRES_DB: loja
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U loja -d loja"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  uploads:
+  pgdata:

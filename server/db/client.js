@@ -1,4 +1,5 @@
 import pg from 'pg';
+import { resolveDbSsl } from './ssl.js';
 import { createInitialLocalState } from './localSeedData.js';
 
 const { Pool } = pg;
@@ -24,13 +25,12 @@ export function getSql() {
 
   if (!cachedPool) {
     const connectionString = process.env.DATABASE_URL.trim();
-    const isLocalhost = /localhost|127\.0\.0\.1/i.test(connectionString);
     cachedPool = new Pool({
       connectionString,
       max: Number(process.env.PG_POOL_MAX || 3),
       idleTimeoutMillis: 10000,
       connectionTimeoutMillis: 10000,
-      ssl: isLocalhost ? false : { rejectUnauthorized: false },
+      ssl: resolveDbSsl(connectionString),
     });
   }
   return cachedPool;

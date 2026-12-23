@@ -1,4 +1,5 @@
 import pg from 'pg';
+import { resolveDbSsl } from '../server/db/ssl.js';
 import { createInitialLocalState } from '../server/db/localSeedData.js';
 import { brand } from '../server/config/brand.js';
 
@@ -21,15 +22,26 @@ async function runSeed() {
     process.exit(1);
   }
 
-  const isLocalhost = /localhost|127\.0\.0\.1/i.test(databaseUrl);
   const pool = new Pool({
     connectionString: databaseUrl,
-    ssl: isLocalhost ? false : { rejectUnauthorized: false },
+    ssl: resolveDbSsl(databaseUrl),
   });
   const sql = async (text, params = []) => {
     const res = await pool.query(text, params);
     return res.rows;
   };
+
+  // Partida do container: só popula banco novo. Repetir o seed reescreveria
+  // textos de produtos e dados da loja já editados no painel.
+  if (process.argv.includes('--if-empty')) {
+    const [row] = await sql('SELECT COUNT(*)::int AS total FROM admin_users');
+    if (row.total > 0) {
+      console.log('Banco já populado; seed ignorado.');
+      await pool.end();
+      return;
+    }
+  }
+
   const data = createInitialLocalState();
   const s = data.store_settings;
 

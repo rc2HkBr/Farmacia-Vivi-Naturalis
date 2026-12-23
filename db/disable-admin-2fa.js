@@ -7,6 +7,7 @@
  * Depois, o login usa só a senha. Para reativar, entre no painel e gere um novo segredo.
  */
 import pg from 'pg';
+import { resolveDbSsl } from '../server/db/ssl.js';
 import { brand } from '../server/config/brand.js';
 
 const { Pool } = pg;
@@ -19,7 +20,7 @@ async function run() {
     process.exit(1);
   }
 
-  const pool = new Pool({ connectionString: databaseUrl, ssl: { rejectUnauthorized: false } });
+  const pool = new Pool({ connectionString: databaseUrl, ssl: resolveDbSsl(databaseUrl) });
   try {
     const result = await pool.query(
       `UPDATE admin_users SET totp_enabled = FALSE, totp_secret_encrypted = ''

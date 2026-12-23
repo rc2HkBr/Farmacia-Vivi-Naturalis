@@ -1,0 +1,23 @@
+# VPS sem Coolify: Caddy na frente, com certificado HTTPS automático.
+#   docker compose -f docker-compose.yml -f docker-compose.vps.yml up -d --build
+# Não use na Coolify: as portas 80 e 443 já são do proxy dela.
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      DOMAIN: ${DOMAIN:?defina DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

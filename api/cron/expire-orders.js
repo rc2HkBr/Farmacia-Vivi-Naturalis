@@ -12,7 +12,7 @@ export default async function handler(req, res) {
     if (auth !== `Bearer ${secret}`) {
       return sendJson(res, 401, { error: 'Não autorizado.' });
     }
-  } else if (process.env.VERCEL_ENV === 'production') {
+  } else if (process.env.VERCEL_ENV === 'production' || process.env.NODE_ENV === 'production') {
     return sendJson(res, 401, { error: 'CRON_SECRET obrigatório em produção.' });
   }
 

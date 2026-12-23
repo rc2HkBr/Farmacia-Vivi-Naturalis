@@ -10,6 +10,7 @@
  *   npx vercel env run -e production -- node db/create-admin.js
  */
 import pg from 'pg';
+import { resolveDbSsl } from '../server/db/ssl.js';
 import { hashPasswordScrypt } from '../server/services/adminAuth.js';
 import { brand } from '../server/config/brand.js';
 
@@ -60,7 +61,7 @@ async function run() {
     process.exit(1);
   }
 
-  const pool = new Pool({ connectionString: databaseUrl, ssl: { rejectUnauthorized: false } });
+  const pool = new Pool({ connectionString: databaseUrl, ssl: resolveDbSsl(databaseUrl) });
   try {
     const result = await pool.query(
       `INSERT INTO admin_users (name, email, password_hash, totp_secret_encrypted, totp_enabled, role, active)

@@ -6,6 +6,7 @@
  * Opcional: ADMIN_EMAIL (padrão: admin@<domínio do cliente>). Mínimo de 12 caracteres.
  */
 import pg from 'pg';
+import { resolveDbSsl } from '../server/db/ssl.js';
 import { hashPasswordScrypt } from '../server/services/adminAuth.js';
 import { brand } from '../server/config/brand.js';
 
@@ -33,7 +34,7 @@ async function run() {
     process.exit(1);
   }
 
-  const pool = new Pool({ connectionString: databaseUrl, ssl: { rejectUnauthorized: false } });
+  const pool = new Pool({ connectionString: databaseUrl, ssl: resolveDbSsl(databaseUrl) });
   try {
     const result = await pool.query(
       'UPDATE admin_users SET password_hash = $1 WHERE LOWER(email) = $2 AND active = TRUE RETURNING id, email',

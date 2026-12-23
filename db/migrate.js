@@ -1,8 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import pg from 'pg';
-
-const { Pool } = pg;
+import { resolveDbSsl } from '../server/db/ssl.js';
 
 for (const envFile of ['.env', '.env.local']) {
   if (typeof process.loadEnvFile === 'function') {
@@ -21,15 +20,16 @@ async function runMigrations() {
     process.exit(1);
   }
 
-  const isLocalhost = /localhost|127\.0\.0\.1/i.test(databaseUrl);
-  const pool = new Pool({
+  const client = new pg.Client({
     connectionString: databaseUrl,
-    ssl: isLocalhost ? false : { rejectUnauthorized: false },
+    ssl: resolveDbSsl(databaseUrl),
   });
-  const sql = async (text, params = []) => {
-    const res = await pool.query(text, params);
-    return res.rows;
-  };
+  await client.connect();
+  const sql = async (text, params = []) => (await client.query(text, params)).rows;
+  // Dois containers subindo juntos não aplicam a mesma migração em paralelo.
+  // A trava é liberada quando a conexão fecha.
+  await sql("SELECT pg_advisory_lock(hashtext('schema_migrations'))");
+
   const migrationsDir = path.resolve(process.cwd(), 'db/migrations');
   const files = (await fs.readdir(migrationsDir))
     .filter((f) => f.endsWith('.sql'))
@@ -66,15 +66,17 @@ async function runMigrations() {
       .map((s) => s.trim())
       .filter(Boolean);
 
+    // Tudo ou nada: uma falha não deixa a migração aplicada pela metade.
+    await sql('BEGIN');
     for (const stmt of statements) {
       await sql(stmt);
     }
-
     await sql('INSERT INTO schema_migrations (version) VALUES ($1)', [file]);
+    await sql('COMMIT');
     console.log(`  OK: ${file}`);
   }
 
-  await pool.end();
+  await client.end();
   console.log('Migrações concluídas com sucesso.');
 }
 

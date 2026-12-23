@@ -42,6 +42,8 @@ Testes:
 npm test
 ```
 
+Publicar em VPS ou Coolify: [docs/DEPLOY-VPS-COOLIFY.md](docs/DEPLOY-VPS-COOLIFY.md).
+
 ### Gerar mídia e assets
 
 ```bash
