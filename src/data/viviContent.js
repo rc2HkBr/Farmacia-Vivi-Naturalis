@@ -183,8 +183,8 @@ export const BLOG_POSTS = [
       'Entender a prescrição é o primeiro passo para um orçamento correto. Veja o que a farmacêutica analisa antes de responder.',
     date: '2026-11-24',
     readingTime: '3 min',
-    image: '/assets/products/cactinea-card.webp',
-    imageAlt: 'Cactinea manipulada pela Vivi Naturalis',
+    image: '/assets/products/pill-food-turbinado-com-siliciumax.webp',
+    imageAlt: 'Cápsulas manipuladas pela Vivi Naturalis',
     imagePosition: 'center 34%',
     paragraphs: [
       'O orçamento de uma fórmula não é apenas multiplicar quantidade por preço. Antes de responder, a farmacêutica precisa entender o que foi prescrito, em qual forma farmacêutica e por quanto tempo.',
@@ -201,8 +201,8 @@ export const BLOG_POSTS = [
       'Fotografe, confira os dados e envie pelo canal certo. Um guia simples para agilizar seu orçamento sem expor informações desnecessárias.',
     date: '2026-11-18',
     readingTime: '3 min',
-    image: '/assets/products/serum-vitamina-c-card.webp',
-    imageAlt: 'Sérum de vitamina C da Vivi Naturalis',
+    image: '/assets/products/serum-pele-de-porcelana-ghk-cu.webp',
+    imageAlt: 'Sérum Pele de Porcelana GHK-Cu da Vivi Naturalis',
     imagePosition: 'center 34%',
     paragraphs: [
       'Antes de fotografar a receita, apoie o papel em uma superfície plana e procure uma luz uniforme. Verifique se o nome, a data, a assinatura e todas as informações da fórmula estão legíveis.',

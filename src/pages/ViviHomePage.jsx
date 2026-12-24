@@ -215,7 +215,7 @@ export function ViviHomePage({ onOpenCart }) {
   const heroProductImage =
     heroProduct?.images?.[0]?.url_full ||
     heroProduct?.images?.[0]?.url_card ||
-    '/assets/products/morosil-full.webp';
+    '/assets/products/shake-morosil-full.webp';
   const heroProductName = heroProduct?.name || 'Morosil';
   const heroProductPrice = heroProduct ? formatBRL(heroProduct.min_price_cents) : 'R$ 119,90';
   const whatsappHref = brandHelpers.whatsappLink(
@@ -422,13 +422,13 @@ export function ViviHomePage({ onOpenCart }) {
         <div className="container vivi-diff__inner">
           <div className="vivi-diff__media vivi-diff__media--products">
             <div className="vivi-diff__product vivi-diff__product--a">
-              <img src="/assets/products/morosil-full.webp" alt="Morosil em cápsulas" loading="lazy" />
+              <img src="/assets/products/pill-food-turbinado-com-siliciumax.webp" alt="Pill Food em cápsulas" loading="lazy" />
             </div>
             <div className="vivi-diff__product vivi-diff__product--b">
-              <img src="/assets/products/serum-vitamina-c-full.webp" alt="Sérum de vitamina C" loading="lazy" />
+              <img src="/assets/products/serum-pele-de-porcelana-ghk-cu.webp" alt="Sérum Pele de Porcelana GHK-Cu" loading="lazy" />
             </div>
             <div className="vivi-diff__product vivi-diff__product--c">
-              <img src="/assets/products/floral-rescue-full.webp" alt="Floral Rescue" loading="lazy" />
+              <img src="/assets/products/sabonete-liquido-camomila-e-babosa.webp" alt="Sabonete líquido de camomila e babosa" loading="lazy" />
             </div>
             <span className="vivi-diff__badge">Manipulação própria</span>
           </div>

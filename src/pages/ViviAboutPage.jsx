@@ -103,7 +103,7 @@ export function ViviAboutPage() {
               />
             </div>
             <div className="vivi-about-hero__product">
-              <img src="/assets/products/morosil-full.webp" alt="" width="360" height="450" />
+              <img src="/assets/products/pill-food-turbinado-com-siliciumax.webp" alt="" width="360" height="450" />
             </div>
             <span className="vivi-about-hero__seal">
               <IconHeart /> Manipulação própria
@@ -141,8 +141,8 @@ export function ViviAboutPage() {
         <div className="vivi-about-story__visual">
           <div className="vivi-about-story__card">
             <img
-              src="/assets/products/serum-vitamina-c-full.webp"
-              alt="Sérum de vitamina C da Vivi Naturalis"
+              src="/assets/products/serum-pele-de-porcelana-ghk-cu.webp"
+              alt="Sérum Pele de Porcelana GHK-Cu da Vivi Naturalis"
               width="600"
               height="750"
               loading="lazy"

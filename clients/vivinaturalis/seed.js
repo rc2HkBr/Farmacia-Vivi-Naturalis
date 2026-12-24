@@ -16,6 +16,11 @@ const IMG = (slug) => ({
   full: `/assets/products/${slug}-full.webp`,
 });
 
+// Só foto de verdade no catálogo: sem foto, o produto mostra "Foto em breve"
+// até a equipe enviar a dela pelo painel (Fotos em lote por SKU).
+const CAMPAIGN_PHOTOS = new Set(['progo', 'creatina-clonapure']);
+const REAL_PHOTOS = new Set([...CAMPAIGN_PHOTOS, 'shake-morosil', 'serum-ghk-cu', 'serum-veneno-de-cobra']);
+
 function variant(id, sku, packaging, size, price, cost, stock, extra = {}) {
   return {
     id,
@@ -1097,11 +1102,12 @@ export function createCatalog() {
   const product_images = [];
   let imgId = 1;
   for (const p of products) {
-    const art = IMG(p.slug);
+    const color_name = p.variants[0]?.color_name || '';
+    const art = IMG(REAL_PHOTOS.has(p.slug) ? p.slug : 'sem-foto');
     product_images.push({
       id: imgId++,
       product_id: p.id,
-      color_name: p.variants[0]?.color_name || '',
+      color_name,
       view_type: 'frente',
       url_thumb: art.thumb,
       url_card: art.card,
@@ -1109,17 +1115,17 @@ export function createCatalog() {
       alt_text: `${p.name} — ${brand.name}`,
       sort_order: 1,
     });
-    // segunda foto: render 3D de estúdio em alta, por outro ângulo (verso do rótulo)
-    const render = IMG(`${p.slug}-render`);
+    if (!CAMPAIGN_PHOTOS.has(p.slug)) continue;
+    const campaign = IMG(`${p.slug}-campanha`);
     product_images.push({
       id: imgId++,
       product_id: p.id,
-      color_name: p.variants[0]?.color_name || '',
-      view_type: 'render 3D',
-      url_thumb: render.thumb,
-      url_card: render.card,
-      url_full: render.full,
-      alt_text: `${p.name} — render 3D da embalagem`,
+      color_name,
+      view_type: 'detalhe',
+      url_thumb: campaign.thumb,
+      url_card: campaign.card,
+      url_full: campaign.full,
+      alt_text: `${p.name} — campanha ${brand.name}`,
       sort_order: 2,
     });
   }

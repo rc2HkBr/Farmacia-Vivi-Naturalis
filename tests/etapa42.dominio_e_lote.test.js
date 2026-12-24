@@ -175,3 +175,25 @@ test('Produto — só é apresentado como manipulado o que a farmácia manipula'
   assert.equal(flag({ product_kind: 'industrializado', manipulation_days: 0 }), false);
   assert.equal(flag({}), true);
 });
+
+test('Catálogo Vivi — só usa foto que existe, sem render 3D', () => {
+  const { products, product_images: images } = createCatalog();
+  const publicDir = new URL('../clients/vivinaturalis/public', import.meta.url).pathname;
+  for (const p of products) assert.ok(images.some((i) => i.product_id === p.id), p.slug);
+  for (const img of images) {
+    assert.doesNotMatch(`${img.view_type} ${img.url_full}`, /render/);
+    for (const url of [img.url_thumb, img.url_card, img.url_full]) assert.ok(fs.existsSync(publicDir + url), url);
+  }
+  assert.equal(vivi.copy.productViewer3d, false);
+  assert.equal(vivi.copy.showcase3d, undefined);
+});
+
+test('Lote — troca de imagem aponta para arquivos do site e cobre todos os renders', () => {
+  const lote = readLotes('vivinaturalis').find((l) => l.id === '2026-12-fotos-reais');
+  const dir = new URL('../clients/vivinaturalis/public/assets/products/', import.meta.url).pathname;
+  for (const { from, to } of lote.images) {
+    assert.ok(!fs.existsSync(`${dir}${from}-full.webp`), `${from} ainda está no site`);
+    if (to) for (const size of ['thumb', 'card', 'full']) assert.ok(fs.existsSync(`${dir}${to}-${size}.webp`), to);
+  }
+  assert.equal(lote.images.filter((i) => i.from.endsWith('-render')).length, 23);
+});

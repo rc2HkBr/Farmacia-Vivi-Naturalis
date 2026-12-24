@@ -119,6 +119,20 @@ export async function importLote(tx, lote) {
     photos = rows.length;
   }
 
+  // Troca ou retira imagem do próprio site. Foto enviada pelo painel tem outra URL e fica.
+  const asset = (name, size) => `/assets/products/${name}-${size}.webp`;
+  for (const { from, to, view_type: view } of lote.images ?? []) {
+    const rows = to
+      ? await tx(
+          `UPDATE product_images SET url_thumb = $1, url_card = $2, url_full = $3,
+             view_type = COALESCE($4, view_type), alt_text = replace(alt_text, 'render 3D da embalagem', 'campanha')
+           WHERE url_full = $5 RETURNING id`,
+          [asset(to, 'thumb'), asset(to, 'card'), asset(to, 'full'), view ?? null, asset(from, 'full')]
+        )
+      : await tx('DELETE FROM product_images WHERE url_full = $1 RETURNING id', [asset(from, 'full')]);
+    photos += rows.length;
+  }
+
   // Só libera o que ainda está oculto e com o preço do cadastro. Não mexe no estoque.
   let released = 0;
   for (const { sku, from, to } of lote.release?.products ?? []) {

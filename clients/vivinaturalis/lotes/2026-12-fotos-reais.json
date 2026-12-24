@@ -1,0 +1,172 @@
+{
+  "id": "2026-12-fotos-reais",
+  "note": "Tira os renders 3D do catalogo. Produto sem foto real mostra \"Foto em breve\".",
+  "images": [
+    {
+      "from": "metabolismo-ativo",
+      "to": "sem-foto"
+    },
+    {
+      "from": "termogenico-verde",
+      "to": "sem-foto"
+    },
+    {
+      "from": "serum-vitamina-c",
+      "to": "sem-foto"
+    },
+    {
+      "from": "gel-creme-hialuronico",
+      "to": "sem-foto"
+    },
+    {
+      "from": "shampoo-antiqueda",
+      "to": "sem-foto"
+    },
+    {
+      "from": "tonico-minoxidil",
+      "to": "sem-foto"
+    },
+    {
+      "from": "vitamina-d3-k2",
+      "to": "sem-foto"
+    },
+    {
+      "from": "imunidade-zinco",
+      "to": "sem-foto"
+    },
+    {
+      "from": "creatina-beta-alanina",
+      "to": "sem-foto"
+    },
+    {
+      "from": "pre-treino-natural",
+      "to": "sem-foto"
+    },
+    {
+      "from": "melatonina-magnesio",
+      "to": "sem-foto"
+    },
+    {
+      "from": "relax-passiflora",
+      "to": "sem-foto"
+    },
+    {
+      "from": "floral-rescue",
+      "to": "sem-foto"
+    },
+    {
+      "from": "homeopatia-ansiedade",
+      "to": "sem-foto"
+    },
+    {
+      "from": "morosil",
+      "to": "sem-foto"
+    },
+    {
+      "from": "cactinea",
+      "to": "sem-foto"
+    },
+    {
+      "from": "metabody",
+      "to": "sem-foto"
+    },
+    {
+      "from": "colageno-verisol",
+      "to": "sem-foto"
+    },
+    {
+      "from": "progo-render",
+      "to": "progo-campanha",
+      "view_type": "detalhe"
+    },
+    {
+      "from": "creatina-clonapure-render",
+      "to": "creatina-clonapure-campanha",
+      "view_type": "detalhe"
+    },
+    {
+      "from": "metabolismo-ativo-render",
+      "to": null
+    },
+    {
+      "from": "termogenico-verde-render",
+      "to": null
+    },
+    {
+      "from": "serum-vitamina-c-render",
+      "to": null
+    },
+    {
+      "from": "gel-creme-hialuronico-render",
+      "to": null
+    },
+    {
+      "from": "shampoo-antiqueda-render",
+      "to": null
+    },
+    {
+      "from": "tonico-minoxidil-render",
+      "to": null
+    },
+    {
+      "from": "vitamina-d3-k2-render",
+      "to": null
+    },
+    {
+      "from": "imunidade-zinco-render",
+      "to": null
+    },
+    {
+      "from": "creatina-beta-alanina-render",
+      "to": null
+    },
+    {
+      "from": "pre-treino-natural-render",
+      "to": null
+    },
+    {
+      "from": "melatonina-magnesio-render",
+      "to": null
+    },
+    {
+      "from": "relax-passiflora-render",
+      "to": null
+    },
+    {
+      "from": "floral-rescue-render",
+      "to": null
+    },
+    {
+      "from": "homeopatia-ansiedade-render",
+      "to": null
+    },
+    {
+      "from": "morosil-render",
+      "to": null
+    },
+    {
+      "from": "cactinea-render",
+      "to": null
+    },
+    {
+      "from": "metabody-render",
+      "to": null
+    },
+    {
+      "from": "colageno-verisol-render",
+      "to": null
+    },
+    {
+      "from": "shake-morosil-render",
+      "to": null
+    },
+    {
+      "from": "serum-ghk-cu-render",
+      "to": null
+    },
+    {
+      "from": "serum-veneno-de-cobra-render",
+      "to": null
+    }
+  ]
+}

@@ -3546,10 +3546,10 @@ html[data-client='vivinaturalis'] .vivi-diff__product {
 html[data-client='vivinaturalis'] .vivi-diff__media--products .vivi-diff__product img {
   width: 100%;
   height: 100%;
-  /* fotos 3D: produto inteiro, sobre o mesmo fundo de estúdio do render */
+  /* foto quadrada: produto inteiro, sobre o mesmo branco do fundo */
   object-fit: contain;
   object-position: center;
-  background: linear-gradient(180deg, #f7f2ea, #e6d9c6);
+  background: #fff;
 }
 
 html[data-client='vivinaturalis'] .vivi-diff__product--a {
