@@ -20,6 +20,8 @@ const IMG = (slug) => ({
 // até a equipe enviar a dela pelo painel (Fotos em lote por SKU).
 const CAMPAIGN_PHOTOS = new Set(['progo', 'creatina-clonapure']);
 const REAL_PHOTOS = new Set([...CAMPAIGN_PHOTOS, 'shake-morosil', 'serum-ghk-cu', 'serum-veneno-de-cobra']);
+// Foto só do produto; a foto com modelo de mesmo slug fica para a capa e as campanhas.
+const PRODUCT_ONLY_PHOTOS = { 'shake-morosil': 'shake-morosil-pote', 'serum-ghk-cu': 'serum-ghk-cu-frasco' };
 
 function variant(id, sku, packaging, size, price, cost, stock, extra = {}) {
   return {
@@ -1103,7 +1105,7 @@ export function createCatalog() {
   let imgId = 1;
   for (const p of products) {
     const color_name = p.variants[0]?.color_name || '';
-    const art = IMG(REAL_PHOTOS.has(p.slug) ? p.slug : 'sem-foto');
+    const art = IMG(REAL_PHOTOS.has(p.slug) ? PRODUCT_ONLY_PHOTOS[p.slug] || p.slug : 'sem-foto');
     product_images.push({
       id: imgId++,
       product_id: p.id,

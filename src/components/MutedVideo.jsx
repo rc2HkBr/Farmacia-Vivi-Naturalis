@@ -53,11 +53,25 @@ export function MutedVideo({
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video) return undefined;
     video.muted = true;
-    if (autoPlay) {
-      video.play?.().catch(() => {});
-    }
+    if (!autoPlay) return undefined;
+    // só toca enquanto aparece na tela: fora dela gastava bateria e internet à toa
+    let pausedByUs = true;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          if (pausedByUs) video.play?.().catch(() => {});
+          pausedByUs = false;
+        } else if (!video.paused) {
+          pausedByUs = true;
+          video.pause();
+        }
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
   }, [src, autoPlay]);
 
   const toggleSound = () => {
@@ -80,7 +94,6 @@ export function MutedVideo({
         src={src}
         poster={poster}
         controls={controls}
-        autoPlay={autoPlay}
         muted={muted}
         loop={loop}
         playsInline

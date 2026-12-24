@@ -212,9 +212,9 @@ export function ViviHomePage({ onOpenCart }) {
   const heroProductLink = heroProduct
     ? `/produto/${encodeURIComponent(heroProduct.slug)}`
     : '/produto/morosil';
+  // A capa mostra a Vivi com o shake; no catálogo, a foto é só do produto.
   const heroProductImage =
-    heroProduct?.images?.[0]?.url_full ||
-    heroProduct?.images?.[0]?.url_card ||
+    (heroProduct?.slug !== 'shake-morosil' && heroProduct?.images?.[0]?.url_full) ||
     '/assets/products/shake-morosil-full.webp';
   const heroProductName = heroProduct?.name || 'Morosil';
   const heroProductPrice = heroProduct ? formatBRL(heroProduct.min_price_cents) : 'R$ 119,90';
@@ -532,7 +532,7 @@ export function ViviHomePage({ onOpenCart }) {
           </Link>
         </div>
         {showcase.length ? (
-          <div className="product-grid">
+          <div className="product-grid product-grid--rail">
             {showcase.map((product) => (
               <ProductCard
                 key={product.id}

@@ -9,7 +9,16 @@ import brandPlugin from './clients/vitePlugin.js';
 function localApiPlugin() {
   return {
     name: 'local-api',
-    configureServer(server) {
+    async configureServer(server) {
+      // Mesmo catálogo do site no ar: aplica os lotes ao cadastro em memória.
+      // Import por URL: precisa ser a mesma instância que as rotas em api/ usam.
+      const load = (file) => import(pathToFileURL(path.resolve(process.cwd(), file)).href);
+      const { getLocalStore } = await load('server/db/client.js');
+      const { applyLotesToStore } = await load('server/db/localLotes.js');
+      const { readLotes } = await load('db/import-lotes.js');
+      const { resolveClientSlug } = await load('clients/registry.js');
+      applyLotesToStore(getLocalStore(), readLotes(resolveClientSlug(process.env)));
+
       server.middlewares.use(async (req, res, next) => {
         if (!req.url || !req.url.startsWith('/api/')) {
           return next();

@@ -147,8 +147,20 @@ export default {
     welcomeCoupon: 'PRIMEIRAVIVI',
     localCoupon: 'UNAI5',
     testimonials: [],
-    // Só foto de verdade: sem visualizador 3D na página do produto nem mostruário 3D na capa.
+    // Página do produto só com foto de verdade, sem visualizador 3D.
     productViewer3d: false,
+    // Vitrine 3D da capa: pote real do Shake Morosil, com o rótulo tirado da foto do produto.
+    showcase3d: [
+      {
+        slug: 'shake-morosil',
+        name: 'Shake Morosil',
+        badge: 'Carro-chefe da Vivi',
+        backdrop: '#cfe6cd',
+        glow: '#ffffff',
+        labelTexture: '/assets/3d/rotulo-shake-morosil.webp',
+        poster: '/assets/products/shake-morosil-pote-full.webp',
+      },
+    ],
     // Vídeo editado dos bastidores (reel da manipulação das gomas de colágeno)
     processVideo: {
       src: '/assets/video/fabricacao-gomas.mp4',

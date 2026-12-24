@@ -4,7 +4,7 @@ import { Shine } from '@animate-ui/react/primitives/effects/shine';
 import { apiClient } from '../api/client.js';
 import { navigate } from '../router.js';
 import { cartStore } from '../store/cart.js';
-import { formatBRL, showToast } from '../utils/format.js';
+import { diasUteis, formatBRL, showToast } from '../utils/format.js';
 import { brand, brandHelpers } from '../config/brand.js';
 
 let cachedBumps = null;
@@ -271,8 +271,8 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
             {maxManipulationDays > 0 ? (
               <div className="lead-time-box is-unai" style={{ fontSize: '0.8rem' }}>
                 <strong>Prazo de manipulação:</strong> fórmulas manipuladas ficam prontas em até{' '}
-                <strong>{maxManipulationDays} dia(s) útil(eis)</strong> após a confirmação do pedido,
-                antes do envio ou {brand.copy.pickupLabel ? brand.copy.pickupLabel.toLowerCase() : `retirada na ${brandHelpers.streetLine}`}.
+                <strong>{diasUteis(maxManipulationDays)}</strong> após a confirmação do pedido,
+                antes do envio ou {brand.copy.pickupLabel ? `${brand.copy.pickupLabel.charAt(0).toLowerCase()}${brand.copy.pickupLabel.slice(1)}` : `retirada na ${brandHelpers.streetLine}`}.
               </div>
             ) : null}
 
@@ -334,69 +334,49 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
                       }}
                     >
                       {Number(item.manipulation_days || 0) > 0
-                        ? `Manipulado em ${brand.address.city} (${item.manipulation_days} dia(s) útil(eis))`
+                        ? `Manipulado em ${brand.address.city} (${diasUteis(item.manipulation_days)})`
                         : item.stock_mode === 'pronta_entrega_unai'
                         ? `Disponível em ${brand.address.city} (0–1 dia útil)`
                         : `Envio em ${item.lead_time_min_days}–${item.lead_time_max_days} dias úteis`}
                     </div>
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        marginTop: '0.25rem',
-                      }}
-                    >
-                      <div
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          border: '1px solid var(--border-subtle)',
-                        }}
-                      >
-                        <button
+                    <div className="cart-item-actions">
+                      <div className="cart-qty">
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="sm"
+                          isIconOnly
                           className="qty-dec"
-                          aria-label="Diminuir quantidade"
-                          style={{ width: 30, height: 30, border: 0, background: 'transparent' }}
-                          onClick={() => cartStore.updateQuantity(item.variant_id, item.quantity - 1)}
+                          aria-label={`Diminuir quantidade de ${item.name}`}
+                          onPress={() => cartStore.updateQuantity(item.variant_id, item.quantity - 1)}
                         >
                           −
-                        </button>
-                        <span className="tabular-nums" style={{ padding: '0 0.5rem', fontSize: '0.85rem' }}>
-                          {item.quantity}
-                        </span>
-                        <button
+                        </Button>
+                        <span className="tabular-nums" aria-live="polite">{item.quantity}</span>
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="sm"
+                          isIconOnly
                           className="qty-inc"
-                          aria-label="Aumentar quantidade"
-                          style={{ width: 30, height: 30, border: 0, background: 'transparent' }}
-                          onClick={() => cartStore.updateQuantity(item.variant_id, item.quantity + 1)}
+                          aria-label={`Aumentar quantidade de ${item.name}`}
+                          onPress={() => cartStore.updateQuantity(item.variant_id, item.quantity + 1)}
                         >
                           +
-                        </button>
+                        </Button>
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                        <strong className="tabular-nums" style={{ fontSize: '0.9rem' }}>
-                          {formatBRL(item.price_cents * item.quantity)}
-                        </strong>
-                        <button
-                          type="button"
-                          className="remove-item"
-                          aria-label="Remover item"
-                          style={{
-                            border: 0,
-                            background: 'transparent',
-                            color: 'var(--text-secondary)',
-                            fontSize: '0.78rem',
-                            textDecoration: 'underline',
-                          }}
-                          onClick={() => cartStore.removeItem(item.variant_id)}
-                        >
-                          Remover
-                        </button>
-                      </div>
+                      <strong className="tabular-nums">{formatBRL(item.price_cents * item.quantity)}</strong>
                     </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="remove-item"
+                      aria-label={`Remover ${item.name}`}
+                      onPress={() => cartStore.removeItem(item.variant_id)}
+                    >
+                      Remover
+                    </Button>
                   </div>
                 </div>
               ))

@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Card, Chip } from '@heroui/react';
+import { Button, Card, Chip, ToggleButton } from '@heroui/react';
 import { calcPixCents, formatBRL, initAvatarGroupHover } from '../utils/format.js';
 import { Link } from './Link.jsx';
+import { navigate } from '../router.js';
 import { PageTransitionShared } from './PageTransition.jsx';
 import { brand } from '../config/brand.js';
 
@@ -54,7 +55,6 @@ export function ProductCard({
   }, [product.colors?.length]);
 
   const primaryImg = product.images?.[0] || {};
-  const altImg = product.images?.[1] || product.images?.[0] || {};
   const pixPrice = calcPixCents(product.min_price_cents, pixDiscountBps);
   const installmentPrice = Math.round(Number(product.min_price_cents || 0) / maxNoInterest);
   const compareAt = Number(product.compare_at_price_cents || 0);
@@ -68,6 +68,15 @@ export function ProductCard({
   );
   const isSoldOut = availableVariants.length === 0;
   const variantsForColor = (product.variants || []).filter((v) => v.color_name === selectedColor);
+
+  // no toque não há "passar o mouse": uma apresentação vai direto para a sacola,
+  // várias (ou receita obrigatória) abrem a página para a pessoa escolher
+  const addsDirectly =
+    availableVariants.length === 1 && !product.prescription_required && typeof onQuickAdd === 'function';
+  const handleTouchBuy = () => {
+    if (addsDirectly) onQuickAdd(product, availableVariants[0]);
+    else navigate(`/produto/${encodeURIComponent(product.slug)}`);
+  };
 
   const minLead = availableVariants.length
     ? Math.min(...availableVariants.map((v) => Number(v.lead_time_min_days)))
@@ -111,17 +120,6 @@ export function ProductCard({
         loading="lazy"
         decoding="async"
       />
-      {altImg.url_card && altImg.url_card !== primaryImg.url_card ? (
-        <img
-          className="product-card-img-alt"
-          src={altImg.url_card}
-          alt={altImg.alt_text || product.name}
-          width="600"
-          height="800"
-          loading="lazy"
-          decoding="async"
-        />
-      ) : null}
     </Link>
   );
 
@@ -153,17 +151,18 @@ export function ProductCard({
           {discountPct > 0 ? (
             <span className="product-discount-pill">-{discountPct}%</span>
           ) : null}
-          <button
-            type="button"
+          <ToggleButton
+            isIconOnly
+            size="sm"
             className={`product-fav-btn ${isFav ? 'is-fav' : ''}`}
             aria-label={isFav ? 'Remover dos favoritos' : 'Salvar nos favoritos'}
-            aria-pressed={isFav}
-            onClick={toggleFavorite}
+            isSelected={isFav}
+            onChange={toggleFavorite}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill={isFav ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M12 21s-7-4.5-9.5-8.5C.5 9.2 2.4 5 6.3 5c2.2 0 3.7 1.2 4.7 2.6C12 6.2 13.5 5 15.7 5 19.6 5 21.5 9.2 19.5 12.5 17 16.5 12 21 12 21Z" />
             </svg>
-          </button>
+          </ToggleButton>
         </div>
 
         {!isSoldOut ? (
@@ -173,23 +172,21 @@ export function ProductCard({
             {variantsForColor.map((v) => {
               const out = v.status !== 'disponivel' || Number(v.stock_qty) <= 0;
               return (
-                <button
+                <Button
                   key={v.id}
                   type="button"
+                  size="sm"
                   className="quick-size-btn"
                   data-quick-variant-id={v.id}
                   data-product-id={product.id}
-                  disabled={out}
-                  title={out ? 'Esgotado' : `Adicionar ${v.size}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    if (!out && typeof onQuickAdd === 'function') {
-                      onQuickAdd(product, v);
-                    }
+                  isDisabled={out}
+                  aria-label={out ? `${v.size} esgotado` : `Adicionar ${v.size}`}
+                  onPress={() => {
+                    if (typeof onQuickAdd === 'function') onQuickAdd(product, v);
                   }}
                 >
                   {v.size}
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -227,9 +224,23 @@ export function ProductCard({
           <div className="price-anchor-row">
             {compareAt > 0 ? <span className="price-compare">{formatBRL(compareAt)}</span> : null}
             <span className="product-price">{formatBRL(product.min_price_cents)}</span>
+            {!isSoldOut ? (
+              <Button
+                type="button"
+                variant="primary"
+                isIconOnly
+                className="card-buy-btn"
+                aria-label={addsDirectly ? `Adicionar ${product.name} à sacola` : `Escolher ${product.name}`}
+                onPress={handleTouchBuy}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+              </Button>
+            ) : null}
           </div>
           <div className="product-installment-hint">
-            ou {maxNoInterest}x de {formatBRL(installmentPrice)} sem juros
+            ou {maxNoInterest}x de {formatBRL(installmentPrice)} <span>sem juros</span>
           </div>
           {pixDiscountBps > 0 ? (
             <div className="product-pix-hint">

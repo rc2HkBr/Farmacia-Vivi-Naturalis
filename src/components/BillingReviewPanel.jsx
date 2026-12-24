@@ -457,7 +457,8 @@ export function BillingReviewPanel({ profile = null }) {
   const chargeIsDemo = !pendingOrder;
 
   useEffect(() => {
-    if (!ordersReady) return undefined;
+    // a cobrança de exemplo só abre se a pessoa pedir; a de verdade abre sozinha
+    if (!ordersReady || chargeIsDemo) return undefined;
     const key = `vivi-billing-review-${charge.id}`;
     try {
       if (sessionStorage.getItem(key) === '1') return undefined;

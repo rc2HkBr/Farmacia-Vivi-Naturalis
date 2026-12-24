@@ -34,7 +34,7 @@ function PromoMedia({ promo }) {
         autoPlay
         loop
         controls={false}
-        preload="auto"
+        preload="metadata"
         ariaLabel={promo.imageAlt || promo.title}
       />
     );

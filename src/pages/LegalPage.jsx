@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Button, Card } from '@heroui/react';
+import { Button, Card, Input, TextArea } from '@heroui/react';
 import { apiClient } from '../api/client.js';
 import { navigate } from '../router.js';
 import { renderSuccessCheckMarkup, triggerSuccessCheck } from '../utils/format.js';
@@ -187,14 +187,14 @@ export function LegalPage({ pageType = 'privacidade', settings = {} }) {
           Solicite acesso, exclusão/anonimização dos seus dados (respeitados os prazos legais de guarda sanitária/fiscal) ou cancelamento de comunicações promocionais:
         </p>
         <form id="lgpd-form" onSubmit={handleLgpdSubmit} style={{ display: 'grid', gap: '0.75rem' }}>
-          <input name="email" type="email" required className="field-control" placeholder="Seu e-mail de cadastro" />
-          <input name="cpf" className="field-control" placeholder="CPF (opcional)" />
+          <Input name="email" type="email" required className="field-control" placeholder="Seu e-mail de cadastro" />
+          <Input name="cpf" className="field-control" placeholder="CPF (opcional)" />
           <select name="request_type" className="field-control">
             <option value="revogacao_marketing">Cancelar e-mail marketing (imediato)</option>
             <option value="acesso">Solicitar cópia dos meus dados</option>
             <option value="exclusao">Solicitar exclusão / anonimização de dados</option>
           </select>
-          <textarea
+          <TextArea
             name="details"
             rows={2}
             className="field-control"

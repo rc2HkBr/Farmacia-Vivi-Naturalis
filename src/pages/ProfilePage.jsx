@@ -187,7 +187,7 @@ export function ProfilePage() {
           <MatrixLoader variant="scan" label="Carregando seu perfil…" />
         </Card>
       ) : (
-        <div style={{ display: 'grid', gap: '1.25rem' }}>
+        <div className={`account-sections${profile ? '' : ' is-guest'}`} style={{ display: 'grid', gap: '1.25rem' }}>
           {errorMsg ? (
             <Alert status="danger">
               <Alert.Indicator />

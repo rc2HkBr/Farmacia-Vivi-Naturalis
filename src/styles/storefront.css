@@ -776,15 +776,7 @@
   transform: scale(1.03);
 }
 
-.product-card-img-alt {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-}
 
-.product-card:hover .product-card-img-alt {
-  opacity: 1;
-}
 
 .product-card-badge {
   position: absolute;
@@ -3701,40 +3693,6 @@ html[data-client='vivinaturalis'] .billing-preview {
   text-underline-offset: 3px;
 }
 
-
-/* Botão flutuante de tema no celular (canto inferior esquerdo). */
-.theme-fab {
-  display: none;
-}
-
-@media (max-width: 768px) {
-  .theme-fab {
-    position: fixed;
-    left: 0.85rem;
-    bottom: calc(4.4rem + env(safe-area-inset-bottom, 0px));
-    z-index: 57;
-    display: grid;
-    place-items: center;
-    width: 46px;
-    height: 46px;
-    border: 1px solid var(--border-subtle);
-    border-radius: 999px;
-    background: var(--bg-elevated);
-    color: var(--text-primary);
-    box-shadow: 0 10px 24px -12px rgba(20, 58, 44, 0.5);
-    cursor: pointer;
-  }
-
-  .theme-fab:hover {
-    transform: translateY(-1px);
-  }
-
-  html[data-theme='dark'] .theme-fab {
-    border-color: rgba(255, 255, 255, 0.18);
-    background: #272521;
-    box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.65);
-  }
-}
 
 /* Menu mobile compacto: atalhos em grade + categorias/ajuda recolhidas. */
 .mobile-nav-panel {

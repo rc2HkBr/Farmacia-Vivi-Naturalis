@@ -11,6 +11,7 @@ import { applyPlaceholders } from '../clients/vitePlugin.js';
 import productOg from '../api/seo/product-og.js';
 import { createApp } from '../server/index.js';
 import { getLocalStore } from '../server/db/client.js';
+import { applyLotesToStore } from '../server/db/localLotes.js';
 import { saveAdminProduct } from '../server/services/adminService.js';
 import { sanitizeProductForPublic } from '../server/utils/formatters.js';
 import { buildLoteProduct, importLote, readLotes } from '../db/import-lotes.js';
@@ -186,7 +187,9 @@ test('Catálogo Vivi — só usa foto que existe, sem render 3D', () => {
     for (const url of [img.url_thumb, img.url_card, img.url_full]) assert.ok(fs.existsSync(publicDir + url), url);
   }
   assert.equal(vivi.copy.productViewer3d, false);
-  assert.equal(vivi.copy.showcase3d, undefined);
+  // A capa tem a vitrine 3D do Shake Morosil, com o rótulo real e a foto do pote enquanto carrega.
+  assert.deepEqual(vivi.copy.showcase3d.map((i) => i.slug), ['shake-morosil']);
+  for (const url of [vivi.copy.showcase3d[0].labelTexture, vivi.copy.showcase3d[0].poster]) assert.ok(fs.existsSync(publicDir + url), url);
 });
 
 test('Lote — troca de imagem aponta para arquivos do site e cobre todos os renders', () => {
@@ -197,6 +200,18 @@ test('Lote — troca de imagem aponta para arquivos do site e cobre todos os ren
     if (to) for (const size of ['thumb', 'card', 'full']) assert.ok(fs.existsSync(`${dir}${to}-${size}.webp`), to);
   }
   assert.equal(lote.images.filter((i) => i.from.endsWith('-render')).length, 23);
+});
+
+test('Lote — Shake Morosil e GHK-Cu usam a foto só do produto, no banco e no cadastro inicial', () => {
+  const lote = readLotes('vivinaturalis').find((l) => l.id === '2026-12-fotos-so-produto');
+  const dir = fileURLToPath(new URL('../clients/vivinaturalis/public/assets/products/', import.meta.url));
+  const { products, product_images: images } = createCatalog();
+  assert.deepEqual(lote.images.map((i) => i.from), ['shake-morosil', 'serum-ghk-cu']);
+  for (const { from, to } of lote.images) {
+    for (const size of ['thumb', 'card', 'full']) assert.ok(fs.existsSync(`${dir}${to}-${size}.webp`), to);
+    const { id } = products.find((p) => p.slug === from);
+    assert.equal(images.find((i) => i.product_id === id).url_full, `/assets/products/${to}-full.webp`);
+  }
 });
 
 test('Lote — oculta os produtos de demonstração sem apagar nada', () => {
@@ -219,4 +234,19 @@ test('Lote — estoque inicial só entra onde ainda está zerado', async () => {
   const update = calls.find((c) => c.text.startsWith('UPDATE product_variants'));
   assert.match(update.text, /AND stock_qty = 0/);
   assert.deepEqual(update.params, [2, 'VN-001']);
+});
+
+test('Loja local — aplica os lotes e mostra só produto com foto real', () => {
+  const store = applyLotesToStore({ ...createCatalog(), store_settings: {} }, readLotes('vivinaturalis'));
+  const live = store.products.filter((p) => p.active);
+  assert.equal(live.length, 97);
+  // o lote de estoque vem depois do que cadastra os produtos: nada fica esgotado num banco novo
+  assert.deepEqual(live.filter((p) => !p.variants.some((v) => v.stock_qty > 0)).map((p) => p.slug), []);
+  assert.equal(new Set(store.products.map((p) => p.id)).size, store.products.length);
+  for (const p of live) {
+    const images = store.product_images.filter((i) => i.product_id === p.id);
+    assert.ok(images.length, p.slug);
+    for (const img of images) assert.doesNotMatch(img.url_full, /sem-foto/, p.slug);
+  }
+  for (const slug of ['morosil', 'metabody', 'imunidade-zinco']) assert.ok(!live.some((p) => p.slug === slug), slug);
 });

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Accordion, Alert, Breadcrumbs, Button, Card, Chip, Modal } from '@heroui/react';
+import { Accordion, Alert, Breadcrumbs, Button, Card, Chip, Input, Modal, TextArea } from '@heroui/react';
+import { ChoiceChips } from '../components/ChoiceChips.jsx';
 import { AnimatedAccordionPanel } from '../components/AnimatedAccordion.jsx';
 import { PageTransitionShared } from '../components/PageTransition.jsx';
 import { PackageViewer3D } from '../components/vivi3d/PackageViewer3D.jsx';
@@ -15,6 +16,7 @@ import { brand, brandHelpers } from '../config/brand.js';
 import {
   bindErrorClearOnInput,
   calcPixCents,
+  diasUteis,
   formatBRL,
   showToast,
   swapTextState,
@@ -337,7 +339,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
             ) : null}
             <span className="rx-badge rx-badge--amber">{formLabel}</span>
             {product.manipulation_days > 0 ? (
-              <span className="rx-badge">Pronto em {product.manipulation_days} dia(s)</span>
+              <span className="rx-badge">Pronto em {diasUteis(product.manipulation_days)}</span>
             ) : null}
           </div>
 
@@ -373,24 +375,21 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
           {variantOptions.length > 1 ? (
             <div className="colatto-option-group">
               <span>Apresentação</span>
-              <div className="colatto-option-buttons">
-                {variantOptions.map((v) => {
+              <ChoiceChips
+                label="Apresentação"
+                size="md"
+                value={selectedVariant?.id}
+                onChange={handleSelectVariant}
+                options={variantOptions.map((v) => {
                   const out = v.status !== 'disponivel' || Number(v.stock_qty) <= 0;
-                  return (
-                    <button
-                      key={v.id}
-                      type="button"
-                      className={Number(v.id) === Number(selectedVariant?.id) ? 'is-active' : ''}
-                      disabled={out}
-                      aria-label={`${v.size}${out ? ' esgotado' : ''}`}
-                      onClick={() => handleSelectVariant(v.id)}
-                    >
-                      {v.size}
-                      {v.color_name && v.color_name !== 'Pote' ? ` · ${v.color_name}` : ''}
-                    </button>
-                  );
+                  return {
+                    value: v.id,
+                    label: `${v.size}${v.color_name && v.color_name !== 'Pote' ? ` · ${v.color_name}` : ''}`,
+                    disabled: out,
+                    ariaLabel: `${v.size}${out ? ' esgotado' : ''}`,
+                  };
                 })}
-              </div>
+              />
             </div>
           ) : null}
 
@@ -502,7 +501,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                 {!isManipulated
                   ? selectedVariant?.size || 'Ver rótulo'
                   : product.manipulation_days > 0
-                    ? `${product.manipulation_days} dia(s) útil(eis)`
+                    ? diasUteis(product.manipulation_days)
                     : 'Prazo sob consulta'}
               </span>
             </div>
@@ -526,7 +525,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
               Calcular entrega ou retirada
             </label>
             <form onSubmit={handleCepSubmit}>
-              <input
+              <Input
                 ref={cepFieldRef}
                 id="product-cep-input"
                 className="filter-input t-input"
@@ -540,11 +539,11 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                   setCepInputVal(d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d);
                 }}
               />
-              <button type="submit" id="product-cep-submit">
+              <Button type="submit" variant="primary" id="product-cep-submit">
                 <span ref={cepLabelRef} className="t-text-swap">
                   Calcular
                 </span>
-              </button>
+              </Button>
             </form>
             <p className="t-error-msg">Informe um CEP válido com 8 dígitos.</p>
             <div className="colatto-shipping-result">
@@ -663,14 +662,15 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
               </Accordion.Item>
             </Accordion>
 
-            <button
+            <Button
               type="button"
-              className="btn btn-outline"
-              style={{ justifySelf: 'start', fontSize: '0.78rem' }}
-              onClick={() => setInfoModalOpen(true)}
+              variant="outline"
+              size="sm"
+              style={{ justifySelf: 'start' }}
+              onPress={() => setInfoModalOpen(true)}
             >
               Ver informações {isManipulated ? 'da fórmula' : 'do produto'}
-            </button>
+            </Button>
           </div>
         </div>
       </article>
@@ -742,10 +742,10 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
             >
               <strong style={{ fontSize: '0.9rem' }}>Tem alguma dúvida sobre {isManipulated ? 'esta fórmula' : 'este produto'}?</strong>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem' }}>
-                <input name="customer_name" required className="filter-input" placeholder="Seu nome" />
-                <input name="customer_email" type="email" className="filter-input" placeholder="E-mail (opcional)" />
+                <Input name="customer_name" required className="filter-input" placeholder="Seu nome" />
+                <Input name="customer_email" type="email" className="filter-input" placeholder="E-mail (opcional)" />
               </div>
-              <textarea
+              <TextArea
                 name="question"
                 required
                 rows={2}

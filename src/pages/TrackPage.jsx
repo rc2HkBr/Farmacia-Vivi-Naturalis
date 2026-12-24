@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, Button, Card, Chip } from '@heroui/react';
+import { Alert, Button, Card, Chip, Input, TextArea } from '@heroui/react';
 import { apiClient } from '../api/client.js';
 import { formatBRL, showToast, swapTextState } from '../utils/format.js';
 import { MatrixLoader, TrackingResultSkeleton } from '../components/PageLoaders.jsx';
@@ -84,7 +84,7 @@ export function TrackPage() {
             <label htmlFor="tr-order" className="field-label">
               Número do pedido *
             </label>
-            <input
+            <Input
               id="tr-order"
               name="pedido"
               required
@@ -98,7 +98,7 @@ export function TrackPage() {
             <label htmlFor="tr-verify" className="field-label">
               CPF ou E-mail da compra *
             </label>
-            <input
+            <Input
               id="tr-verify"
               name="verificacao"
               required
@@ -253,8 +253,8 @@ export function TrackPage() {
                   <option value="2">2 estrelas — Regular</option>
                   <option value="1">1 estrela — Ruim</option>
                 </select>
-                <input name="title" className="field-control" placeholder="Título curto da avaliação" />
-                <textarea
+                <Input name="title" className="field-control" placeholder="Título curto da avaliação" />
+                <TextArea
                   name="comment"
                   required
                   rows={2}

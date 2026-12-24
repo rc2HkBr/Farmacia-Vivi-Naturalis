@@ -1,0 +1,8 @@
+{
+  "id": "2026-12-fotos-so-produto",
+  "note": "Troca a foto com modelo pela foto so do produto. Foto enviada pelo painel nao muda.",
+  "images": [
+    { "from": "shake-morosil", "to": "shake-morosil-pote" },
+    { "from": "serum-ghk-cu", "to": "serum-ghk-cu-frasco" }
+  ]
+}

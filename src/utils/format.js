@@ -601,3 +601,9 @@ export function buildWhatsAppTriageMessage({
   ];
   return lines.join('\n');
 }
+
+/** "1 dia útil", "3 dias úteis" */
+export function diasUteis(days) {
+  const n = Number(days) || 0;
+  return `${n} ${n === 1 ? 'dia útil' : 'dias úteis'}`;
+}

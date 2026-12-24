@@ -681,7 +681,7 @@ export function CheckoutPage({ settings = {} }) {
                     Pix Copia e Cola
                   </label>
                   <div className="ck-pix-copy-row">
-                    <input
+                    <Input
                       id="pix-copy-input"
                       className="field-control tabular-nums"
                       readOnly

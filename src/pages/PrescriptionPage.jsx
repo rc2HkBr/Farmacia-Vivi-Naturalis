@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { apiClient } from '../api/client.js';
-import { formatBRL, showToast } from '../utils/format.js';
-import { Button } from '@heroui/react';
+import { diasUteis, formatBRL, showToast } from '../utils/format.js';
+import { Button, Input, TextArea } from '@heroui/react';
 import { brand, brandHelpers } from '../config/brand.js';
 
 const MAX_FILES = 3;
@@ -469,7 +469,7 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
                     <div className="rx-form-grid">
                       <div className="rx-field">
                         <label htmlFor="rx-name">Nome do responsável <span>*</span></label>
-                        <input
+                        <Input
                           id="rx-name"
                           name="name"
                           required
@@ -481,7 +481,7 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
                       </div>
                       <div className="rx-field">
                         <label htmlFor="rx-phone">WhatsApp com DDD <span>*</span></label>
-                        <input
+                        <Input
                           id="rx-phone"
                           name="phone"
                           required
@@ -494,11 +494,11 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
                       </div>
                       <div className="rx-field">
                         <label htmlFor="rx-email">E-mail</label>
-                        <input id="rx-email" name="email" type="email" autoComplete="email" placeholder="opcional@email.com" />
+                        <Input id="rx-email" name="email" type="email" autoComplete="email" placeholder="opcional@email.com" />
                       </div>
                       <div className="rx-field">
                         <label htmlFor="rx-cpf">CPF (rastreio e NF-e)</label>
-                        <input
+                        <Input
                           id="rx-cpf"
                           name="cpf"
                           inputMode="numeric"
@@ -509,7 +509,7 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
                       </div>
                       <div className="rx-field rx-span-2">
                         <label htmlFor="rx-patient">Nome do paciente</label>
-                        <input id="rx-patient" name="patient_name" placeholder="Se for diferente do responsável" />
+                        <Input id="rx-patient" name="patient_name" placeholder="Se for diferente do responsável" />
                       </div>
                     </div>
                     <div className="rx-step-actions rx-step-actions--end">
@@ -527,7 +527,7 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
                     <div className="rx-form-grid">
                       <div className="rx-field">
                         <label htmlFor="rx-cep">CEP</label>
-                        <input
+                        <Input
                           id="rx-cep"
                           name="cep"
                           inputMode="numeric"
@@ -538,11 +538,11 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
                       </div>
                       <div className="rx-field">
                         <label htmlFor="rx-neighborhood">Bairro</label>
-                        <input id="rx-neighborhood" name="neighborhood" placeholder="Ex.: Centro" />
+                        <Input id="rx-neighborhood" name="neighborhood" placeholder="Ex.: Centro" />
                       </div>
                       <div className="rx-field">
                         <label htmlFor="rx-city">Cidade</label>
-                        <input id="rx-city" name="city" defaultValue={brand.address.city} />
+                        <Input id="rx-city" name="city" defaultValue={brand.address.city} />
                       </div>
                       <div className="rx-field rx-span-2">
                         <label htmlFor="rx-delivery">Como prefere receber?</label>
@@ -644,7 +644,7 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
 
                     <div className="rx-field" style={{ marginTop: '0.8rem' }}>
                       <label htmlFor="rx-notes">Observações para a farmacêutica</label>
-                      <textarea
+                      <TextArea
                         id="rx-notes"
                         name="notes"
                         rows={3}
@@ -690,18 +690,18 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
                           <strong>Seus dados</strong>
                           <span>{customerName.trim() || '—'} · {phoneVal || '—'}</span>
                         </div>
-                        <button type="button" className="rx-review-edit" onClick={() => setRxStep(1)}>
+                        <Button type="button" variant="ghost" size="sm" className="rx-review-edit" onPress={() => setRxStep(1)}>
                           Alterar
-                        </button>
+                        </Button>
                       </div>
                       <div className="rx-review-item">
                         <div>
                           <strong>Como receber</strong>
                           <span>{reviewDeliveryLabel}</span>
                         </div>
-                        <button type="button" className="rx-review-edit" onClick={() => setRxStep(2)}>
+                        <Button type="button" variant="ghost" size="sm" className="rx-review-edit" onPress={() => setRxStep(2)}>
                           Alterar
-                        </button>
+                        </Button>
                       </div>
                       <div className="rx-review-item">
                         <div>
@@ -712,9 +712,9 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
                             {isControlled === 'sim' ? ' · controlado/antimicrobiano' : ''}
                           </span>
                         </div>
-                        <button type="button" className="rx-review-edit" onClick={() => setRxStep(3)}>
+                        <Button type="button" variant="ghost" size="sm" className="rx-review-edit" onPress={() => setRxStep(3)}>
                           Alterar
-                        </button>
+                        </Button>
                       </div>
                     </div>
 
@@ -786,7 +786,7 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
               <div className="rx-form-grid">
                 <div className="rx-field">
                   <label htmlFor="track-protocol">Protocolo <span>*</span></label>
-                  <input
+                  <Input
                     id="track-protocol"
                     value={trackValues.protocolo}
                     onChange={(e) => setTrackValues((prev) => ({ ...prev, protocolo: e.target.value.toUpperCase() }))}
@@ -795,7 +795,7 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
                 </div>
                 <div className="rx-field">
                   <label htmlFor="track-contact">WhatsApp ou CPF <span>*</span></label>
-                  <input
+                  <Input
                     id="track-contact"
                     value={trackValues.contato}
                     onChange={(e) => setTrackValues((prev) => ({ ...prev, contato: e.target.value }))}
@@ -803,9 +803,9 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
                   />
                 </div>
               </div>
-              <button type="submit" className="rx-submit" disabled={trackLoading}>
+              <Button type="submit" variant="primary" fullWidth className="rx-submit" isDisabled={trackLoading}>
                 {trackLoading ? 'Consultando…' : 'Consultar protocolo'}
-              </button>
+              </Button>
             </form>
 
             {trackError ? <div role="alert" className="rx-warning" style={{ marginTop: '0.8rem' }}>{trackError}</div> : null}
@@ -830,7 +830,7 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
                   <div style={{ marginTop: '0.65rem', padding: '0.75rem', background: 'var(--bg-surface)', borderRadius: '6px' }}>
                     <div>
                       Orçamento: <strong>{tracking.quoted_total_label}</strong>
-                      {tracking.manipulation_days ? ` · manipulação em ${tracking.manipulation_days} dia(s) útil(eis)` : ''}
+                      {tracking.manipulation_days ? ` · manipulação em ${diasUteis(tracking.manipulation_days)}` : ''}
                       {tracking.quote_valid_until
                         ? ` · válido até ${new Date(tracking.quote_valid_until).toLocaleDateString('pt-BR')}`
                         : ''}

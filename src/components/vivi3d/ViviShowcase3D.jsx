@@ -27,8 +27,11 @@ export function ViviShowcase3D({ items = [], products = [], fallback, accent = '
     if (!items.length || !hostRef.current || !supportsWebGL()) return undefined;
     let disposed = false;
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    import('./showcaseScene.js')
-      .then(({ createShowcase }) =>
+    const scenePromise = items[0].labelTexture
+      ? import('./shakeScene.js').then(({ createShakeShowcase }) =>
+          createShakeShowcase(hostRef.current, { item: items[0], reducedMotion, onInteract: () => setHint(false) }),
+        )
+      : import('./showcaseScene.js').then(({ createShowcase }) =>
         createShowcase(hostRef.current, {
           items,
           reducedMotion,
@@ -37,7 +40,8 @@ export function ViviShowcase3D({ items = [], products = [], fallback, accent = '
           onChange: setIndex,
           onInteract: () => setHint(false),
         }),
-      )
+      );
+    scenePromise
       .then((scene) => {
         if (disposed) {
           scene.dispose();
@@ -61,7 +65,7 @@ export function ViviShowcase3D({ items = [], products = [], fallback, accent = '
 
   return (
     <div
-      className={`vivi3d${ready ? ' is-ready' : ''}`}
+      className={`vivi3d${ready ? ' is-ready' : ''}${item.poster ? ' vivi3d--studio' : ''}`}
       style={{
         '--vivi3d-bg': item.backdrop || '#efe4d4',
         '--vivi3d-glow': item.glow || '#fffaf2',
@@ -69,8 +73,8 @@ export function ViviShowcase3D({ items = [], products = [], fallback, accent = '
       }}
     >
       <span className="vivi3d__orb" aria-hidden="true" />
-      {fallback && (
-        <img className="vivi3d__fallback" src={fallback} alt="" width="720" height="900" fetchPriority="high" aria-hidden={ready} />
+      {(item.poster || fallback) && (
+        <img className="vivi3d__fallback" src={item.poster || fallback} alt="" width="720" height="900" fetchPriority="high" aria-hidden={ready} />
       )}
       <div
         ref={hostRef}
@@ -81,7 +85,7 @@ export function ViviShowcase3D({ items = [], products = [], fallback, accent = '
 
       {item.badge && <span className="vivi3d__badge">{item.badge}</span>}
 
-      {ready && hint && <span className="vivi3d__hint" aria-hidden="true">↔ Arraste para girar</span>}
+      {ready && hint && <span className="vivi3d__hint" aria-hidden="true">Arraste para girar</span>}
 
       {ready && items.length > 1 && (
         <div className="vivi3d__picker" role="tablist" aria-label="Escolher produto do mostruário">
@@ -103,7 +107,7 @@ export function ViviShowcase3D({ items = [], products = [], fallback, accent = '
       <Link href={href} className="vivi3d__card" key={item.slug}>
         <strong>{item.name}</strong>
         {price && <span>{price}</span>}
-        <em>Ver produto →</em>
+        <em>Ver produto</em>
       </Link>
     </div>
   );

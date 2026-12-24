@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Button, Card } from '@heroui/react';
+import { Button, Card, Input, TextArea } from '@heroui/react';
 import { apiClient } from '../api/client.js';
 import { renderSuccessCheckMarkup, triggerSuccessCheck } from '../utils/format.js';
 import { MatrixLoader } from '../components/PageLoaders.jsx';
@@ -75,7 +75,7 @@ export function ReturnsPage() {
               <label htmlFor="ret-order" className="field-label">
                 Número do pedido *
               </label>
-              <input
+              <Input
                 id="ret-order"
                 name="order_number"
                 required
@@ -87,7 +87,7 @@ export function ReturnsPage() {
               <label htmlFor="ret-cpf" className="field-label">
                 CPF do comprador *
               </label>
-              <input
+              <Input
                 id="ret-cpf"
                 name="cpf"
                 required
@@ -113,7 +113,7 @@ export function ReturnsPage() {
             <label htmlFor="ret-reason" className="field-label">
               Descreva os itens e a ocorrência *
             </label>
-            <textarea
+            <TextArea
               id="ret-reason"
               name="reason"
               required

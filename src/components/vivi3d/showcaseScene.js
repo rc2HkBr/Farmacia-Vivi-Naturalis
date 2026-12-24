@@ -37,6 +37,7 @@ function makeRenderer(canvas, { alpha = true, preserve = false } = {}) {
     powerPreference: 'high-performance',
     preserveDrawingBuffer: preserve,
   });
+  renderer.debug.checkShaderErrors = false;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   // Neutral preserva a cor real das embalagens e dos rótulos (o ACES desbota).
   renderer.toneMapping = THREE.NeutralToneMapping;

@@ -40,7 +40,7 @@ function PageFallback() {
     </section>
   );
 }
-import { applyPalette, applyTheme, getCurrentTheme, toggleTheme } from './utils/theme.js';
+import { applyPalette, applyTheme } from './utils/theme.js';
 
 function readLocationState() {
   return {
@@ -50,47 +50,51 @@ function readLocationState() {
   };
 }
 
-function MobileThemeFab() {
-  const [theme, setTheme] = useState(() => getCurrentTheme());
+const NAV_ICONS = {
+  home: <path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" />,
+  catalog: (
+    <>
+      <rect x="4" y="4" width="6.5" height="6.5" rx="1.6" />
+      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6" />
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6" />
+      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6" />
+    </>
+  ),
+  prescription: (
+    <>
+      <path d="M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20z" />
+      <path d="M14 3.5V8h4M9 12h6M9 16h4" />
+    </>
+  ),
+  bag: (
+    <>
+      <path d="M5 8h14l-1 12H6z" />
+      <path d="M9 8V7a3 3 0 0 1 6 0v1" />
+    </>
+  ),
+  profile: (
+    <>
+      <circle cx="12" cy="8" r="3.6" />
+      <path d="M5 20c.6-3.6 3.4-5.4 7-5.4s6.4 1.8 7 5.4" />
+    </>
+  ),
+};
 
-  useEffect(() => {
-    const onThemeChange = (event) => {
-      setTheme(event.detail?.theme || getCurrentTheme());
-    };
-    window.addEventListener('store:themechange', onThemeChange);
-    return () => window.removeEventListener('store:themechange', onThemeChange);
-  }, []);
-
-  const isDark = theme === 'dark';
-
+function BottomNavItem({ icon, label, active = false, badge = 0, ...props }) {
   return (
     <button
       type="button"
-      className="theme-fab"
-      aria-label={isDark ? 'Ativar modo claro' : 'Ativar modo escuro'}
-      title={isDark ? 'Ativar modo claro' : 'Ativar modo escuro'}
-      onClick={() => toggleTheme()}
+      className={`mobile-bottom-item${active ? ' is-active' : ''}`}
+      aria-current={active ? 'page' : undefined}
+      {...props}
     >
-      <svg
-        viewBox="0 0 24 24"
-        width="20"
-        height="20"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        {isDark ? (
-          <>
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-          </>
-        ) : (
-          <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
-        )}
-      </svg>
+      <span className="mobile-bottom-item__icon">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          {NAV_ICONS[icon]}
+        </svg>
+        {badge > 0 ? <span className="mobile-bottom-item__badge">{badge > 99 ? '99+' : badge}</span> : null}
+      </span>
+      <span>{label}</span>
     </button>
   );
 }
@@ -349,48 +353,33 @@ export function App() {
       {pathname !== '/tv' ? (
         <WhatsAppSupportWidget settings={settings} currentPath={fullPath} />
       ) : null}
-      {brand.slug === 'vivinaturalis' ? <MobileThemeFab /> : null}
       <nav className="mobile-bottom-nav" aria-label="Navegação rápida mobile">
-        <button
-          type="button"
-          className={`mobile-bottom-item ${pathname === '/' ? 'is-active' : ''}`}
-          aria-current={pathname === '/' ? 'page' : undefined}
-          onClick={() => navigate('/')}
-        >
-          <span>Início</span>
-        </button>
-        <button
-          type="button"
-          className={`mobile-bottom-item ${pathname === '/catalogo' || pathname.startsWith('/categoria/') ? 'is-active' : ''}`}
-          aria-current={pathname === '/catalogo' || pathname.startsWith('/categoria/') ? 'page' : undefined}
+        <BottomNavItem icon="home" label="Início" active={pathname === '/'} onClick={() => navigate('/')} />
+        <BottomNavItem
+          icon="catalog"
+          label="Catálogo"
+          active={pathname === '/catalogo' || pathname.startsWith('/categoria/')}
           onClick={() => navigate('/catalogo')}
-        >
-          <span>Catálogo</span>
-        </button>
-        <button
-          type="button"
-          className={`mobile-bottom-item ${pathname === '/enviar-receita' || pathname === '/receita' ? 'is-active' : ''}`}
-          aria-current={pathname === '/enviar-receita' || pathname === '/receita' ? 'page' : undefined}
+        />
+        <BottomNavItem
+          icon="prescription"
+          label="Receita"
+          active={pathname === '/enviar-receita' || pathname === '/receita'}
           onClick={() => navigate('/enviar-receita')}
-        >
-          <span>Receita</span>
-        </button>
-        <button
-          type="button"
-          className="mobile-bottom-item"
+        />
+        <BottomNavItem
+          icon="bag"
+          label="Sacola"
+          badge={cartCount}
           aria-label={`Abrir sacola (${cartCount} itens)`}
           onClick={() => setCartOpen(true)}
-        >
-          <span>Sacola ({cartCount})</span>
-        </button>
-        <button
-          type="button"
-          className={`mobile-bottom-item ${pathname === '/perfil' ? 'is-active' : ''}`}
-          aria-current={pathname === '/perfil' ? 'page' : undefined}
+        />
+        <BottomNavItem
+          icon="profile"
+          label="Perfil"
+          active={pathname === '/perfil'}
           onClick={() => navigate('/perfil')}
-        >
-          <span>Perfil</span>
-        </button>
+        />
       </nav>
     </div>
   );
