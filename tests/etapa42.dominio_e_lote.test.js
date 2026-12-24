@@ -11,7 +11,7 @@ import productOg from '../api/seo/product-og.js';
 import { createApp } from '../server/index.js';
 import { getLocalStore } from '../server/db/client.js';
 import { saveAdminProduct } from '../server/services/adminService.js';
-import { buildLoteProduct, readLotes } from '../db/import-lotes.js';
+import { buildLoteProduct, importLote, readLotes } from '../db/import-lotes.js';
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dominio-'));
 let server;
@@ -83,7 +83,7 @@ test('Painel — ativar e desativar produto não exige reenviar o nome', async (
 });
 
 test('Lote — produtos entram ocultos, sem estoque e sem repetir slug', () => {
-  const [lote] = readLotes('vivinaturalis');
+  const lote = readLotes('vivinaturalis').find((l) => l.id === '2026-12-fotos-loja');
   assert.equal(lote.products.length, 96);
   assert.equal(new Set(lote.products.map((p) => p.slug)).size, 96);
   const seed = createCatalog();
@@ -98,4 +98,27 @@ test('Lote — produtos entram ocultos, sem estoque e sem repetir slug', () => {
     assert.ok(!existing.has(p.slug), p.slug);
     assert.match(p.image_url, /^https:\/\/pub-[a-z0-9]+\.r2\.dev\/[a-z0-9-]+\.webp$/);
   }
+});
+
+test('Lote — identidade leva ao banco os mesmos dados da marca', () => {
+  const lote = readLotes('vivinaturalis').find((l) => l.id === '2026-12-identidade-farmacia');
+  assert.equal(lote.settings.cnpj.to, vivi.cnpj);
+  assert.equal(lote.settings.pharmacist_name.to, vivi.pharmacist.name);
+  assert.equal(lote.settings.pharmacist_crf.to, vivi.pharmacist.crf);
+  assert.equal(lote.settings.address.to, vivi.copy.footerAddress);
+  assert.equal(lote.settings.local_pickup_address.to, vivi.copy.pickupAddress);
+});
+
+test('Lote — só troca o valor provisório, sem passar por cima do painel', async () => {
+  const calls = [];
+  const tx = async (text, params) => {
+    calls.push({ text, params });
+    return text.startsWith('UPDATE store_settings') ? [{ id: 1 }] : [];
+  };
+  const settings = { cnpj: { from: 'provisorio', to: 'real' } };
+  assert.deepEqual(await importLote(tx, { id: 't', settings }), { products: 0, settings: 1 });
+  const update = calls.find((c) => c.text.startsWith('UPDATE store_settings'));
+  assert.match(update.text, /SET cnpj = \$1.* AND cnpj = \$2/s);
+  assert.deepEqual(update.params, ['real', 'provisorio']);
+  await assert.rejects(importLote(tx, { id: 't', settings: { 'id; DROP': { from: '', to: '' } } }));
 });

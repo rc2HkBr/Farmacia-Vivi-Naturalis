@@ -8,11 +8,11 @@ produção; **P1** são importantes para a operação; **P2** são evolução.
 | Item | Onde atualizar | Observação |
 | --- | --- | --- |
 | Razão social | `clients/vivinaturalis/brand.js` | hoje “a confirmar” |
-| CNPJ | `clients/vivinaturalis/brand.js` | placeholder oculto no rodapé |
-| Endereço completo | `brand.address` / configurações | usado no checkout e retirada |
+| CNPJ | `clients/vivinaturalis/brand.js` | confirmado (rótulo e cliente, 24/12/2026) |
+| Endereço completo | `brand.address` / configurações | confirmado (rótulo e cliente, 24/12/2026) |
 | CEP | `brand.address.cep` | confirmar com a farmácia |
 | Horário | `brand.hours` | hoje “Atendimento pelo WhatsApp” |
-| Farmacêutica responsável + CRF | `brand.pharmacist` | obrigatório para conformidade |
+| Farmacêutica responsável + CRF | `brand.pharmacist` | confirmado (rótulo e cliente, 24/12/2026) |
 | Domínio e e-mail | `brand.domain`, `brand.baseUrl`, `brand.email` | e-mail está com `emailConfirmed: false` |
 | Instagram oficial | `brand.instagram`, `brand.instagramUrl` | já confirmado |
 | WhatsApp | `brand.whatsapp` | confirmado pela bio |

@@ -19,10 +19,11 @@ export function LegalPage({ pageType = 'privacidade', settings = {} }) {
     if (/a confirmar/i.test(text)) return true;
     return marker ? text.includes(marker) : false;
   };
-  const identity =
-    !isPlaceholder(legalName) && !isPlaceholder(cnpj, '00.000.000/0000-00')
-      ? ` (${legalName}, CNPJ ${cnpj})`
-      : '';
+  const identityParts = [
+    isPlaceholder(legalName) ? '' : legalName,
+    isPlaceholder(cnpj, '00.000.000/0000-00') ? '' : `CNPJ ${cnpj}`,
+  ].filter(Boolean);
+  const identity = identityParts.length ? ` (${identityParts.join(', ')})` : '';
   const pharmacistLine =
     !isPlaceholder(pharmacist) && !isPlaceholder(crf)
       ? `, Responsável Técnico: ${pharmacist} — ${crf}`

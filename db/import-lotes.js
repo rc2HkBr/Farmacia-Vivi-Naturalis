@@ -1,15 +1,20 @@
 /**
- * Cadastra os lotes de produtos de clients/<CLIENT>/lotes/*.json.
+ * Aplica os lotes de produtos e configurações de clients/<CLIENT>/lotes/*.json.
  *
  * Cada lote roda uma única vez, em transação. Os produtos entram ocultos e sem
  * estoque: a equipe confere preço e estoque no painel e então ativa cada um.
- * Produto com slug já existente é ignorado, nunca sobrescrito.
+ * Produto com slug já existente é ignorado, nunca sobrescrito. Configuração só
+ * muda se ainda tiver o valor provisório; o que foi editado no painel fica.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolveClientSlug } from '../clients/registry.js';
 import { hasDatabaseUrl, withTransaction } from '../server/db/client.js';
+
+const SETTINGS_COLUMNS = new Set([
+  'legal_name', 'cnpj', 'address', 'local_pickup_address', 'pharmacist_name', 'pharmacist_crf',
+]);
 
 const CLIENTS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../clients');
 
@@ -48,7 +53,7 @@ export async function importLote(tx, lote) {
   if (done) return null;
 
   // Categoria nova nasce oculta: a loja não deve mostrar categoria vazia.
-  for (const c of lote.categories) {
+  for (const c of lote.categories ?? []) {
     await tx(
       `INSERT INTO categories (name, slug, description, sort_order, active)
        VALUES ($1, $2, $3, $4, FALSE) ON CONFLICT (slug) DO NOTHING`,
@@ -57,7 +62,7 @@ export async function importLote(tx, lote) {
   }
 
   let created = 0;
-  for (const item of lote.products) {
+  for (const item of lote.products ?? []) {
     const p = buildLoteProduct(item, lote);
     const [category] = await tx('SELECT id FROM categories WHERE slug = $1', [p.category]);
     if (!category) throw new Error(`Categoria ${p.category} não encontrada (${p.slug}).`);
@@ -90,17 +95,28 @@ export async function importLote(tx, lote) {
     created += 1;
   }
 
+  let settings = 0;
+  for (const [column, { from, to }] of Object.entries(lote.settings ?? {})) {
+    if (!SETTINGS_COLUMNS.has(column)) throw new Error(`Configuração ${column} não permitida.`);
+    const rows = await tx(
+      `UPDATE store_settings SET ${column} = $1, updated_at = NOW()
+       WHERE id = 1 AND ${column} = $2 RETURNING id`,
+      [to, from]
+    );
+    settings += rows.length;
+  }
+
   await tx('INSERT INTO schema_migrations (version) VALUES ($1)', [version]);
-  return created;
+  return { products: created, settings };
 }
 
 export async function importLotes(client = resolveClientSlug(process.env)) {
   for (const lote of readLotes(client)) {
-    const created = await withTransaction((tx) => importLote(tx, lote));
+    const result = await withTransaction((tx) => importLote(tx, lote));
     console.log(
-      created === null
-        ? `Lote ${lote.id} já cadastrado.`
-        : `Lote ${lote.id}: ${created} produto(s) cadastrado(s), ocultos até revisão.`
+      result === null
+        ? `Lote ${lote.id} já aplicado.`
+        : `Lote ${lote.id}: ${result.products} produto(s) oculto(s) cadastrado(s), ${result.settings} configuração(ões) atualizada(s).`
     );
   }
 }

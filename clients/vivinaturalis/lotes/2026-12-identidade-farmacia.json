@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-identidade-farmacia",
+  "settings": {
+    "cnpj": { "from": "00.000.000/0000-00", "to": "44.609.392/0001-66" },
+    "pharmacist_name": { "from": "Farmacêutica Responsável", "to": "Dra. Viviane S. Loiola" },
+    "pharmacist_crf": { "from": "CRF-MG a confirmar", "to": "CRF-MG 20738" },
+    "address": {
+      "from": "Rua Calixto Martins, em frente à Sorveteria Moranguinhos — Unaí-MG",
+      "to": "Rua Calixto Martins de Melo, 148, Centro, em frente à Sorveteria Moranguinhos — Unaí-MG"
+    },
+    "local_pickup_address": {
+      "from": "Vivi Naturalis — Rua Calixto Martins, em frente à Sorveteria Moranguinhos, Unaí-MG",
+      "to": "Vivi Naturalis — Rua Calixto Martins de Melo, 148, Centro, em frente à Sorveteria Moranguinhos, Unaí-MG"
+    }
+  }
+}

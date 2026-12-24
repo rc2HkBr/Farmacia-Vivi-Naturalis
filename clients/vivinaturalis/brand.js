@@ -14,7 +14,7 @@ export default {
   shortName: 'Vivi Naturalis',
   wordmark: 'VIVI NATURALIS',
   legalName: 'Vivi Naturalis (razão social a confirmar)', // TODO cliente
-  cnpj: '00.000.000/0000-00', // TODO cliente
+  cnpj: '44.609.392/0001-66',
   segment: 'Farmácia de manipulação',
   foundedYear: null,
 
@@ -35,8 +35,8 @@ export default {
 
   // Endereço e área de entrega local
   address: {
-    street: 'Rua Calixto Martins',
-    number: '',
+    street: 'Rua Calixto Martins de Melo',
+    number: '148',
     district: 'Centro',
     city: 'Unaí',
     uf: 'MG',
@@ -55,8 +55,8 @@ export default {
     schema: [],
   },
 
-  // Responsável técnica (confirmar nome e CRF)
-  pharmacist: { name: 'Farmacêutica Responsável', crf: 'CRF-MG a confirmar' },
+  // Responsável técnica
+  pharmacist: { name: 'Dra. Viviane S. Loiola', crf: 'CRF-MG 20738' },
 
   // Navegação principal
   nav: [
@@ -111,10 +111,10 @@ export default {
       'A farmácia de manipulação queridinha de Unaí. Fórmulas personalizadas, atendimento farmacêutico e cuidado de verdade.',
     footerBlurb:
       'Farmácia de manipulação em Unaí-MG. Fórmulas personalizadas e atendimento farmacêutico próximo.',
-    footerAddress: 'Rua Calixto Martins, em frente à Sorveteria Moranguinhos — Unaí-MG',
-    pickupNote: 'retirada na farmácia, na Rua Calixto Martins, em Unaí-MG',
-    pickupLabel: 'Retirada na farmácia, na Rua Calixto Martins',
-    pickupAddress: 'Vivi Naturalis — Rua Calixto Martins, em frente à Sorveteria Moranguinhos, Unaí-MG',
+    footerAddress: 'Rua Calixto Martins de Melo, 148, Centro, em frente à Sorveteria Moranguinhos — Unaí-MG',
+    pickupNote: 'retirada na farmácia, na Rua Calixto Martins de Melo, 148, em Unaí-MG',
+    pickupLabel: 'Retirada na farmácia, na Rua Calixto Martins de Melo, 148',
+    pickupAddress: 'Vivi Naturalis — Rua Calixto Martins de Melo, 148, Centro, em frente à Sorveteria Moranguinhos, Unaí-MG',
     stockBadge: 'Feito em Unaí',
     story: {
       eyebrow: 'Nossa essência',
