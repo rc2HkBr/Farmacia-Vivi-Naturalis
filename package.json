@@ -46,6 +46,6 @@
     "node": ">=20.0.0"
   },
   "imports": {
-    "#brand": "./clients/colatto/brand.js"
+    "#brand": "./clients/vivinaturalis/brand.js"
   }
 }

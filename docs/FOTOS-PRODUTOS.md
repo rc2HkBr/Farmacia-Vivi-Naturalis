@@ -27,7 +27,7 @@ Coloque todas as imagens numa pasta e rode, para cada cliente:
 export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh"
 cd ~/Documents/clientes/Farmacia-de-maniupalcao
 CLIENT=colatto node scripts/import-product-photos.mjs ~/Desktop/fotos-colatto
-CLIENT=pharmaflora node scripts/import-product-photos.mjs ~/Desktop/fotos-pharmaflora
+CLIENT=vivinaturalis node scripts/import-product-photos.mjs ~/Desktop/fotos-vivi
 ```
 
 Produtos sem foto continuam com a ilustração padrão.

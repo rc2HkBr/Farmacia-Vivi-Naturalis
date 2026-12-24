@@ -37,8 +37,8 @@ test('Etapa 5 — Login Admin exige 2FA válido e revogação encerra todas as s
   await assert.rejects(
     () =>
       loginAdmin({
-        email: 'admin@farmaciacolatto.com.br',
-        password: 'Colatto#2026!',
+        email: 'admin@vivinaturalisunai.com',
+        password: 'Vivi#2026!',
         totpCode: '999999',
         req: { headers: {} },
       }),
@@ -46,8 +46,8 @@ test('Etapa 5 — Login Admin exige 2FA válido e revogação encerra todas as s
   );
 
   const logged = await loginAdmin({
-    email: 'admin@farmaciacolatto.com.br',
-    password: 'Colatto#2026!',
+    email: 'admin@vivinaturalisunai.com',
+    password: 'Vivi#2026!',
     totpCode: validTotp,
     req: { headers: {} },
   });
@@ -56,7 +56,7 @@ test('Etapa 5 — Login Admin exige 2FA válido e revogação encerra todas as s
   const authed = await authenticateAdminRequest({
     headers: { authorization: `Bearer ${logged.sessionToken}` },
   });
-  assert.equal(authed.email, 'admin@farmaciacolatto.com.br');
+  assert.equal(authed.email, 'admin@vivinaturalisunai.com');
 
   await revokeAllAdminSessions(logged.admin.id);
   const afterRevoke = await authenticateAdminRequest({
@@ -77,22 +77,22 @@ test('Etapa 5 — Prévia CSV detecta erros por linha e sync marca ausentes como
   assert.equal(previewBad.error_count, 1);
   assert.match(previewBad.errors[0].message, /Estoque deve ser inteiro/i);
 
-  // Importação válida do fornecedor 1 (COL-ATIVOS), marcando ausentes como esgotado
+  // Importação válida do fornecedor 1 (PF-ATIVOS), marcando ausentes como esgotado
   const goodCsv = [
     'sku,produto,categoria,genero,cor,cor_hex,tamanho,modalidade,estoque,custo_centavos,preco_centavos,codigo_fornecedor',
-    'COL-MET-60,Metabolismo Ativo,emagrecimento,unissex,Pote,#2F5D46,60 cápsulas,pronta_entrega_unai,25,3400,8990,COL-COL-MET-60',
+    'PF-MET-60,Metabolismo Ativo,emagrecimento,unissex,Pote,#2F5D46,60 cápsulas,pronta_entrega_unai,25,3400,8990,PF-ATIVOS-MET-60',
   ].join('\n');
 
   const log = await applySupplierCsvImport({
     rawText: goodCsv,
     supplierId: 1,
     markMissingOutOfStock: true,
-    adminEmail: 'admin@farmaciacolatto.com.br',
+    adminEmail: 'admin@vivinaturalisunai.com',
   });
 
   assert.equal(log.updated_rows, 1);
   assert.ok(log.out_of_stock_count >= 1);
-  const p1v2 = store.products.find((p) => p.id === 1).variants.find((v) => v.sku === 'COL-MET-120');
+  const p1v2 = store.products.find((p) => p.id === 1).variants.find((v) => v.sku === 'PF-MET-120');
   assert.equal(p1v2.status, 'esgotado');
 });
 
@@ -120,14 +120,14 @@ test('Etapa 5 — Dashboard Unaí vs Brasil, Romaneio Motoboy, Ordem de Manipula
 
   const list = await listAdminOrders({});
   assert.equal(list.motoboy_manifest.length, 1);
-  assert.match(list.orders[0].supplier_po_text, /ORDEM DE MANIPULAÇÃO.*Farmácia Colatto/i);
+  assert.match(list.orders[0].supplier_po_text, /ORDEM DE MANIPULAÇÃO.*Vivi Naturalis/i);
 
   const updated = await updateAdminOrder({
     orderId: list.orders[0].id,
     orderStatus: 'postado',
     trackingCode: 'AA123456789BR',
     nfeNumber: '000123',
-    admin: { id: 1, email: 'admin@farmaciacolatto.com.br', ip: '127.0.0.1' },
+    admin: { id: 1, email: 'admin@vivinaturalisunai.com', ip: '127.0.0.1' },
   });
   assert.equal(updated.tracking_code, 'AA123456789BR');
   assert.ok(store.audit_logs.some((a) => a.action === 'update_order'));

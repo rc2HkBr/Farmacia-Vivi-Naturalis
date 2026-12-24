@@ -1,4 +1,4 @@
-// Dados de teste para o PDV e a Curva ABC da Farmácia Colatto (não são vendas reais).
+// Dados de teste para o PDV e a Curva ABC (não são vendas reais).
 export const MOCK_CATALOG = [
   { sku: 'FC-MET-60', ean: '7898600010011', name: 'Metabolismo Ativo (60 cáps.)', price_cents: 13990, cost_cents: 4800, stock: 12 },
   { sku: 'FC-SER-30', ean: '7898600010028', name: 'Sérum Vitamina C 15% (30ml)', price_cents: 11990, cost_cents: 3900, stock: 9 },

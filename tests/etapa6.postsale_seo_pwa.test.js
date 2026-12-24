@@ -90,17 +90,17 @@ test('Etapa 6 — Solicitação LGPD de revogação desativa marketing_opt_in im
 
 test('Etapa 6 — Sitemap XML, PWA manifest, sw.js e offline.html existem e são válidos', async () => {
   resetLocalStore();
-  const xml = await generateSitemapXml('https://farmaciacolatto.com.br');
-  assert.match(xml, /https:\/\/farmaciacolatto\.com\.br\/produto\/metabolismo-ativo/);
-  assert.match(xml, /https:\/\/farmaciacolatto\.com\.br\/enviar-receita/);
+  const xml = await generateSitemapXml('https://vivinaturalisunai.com');
+  assert.match(xml, /https:\/\/vivinaturalisunai\.com\/produto\/shake-morosil/);
+  assert.match(xml, /https:\/\/vivinaturalisunai\.com\/enviar-receita/);
 
   // O manifest é um modelo: o plugin white-label troca %BRAND_*% pela marca ativa.
   const { applyPlaceholders } = await import('../clients/vitePlugin.js');
   const { brand } = await import('../server/config/brand.js');
   const manifestTemplate = fs.readFileSync(path.resolve(process.cwd(), 'public/manifest.webmanifest'), 'utf8');
   const manifest = JSON.parse(applyPlaceholders(manifestTemplate, brand));
-  assert.equal(manifest.name, 'Farmácia Colatto');
-  assert.equal(manifest.short_name, 'Colatto');
+  assert.equal(manifest.name, 'Vivi Naturalis');
+  assert.equal(manifest.short_name, 'Vivi Naturalis');
   assert.equal(manifest.theme_color, brand.colors.brand);
   assert.ok(fs.existsSync(path.resolve(process.cwd(), 'public/sw.js')));
   assert.ok(fs.existsSync(path.resolve(process.cwd(), 'public/offline.html')));

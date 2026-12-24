@@ -1,4 +1,0 @@
-Arquivos aqui substituem os de public/ só para este cliente.
-Ex.: brand/logo-mark.png, brand/og-image.jpg, brand/apple-touch-icon.png,
-assets/icons/icon-192.png, assets/icons/icon-512.png, assets/banners/hero-desktop.webp,
-assets/products/<slug>-card.webp ...

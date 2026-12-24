@@ -6,27 +6,9 @@
       "runtimeExecutable": "bash",
       "runtimeArgs": [
         "-lc",
-        "export NVM_DIR=\"$HOME/.nvm\"; . \"$NVM_DIR/nvm.sh\"; CLIENT=colatto npx vite --port 5230"
+        "export NVM_DIR=\"$HOME/.nvm\"; . \"$NVM_DIR/nvm.sh\"; CLIENT=vivinaturalis npx vite --port 5230"
       ],
       "port": 5230
-    },
-    {
-      "name": "dev-demo",
-      "runtimeExecutable": "bash",
-      "runtimeArgs": [
-        "-lc",
-        "export NVM_DIR=\"$HOME/.nvm\"; . \"$NVM_DIR/nvm.sh\"; CLIENT=demo npx vite --port 5231"
-      ],
-      "port": 5231
-    },
-    {
-      "name": "dev-pharmaflora",
-      "runtimeExecutable": "bash",
-      "runtimeArgs": [
-        "-lc",
-        "export NVM_DIR=\"$HOME/.nvm\"; . \"$NVM_DIR/nvm.sh\"; CLIENT=pharmaflora npx vite --port 5232"
-      ],
-      "port": 5232
     }
   ]
 }

@@ -1,7 +1,7 @@
 /**
  * Marca ativa no front. `#brand` aponta para
  * clients/<CLIENT>/brand.js: no Vite via alias (clients/vitePlugin.js); no
- * Node (testes) via "imports" do package.json, que usa a Colatto, então o bundle contém
+ * Node (testes) via "imports" do package.json, que usa a marca padrão, então o bundle contém
  * apenas os dados do cliente deste deploy.
  *
  * Uso: import { brand, brandHelpers } from '../config/brand.js';

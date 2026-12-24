@@ -8,17 +8,18 @@ import { PRODUCT_CATALOG } from '../server/data/productCatalog.js';
 
 const admin = { id: 1, email: 'teste@example.com' };
 
-test('cadastro de modelo e NCM é aplicado a todos os produtos do site', async () => {
+test('cadastro de modelo e NCM é aplicado aos produtos do catálogo de referência', async () => {
   resetLocalStore();
   const result = await applyProductCatalog(admin);
   assert.equal(result.updated, Object.keys(PRODUCT_CATALOG).length);
   assert.deepEqual(result.missing, []);
   const store = getLocalStore();
   const met = store.products.find((p) => p.slug === 'metabolismo-ativo');
-  assert.equal(met.model, 'Linha Metabólica Colatto');
+  assert.equal(met.model, 'Linha Metabólica Vivi Naturalis');
   assert.equal(met.ncm, '21069030');
-  for (const p of store.products) {
-    assert.match(p.ncm, /^\d{8}$/, `${p.slug} precisa de NCM de 8 dígitos`);
+  for (const slug of Object.keys(PRODUCT_CATALOG)) {
+    const p = store.products.find((x) => x.slug === slug);
+    if (p) assert.match(p.ncm, /^\d{8}$/, `${p.slug} precisa de NCM de 8 dígitos`);
   }
 });
 

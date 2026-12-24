@@ -1,5 +1,5 @@
 /**
- * Catálogo inicial de Pharma Flora (PLACEHOLDER: fórmulas genéricas de manipulação até o cliente enviar a lista real de produtos):
+ * Catálogo inicial da Vivi Naturalis (PLACEHOLDER: fórmulas genéricas de manipulação até o cliente enviar a lista real de produtos):
  * categorias, fornecedores, bairros de entrega, banners, produtos, cupons e matérias-primas.
  * Usado pelo seed do Postgres (db/seed.js) e pelo modo demonstração local.
  *

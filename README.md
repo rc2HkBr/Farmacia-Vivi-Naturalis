@@ -2,7 +2,7 @@
 
 Demonstração comercial da nova plataforma da **Vivi Naturalis — Farmácia de Manipulação**, em **Unaí-MG**, desenvolvida pela **RC2 Tecnologia**.
 
-O projeto parte da base white-label de farmácias já usada nos projetos Colatto e Pharma Flora, com uma identidade própria construída a partir do perfil oficial [@vivinaturalis_unai](https://www.instagram.com/vivinaturalis_unai/).
+O projeto parte da base white-label de farmácias (repositório `Farmacia-White-Label`), com uma identidade própria construída a partir do perfil oficial [@vivinaturalis_unai](https://www.instagram.com/vivinaturalis_unai/).
 
 - **Pasta local:** `/home/kakuiaorus/Documents/Vivi Naturalis`
 - **Branch:** `feat/vivi-naturalis`
@@ -290,7 +290,7 @@ npm test
 ```
 
 - **124 testes passando**
-- Builds validados: `vivinaturalis`, `colatto`, `pharmaflora` e `demo`
+- Build validado: `vivinaturalis`
 - Home, TV, blog, catálogo, produto, checkout, receita, sobre e admin verificados em desktop e mobile.
 
 ---

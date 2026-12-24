@@ -1,14 +1,12 @@
 /**
- * Gera a identidade visual editorial da marca ativa (CLIENT, padrão colatto):
+ * Gera a identidade visual editorial da marca ativa (CLIENT, padrão vivinaturalis):
  * ícones, imagem Open Graph, hero e fotos ilustrativas dos produtos.
  *
  * - Textos, cores e cidade vêm de clients/<CLIENT>/brand.js.
  * - Lista de produtos vem de createCatalog().products do cliente ativo.
- * - colatto escreve em public/; os demais clientes escrevem em
- *   clients/<slug>/public/ (overlay do vitePlugin sobre public/).
+ * - Escreve em clients/<slug>/public/ (overlay do vitePlugin sobre public/).
  *
- * Uso: npm run assets            (colatto)
- *      CLIENT=demo npm run assets
+ * Uso: npm run assets
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -19,7 +17,7 @@ const ROOT = process.cwd();
 const { brand, createCatalog } = getClient();
 
 const OUT_ROOT =
-  brand.slug === 'colatto' ? path.join(ROOT, 'public') : path.join(ROOT, 'clients', brand.slug, 'public');
+  path.join(ROOT, 'clients', brand.slug, 'public');
 const PRODUCTS_DIR = path.join(OUT_ROOT, 'assets/products');
 const BANNERS_DIR = path.join(OUT_ROOT, 'assets/banners');
 const ICONS_DIR = path.join(OUT_ROOT, 'assets/icons');
@@ -399,11 +397,7 @@ async function main() {
   ]);
 
   const logo = logoSvg(512);
-  // public/favicon.svg é um modelo (%BRAND_*%) preenchido pelo plugin white-label;
-  // só clientes não-padrão recebem um favicon gerado próprio.
-  if (brand.slug !== 'colatto') {
-    await fs.writeFile(FAVICON_PATH, logoSvg(64), 'utf8');
-  }
+  await fs.writeFile(FAVICON_PATH, logoSvg(64), 'utf8');
   await Promise.all([
     renderPng(logo, path.join(ICONS_DIR, 'icon-192.png'), 192),
     renderPng(logo, path.join(ICONS_DIR, 'icon-512.png'), 512),

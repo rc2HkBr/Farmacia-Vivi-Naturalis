@@ -2,7 +2,7 @@
 /**
  * Importa fotos de produto geradas/fornecidas fora do projeto.
  *
- *   CLIENT=colatto node scripts/import-product-photos.mjs <pasta-com-as-fotos>
+ *   CLIENT=vivinaturalis node scripts/import-product-photos.mjs <pasta-com-as-fotos>
  *
  * Cada arquivo na pasta deve se chamar `<slug-do-produto>.jpg|png|webp`
  * (ex.: metabolismo-ativo.jpg). Para cada um, gera os três tamanhos
@@ -15,7 +15,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 
 const source = process.argv[2];
-const client = process.env.CLIENT || 'colatto';
+const client = process.env.CLIENT || 'vivinaturalis';
 if (!source) {
   console.error('Uso: CLIENT=<slug> node scripts/import-product-photos.mjs <pasta>');
   process.exit(1);

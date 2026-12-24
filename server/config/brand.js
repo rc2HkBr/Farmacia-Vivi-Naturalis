@@ -1,6 +1,6 @@
 /**
  * Marca ativa no servidor (API, e-mails, seed, SEO). Selecionada por
- * process.env.CLIENT (padrão: colatto). Ver clients/registry.js.
+ * process.env.CLIENT (padrão: vivinaturalis). Ver clients/registry.js.
  */
 import { getClient } from '../../clients/registry.js';
 import { createBrandHelpers } from '../../clients/brandHelpers.js';

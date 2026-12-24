@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 512 512">
-    <rect width="512" height="512" rx="112" fill="#2B4BFF"/>
-    <path d="M156 344c0-94 62-160 200-172-12 126-82 184-200 172Z" fill="#F7F3EA" opacity=".16"/>
-    <path d="M164 352c54-72 118-124 190-178" stroke="#F7F3EA" stroke-width="8" stroke-linecap="round" fill="none" opacity=".9"/>
-    <text x="256" y="318" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="190" fill="#F7F3EA">E</text>
-    <text x="256" y="390" text-anchor="middle" font-family="Arial, sans-serif" font-size="25" letter-spacing="9" fill="#F7F3EA" opacity=".92">EXEMPLO</text>
-  </svg>

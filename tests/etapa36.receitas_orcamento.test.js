@@ -24,7 +24,7 @@ const ADMIN = { id: 1, email: 'admin@farmaciacolatto.com.br', ip: '127.0.0.1' };
 const SAMPLE_PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
-test('Etapa 36 (Colatto) — Receita controlada gera protocolo RX, criptografa CPF e registra auditoria ao visualizar/orçar', async () => {
+test('Etapa 36 (receitas) — Receita controlada gera protocolo RX, criptografa CPF e registra auditoria ao visualizar/orçar', async () => {
   const store = resetLocalStore();
 
   const created = await createPrescription({
@@ -82,7 +82,7 @@ test('Etapa 36 (Colatto) — Receita controlada gera protocolo RX, criptografa C
   assert.match(tracked.payment_url, /^\/checkout\?receita=/);
 });
 
-test('Etapa 36 (Colatto) — Pagamento de orçamento via checkout vincula pedido e move receita para manipulação', async () => {
+test('Etapa 36 (receitas) — Pagamento de orçamento via checkout vincula pedido e move receita para manipulação', async () => {
   const store = resetLocalStore();
   store.store_settings.pix_discount_bps = 500;
 
@@ -151,7 +151,7 @@ test('Etapa 36 (Colatto) — Pagamento de orçamento via checkout vincula pedido
   assert.equal(trackedOrder.timeline[4].current, true);
 });
 
-test('Etapa 36 (Colatto) — Insumos, alertas no dashboard, RT/CRF e ocorrências ANVISA', async () => {
+test('Etapa 36 (receitas) — Insumos, alertas no dashboard, RT/CRF e ocorrências ANVISA', async () => {
   const store = resetLocalStore();
 
   await saveRawMaterial(
@@ -181,13 +181,13 @@ test('Etapa 36 (Colatto) — Insumos, alertas no dashboard, RT/CRF e ocorrência
     {
       action: 'update_store',
       settings: {
-        pharmacist_name: 'Dra. Helena Colatto',
+        pharmacist_name: 'Dra. Ana Teste',
         pharmacist_crf: 'CRF-MG 12345',
       },
     },
     ADMIN
   );
-  assert.equal(updatedSettings.settings.pharmacist_name, 'Dra. Helena Colatto');
+  assert.equal(updatedSettings.settings.pharmacist_name, 'Dra. Ana Teste');
   assert.equal(updatedSettings.settings.pharmacist_crf, 'CRF-MG 12345');
 
   const order = await createOrderAndPayment({

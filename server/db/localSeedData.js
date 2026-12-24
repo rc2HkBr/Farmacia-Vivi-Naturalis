@@ -3,7 +3,7 @@ import { getClient } from '../../clients/registry.js';
 import { brand, brandHelpers } from '../config/brand.js';
 
 /**
- * Estado inicial do cliente ativo (CLIENT, padrão colatto).
+ * Estado inicial do cliente ativo (CLIENT, padrão vivinaturalis).
  * Configurações da loja vêm de clients/<slug>/brand.js; o catálogo vem de
  * clients/<slug>/seed.js. Usado pelo seed do Postgres e pelo modo local.
  */
@@ -17,7 +17,7 @@ function initialAdminPassword() {
   if (isProduction()) {
     throw new Error('Defina ADMIN_INITIAL_PASSWORD antes de rodar em produção.');
   }
-  return 'Colatto#2026!';
+  return 'Vivi#2026!';
 }
 
 function buildAdminUsers() {

@@ -84,12 +84,12 @@ test('Etapa 7 — Handlers HTTP reais: health, home, bloqueio 401 no admin e log
   const resHealth = createMockRes();
   await healthHandler({ method: 'GET', headers: {} }, resHealth);
   assert.equal(resHealth.statusCode, 200);
-  assert.equal(resHealth.json.service, 'Farmácia Colatto');
+  assert.equal(resHealth.json.service, 'Vivi Naturalis');
 
   const resHome = createMockRes();
   await homeHandler({ method: 'GET', headers: {} }, resHome);
   assert.equal(resHome.statusCode, 200);
-  assert.equal(resHome.json.categories.length, 8);
+  assert.equal(resHome.json.categories.length, 11);
 
   // Admin sem sessão deve retornar 401
   const resDashUnauth = createMockRes();
@@ -104,8 +104,8 @@ test('Etapa 7 — Handlers HTTP reais: health, home, bloqueio 401 no admin e log
       method: 'POST',
       headers: {},
       body: {
-        email: 'admin@farmaciacolatto.com.br',
-        password: 'Colatto#2026!',
+        email: 'admin@vivinaturalisunai.com',
+        password: 'Vivi#2026!',
         totp_code: totp,
       },
     },

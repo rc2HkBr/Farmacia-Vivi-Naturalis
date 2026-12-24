@@ -13,9 +13,9 @@ import {
 import { resetLocalStore } from '../server/db/client.js';
 import { getHomeData, listPublicProducts, searchPublicProducts } from '../server/db/catalogRepo.js';
 
-test('Etapa 1 — Seed local possui 14 fórmulas/produtos completos e 16 bairros de Unaí', () => {
+test('Etapa 1 — Seed local possui 23 produtos completos e 16 bairros de Unaí', () => {
   const store = resetLocalStore();
-  assert.equal(store.products.length, 14);
+  assert.equal(store.products.length, 23);
   assert.equal(store.unai_neighborhoods.length, 16);
 
   for (const product of store.products) {
@@ -31,7 +31,7 @@ test('Etapa 1 — Seed local possui 14 fórmulas/produtos completos e 16 bairros
 test('Etapa 1 — API pública nunca expõe cost_cents, margin_bps ou supplier_sku', async () => {
   resetLocalStore();
   const { items } = await listPublicProducts({});
-  assert.equal(items.length, 14);
+  assert.equal(items.length, 23);
 
   for (const product of items) {
     assert.equal('cost_cents' in product, false);
@@ -52,7 +52,7 @@ test('Etapa 1 — Filtros de categoria, modalidade Unaí, apresentação, embala
   assert.ok(unaiOnly.items.every((p) => p.has_unai_ready));
 
   const dermos = await listPublicProducts({ category: 'dermocosmeticos', sort: 'menor_preco' });
-  assert.equal(dermos.items.length, 2);
+  assert.equal(dermos.items.length, 5);
   assert.ok(dermos.items[0].min_price_cents <= dermos.items[1].min_price_cents);
 
   const pote60 = await listPublicProducts({ color: 'pote', size: '60 CÁPSULAS' });
@@ -87,8 +87,8 @@ test('Etapa 1 — Cálculos monetários em centavos e formatação BRL', () => {
 test('Etapa 1 — Home retorna seções de Pronta Entrega Unaí, Lançamentos, Destaques e Mais Vendidos', async () => {
   resetLocalStore();
   const home = await getHomeData();
-  assert.equal(home.settings.store_name, 'Farmácia Colatto');
-  assert.equal(home.categories.length, 8);
+  assert.equal(home.settings.store_name, 'Vivi Naturalis');
+  assert.equal(home.categories.length, 11);
   assert.ok(home.sections.unaiReady.length > 0);
   assert.ok(home.sections.launches.length > 0);
   assert.ok(home.sections.featured.length > 0);
@@ -112,10 +112,13 @@ test('Etapa 1 — Todos os arquivos WebP referenciados no catálogo existem em p
   for (const img of store.product_images) {
     for (const key of ['url_thumb', 'url_card', 'url_full']) {
       const rel = img[key].replace(/^\//, '');
-      const fullPath = path.resolve(process.cwd(), 'public', rel);
-      assert.ok(fs.existsSync(fullPath), `Arquivo WebP ausente: ${rel}`);
+      const candidates = [
+        path.resolve(process.cwd(), 'clients/vivinaturalis/public', rel),
+        path.resolve(process.cwd(), 'public', rel),
+      ];
+      assert.ok(candidates.some((f) => fs.existsSync(f)), `Arquivo WebP ausente: ${rel}`);
     }
   }
-  assert.ok(fs.existsSync(path.resolve(process.cwd(), 'public/assets/banners/hero-desktop.webp')));
-  assert.ok(fs.existsSync(path.resolve(process.cwd(), 'public/assets/banners/hero-mobile.webp')));
+  assert.ok(fs.existsSync(path.resolve(process.cwd(), 'clients/vivinaturalis/public/assets/banners/hero-desktop.webp')));
+  assert.ok(fs.existsSync(path.resolve(process.cwd(), 'clients/vivinaturalis/public/assets/banners/hero-mobile.webp')));
 });
