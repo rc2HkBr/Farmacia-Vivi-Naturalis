@@ -8,7 +8,9 @@ Ao subir, o container sempre:
 1. confere as variáveis obrigatórias e para com uma mensagem clara se faltar algo;
 2. aplica as migrações pendentes;
 3. se o banco estiver **vazio**, cadastra o catálogo inicial e o admin;
-4. inicia o servidor na porta `3000`.
+4. cadastra, uma única vez, os lotes de produtos de `clients/<cliente>/lotes/`,
+   **ocultos e sem estoque** até a equipe conferir preço e estoque no painel;
+5. inicia o servidor na porta `3000`.
 
 > O catálogo inicial da Vivi tem preços e estoque **de demonstração**. Revise no
 > painel antes de divulgar o endereço.
@@ -83,7 +85,7 @@ O volume `uploads` também precisa de backup.
 | `VITE_MERCADOPAGO_PUBLIC_KEY` | **build** | chave pública; mudou, precisa de novo deploy |
 | `DATABASE_URL` | obrigatória | URL interna do Postgres |
 | `DATA_ENCRYPTION_KEY` | obrigatória | `openssl rand -hex 32`; **guarde uma cópia e nunca troque** |
-| `PUBLIC_BASE_URL` | obrigatória | ex.: `https://vivinaturalis.com.br` |
+| `PUBLIC_BASE_URL` | obrigatória | endereço oficial, ex.: `https://www.vivinaturalisunai.com`; a versão com/sem `www` redireciona para ele |
 | `ADMIN_INITIAL_EMAIL`, `ADMIN_INITIAL_PASSWORD` | 1º deploy | cria o admin; depois disso não têm mais efeito |
 | `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET` | para vender online | sem elas, o pagamento online fica indisponível |
 | `RESEND_API_KEY`, `EMAIL_FROM` | para enviar e-mail | domínio verificado na Resend |

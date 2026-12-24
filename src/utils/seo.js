@@ -10,6 +10,16 @@ function setMetaTag(selector, attrName, attrVal, content) {
   el.setAttribute('content', content);
 }
 
+function setCanonical(url) {
+  let link = document.head.querySelector('link[rel="canonical"]');
+  if (!link) {
+    link = document.createElement('link');
+    link.rel = 'canonical';
+    document.head.appendChild(link);
+  }
+  link.href = url;
+}
+
 function setJsonLd(id, payload) {
   let script = document.getElementById(id);
   if (!script) {
@@ -34,10 +44,12 @@ export function applySeo({
   setMetaTag('meta[name="description"]', 'name', 'description', description);
 
   const absImage = image.startsWith('http') ? image : `${window.location.origin}${image}`;
+  const canonical = brandHelpers.url(window.location.pathname);
   setMetaTag('meta[property="og:title"]', 'property', 'og:title', title);
   setMetaTag('meta[property="og:description"]', 'property', 'og:description', description);
   setMetaTag('meta[property="og:image"]', 'property', 'og:image', absImage);
-  setMetaTag('meta[property="og:url"]', 'property', 'og:url', window.location.href);
+  setMetaTag('meta[property="og:url"]', 'property', 'og:url', canonical);
+  setCanonical(canonical);
   setMetaTag('meta[property="og:site_name"]', 'property', 'og:site_name', brand.name);
   setMetaTag('meta[property="og:type"]', 'property', 'og:type', product ? 'product' : 'website');
 

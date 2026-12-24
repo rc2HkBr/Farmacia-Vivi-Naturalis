@@ -862,7 +862,9 @@ export async function saveRawMaterial(payload, admin) {
 
 export async function saveAdminProduct(payload, admin) {
   const isUpdate = Boolean(payload.id);
-  if (!payload.name || String(payload.name).trim().length < 2) {
+  // Atualização parcial (ex.: ativar/desativar) pode vir sem o nome.
+  const nameRequired = !isUpdate || payload.name !== undefined;
+  if (nameRequired && String(payload.name || '').trim().length < 2) {
     throw new Error('Nome do produto é obrigatório.');
   }
   const slug = slugify(payload.slug || payload.name);
@@ -874,7 +876,7 @@ export async function saveAdminProduct(payload, admin) {
       if (!p) throw new Error('Produto não encontrado.');
       const before = { name: p.name, active: p.active, default_stock_mode: p.default_stock_mode };
       Object.assign(p, {
-        name: payload.name,
+        name: payload.name ?? p.name,
         category_id: Number(payload.category_id || p.category_id),
         supplier_id: Number(payload.supplier_id || p.supplier_id),
         description: payload.description ?? p.description,

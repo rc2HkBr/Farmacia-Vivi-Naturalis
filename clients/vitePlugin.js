@@ -13,12 +13,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { clients, resolveClientSlug } from './registry.js';
 
-const TEMPLATED_PUBLIC_FILES = ['/manifest.webmanifest', '/offline.html', '/sw.js', '/favicon.svg'];
+const TEMPLATED_PUBLIC_FILES = ['/manifest.webmanifest', '/offline.html', '/sw.js', '/favicon.svg', '/robots.txt'];
 
 const MIME = {
   '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',

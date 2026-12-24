@@ -19,8 +19,8 @@ export default {
   foundedYear: null,
 
   // Web
-  domain: 'vivinaturalis.com.br' /* TODO confirmar */,
-  baseUrl: 'https://vivinaturalis.com.br' /* TODO confirmar */,
+  domain: 'vivinaturalisunai.com',
+  baseUrl: 'https://www.vivinaturalisunai.com',
   email: 'contato@vivinaturalis.com.br' /* TODO confirmar */,
   emailConfirmed: false,
   emailFrom: 'Vivi Naturalis <pedidos@vivinaturalis.com.br>' /* TODO confirmar */,

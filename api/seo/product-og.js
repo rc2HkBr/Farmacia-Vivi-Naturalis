@@ -25,7 +25,8 @@ export default async function handler(req, res) {
   }
 
   const priceStr = (product.min_price_cents / 100).toFixed(2);
-  const imageUrl = `${baseUrl}${product.images[0]?.url_full || product.images[0]?.url_card || '/assets/banners/hero-desktop.webp'}`;
+  const image = product.images[0]?.url_full || product.images[0]?.url_card || '/assets/banners/hero-desktop.webp';
+  const imageUrl = /^https?:\/\//.test(image) ? image : `${baseUrl}${image}`;
   const canonical = `${baseUrl}/produto/${product.slug}`;
 
   const jsonLd = {

@@ -79,6 +79,13 @@ async function loadApiRoutes() {
   return routes;
 }
 
+/** Endereço oficial e a variante com/sem www, que só redireciona para ele. */
+function resolveHosts(publicBaseUrl) {
+  if (!publicBaseUrl) return null;
+  const { origin, host } = new URL(publicBaseUrl);
+  return { origin, alias: host.startsWith('www.') ? host.slice(4) : `www.${host}` };
+}
+
 async function readBody(req, maxBytes) {
   const tooLarge = () => Object.assign(new Error('Envio maior que o permitido.'), { status: 413 });
   if (Number(req.headers['content-length'] || 0) > maxBytes) throw tooLarge();
@@ -172,7 +179,9 @@ function cacheControlFor(urlPath) {
 export async function createApp({
   distDir = path.join(ROOT, 'dist'),
   maxBodyBytes = Number(process.env.MAX_BODY_MB || 20) * 1024 * 1024,
+  publicBaseUrl = process.env.PUBLIC_BASE_URL?.trim(),
 } = {}) {
+  const hosts = resolveHosts(publicBaseUrl);
   const securityHeaders = loadSecurityHeaders();
   const routes = await loadApiRoutes();
 
@@ -194,6 +203,12 @@ export async function createApp({
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.setHeader('Allow', 'GET, HEAD');
       return sendJson(res, 405, { error: 'Método HTTP não permitido.' });
+    }
+
+    if (hosts && req.headers.host?.toLowerCase() === hosts.alias) {
+      res.statusCode = 301;
+      res.setHeader('Location', hosts.origin + req.url);
+      return res.end();
     }
 
     if (pathname === '/sitemap.xml') return routes.get('/api/seo/sitemap')(req, res);
