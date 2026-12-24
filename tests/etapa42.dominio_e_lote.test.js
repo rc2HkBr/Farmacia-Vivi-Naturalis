@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -126,7 +127,7 @@ test('Lote — só troca o valor provisório, sem passar por cima do painel', as
 
 test('Lote — toda foto de produto está dentro do próprio site', () => {
   const lote = readLotes('vivinaturalis').find((l) => l.id === '2026-12-fotos-loja');
-  const publicDir = new URL('../clients/vivinaturalis/public', import.meta.url).pathname;
+  const publicDir = fileURLToPath(new URL('../clients/vivinaturalis/public', import.meta.url));
   for (const item of lote.products) {
     const url = buildLoteProduct(item, lote).image_url;
     assert.ok(fs.existsSync(path.join(publicDir, url)), `sem arquivo: ${url}`);
@@ -178,7 +179,7 @@ test('Produto — só é apresentado como manipulado o que a farmácia manipula'
 
 test('Catálogo Vivi — só usa foto que existe, sem render 3D', () => {
   const { products, product_images: images } = createCatalog();
-  const publicDir = new URL('../clients/vivinaturalis/public', import.meta.url).pathname;
+  const publicDir = fileURLToPath(new URL('../clients/vivinaturalis/public', import.meta.url));
   for (const p of products) assert.ok(images.some((i) => i.product_id === p.id), p.slug);
   for (const img of images) {
     assert.doesNotMatch(`${img.view_type} ${img.url_full}`, /render/);
@@ -190,7 +191,7 @@ test('Catálogo Vivi — só usa foto que existe, sem render 3D', () => {
 
 test('Lote — troca de imagem aponta para arquivos do site e cobre todos os renders', () => {
   const lote = readLotes('vivinaturalis').find((l) => l.id === '2026-12-fotos-reais');
-  const dir = new URL('../clients/vivinaturalis/public/assets/products/', import.meta.url).pathname;
+  const dir = fileURLToPath(new URL('../clients/vivinaturalis/public/assets/products/', import.meta.url));
   for (const { from, to } of lote.images) {
     assert.ok(!fs.existsSync(`${dir}${from}-full.webp`), `${from} ainda está no site`);
     if (to) for (const size of ['thumb', 'card', 'full']) assert.ok(fs.existsSync(`${dir}${to}-${size}.webp`), to);
