@@ -117,7 +117,7 @@ test('Lote — só troca o valor provisório, sem passar por cima do painel', as
     return text.startsWith('UPDATE store_settings') ? [{ id: 1 }] : [];
   };
   const settings = { cnpj: { from: 'provisorio', to: 'real' } };
-  assert.deepEqual(await importLote(tx, { id: 't', settings }), { products: 0, settings: 1, photos: 0, released: 0, hidden: 0 });
+  assert.deepEqual(await importLote(tx, { id: 't', settings }), { products: 0, settings: 1, photos: 0, released: 0, hidden: 0, stocked: 0 });
   const update = calls.find((c) => c.text.startsWith('UPDATE store_settings'));
   assert.match(update.text, /SET cnpj = \$1.* AND cnpj = \$2/s);
   assert.deepEqual(update.params, ['real', 'provisorio']);
@@ -140,7 +140,7 @@ test('Lote — troca só o endereço antigo das fotos', async () => {
     return text.startsWith('UPDATE product_images') ? [{ id: 1 }, { id: 2 }] : [];
   };
   const photos = { from: 'https://antigo.test', to: '/assets/products' };
-  assert.deepEqual(await importLote(tx, { id: 'f', photos }), { products: 0, settings: 0, photos: 2, released: 0, hidden: 0 });
+  assert.deepEqual(await importLote(tx, { id: 'f', photos }), { products: 0, settings: 0, photos: 2, released: 0, hidden: 0, stocked: 0 });
   const update = calls.find((c) => c.text.startsWith('UPDATE product_images'));
   assert.match(update.text, /WHERE starts_with\(url_full, \$1\)/);
   assert.deepEqual(update.params, ['https://antigo.test/', '/assets/products/']);
@@ -202,4 +202,20 @@ test('Lote — oculta os produtos de demonstração sem apagar nada', () => {
   const lote = readLotes('vivinaturalis').find((l) => l.id === '2026-12-ocultar-demonstracao');
   assert.equal(lote.hide.products.length, 18);
   assert.equal(new Set(lote.hide.products).size, 18);
+});
+
+test('Lote — estoque inicial só entra onde ainda está zerado', async () => {
+  const lote = readLotes('vivinaturalis').find((l) => l.id === '2026-12-estoque-inicial');
+  assert.equal(lote.stock.skus.length, 92);
+  assert.equal(lote.stock.min, 2);
+  const calls = [];
+  const tx = async (text, params) => {
+    calls.push({ text, params });
+    return text.startsWith('UPDATE product_variants') ? [{ id: 1 }] : [];
+  };
+  const small = { id: 'e', stock: { min: 2, skus: ['VN-001', 'VN-002'] } };
+  assert.deepEqual(await importLote(tx, small), { products: 0, settings: 0, photos: 0, released: 0, hidden: 0, stocked: 2 });
+  const update = calls.find((c) => c.text.startsWith('UPDATE product_variants'));
+  assert.match(update.text, /AND stock_qty = 0/);
+  assert.deepEqual(update.params, [2, 'VN-001']);
 });

@@ -160,8 +160,19 @@ export async function importLote(tx, lote) {
     hidden += rows.length;
   }
 
+  // Estoque inicial: só mexe no que ainda está zerado, para não desfazer ajuste do painel.
+  let stocked = 0;
+  for (const sku of lote.stock?.skus ?? []) {
+    const rows = await tx(
+      `UPDATE product_variants SET stock_qty = $1, status = 'disponivel', updated_at = NOW()
+       WHERE sku = $2 AND stock_qty = 0 RETURNING id`,
+      [Number(lote.stock.min), sku]
+    );
+    stocked += rows.length;
+  }
+
   await tx('INSERT INTO schema_migrations (version) VALUES ($1)', [version]);
-  return { products: created, settings, photos, released, hidden };
+  return { products: created, settings, photos, released, hidden, stocked };
 }
 
 export async function importLotes(client = resolveClientSlug(process.env)) {
@@ -170,7 +181,7 @@ export async function importLotes(client = resolveClientSlug(process.env)) {
     console.log(
       result === null
         ? `Lote ${lote.id} já aplicado.`
-        : `Lote ${lote.id}: ${result.products} produto(s) oculto(s) cadastrado(s), ${result.settings} configuração(ões) e ${result.photos} foto(s) atualizada(s), ${result.released} produto(s) publicado(s), ${result.hidden} ocultado(s).`
+        : `Lote ${lote.id}: ${result.products} produto(s) oculto(s) cadastrado(s), ${result.settings} configuração(ões) e ${result.photos} foto(s) atualizada(s), ${result.released} produto(s) publicado(s), ${result.hidden} ocultado(s), ${result.stocked} com estoque inicial.`
     );
   }
 }
