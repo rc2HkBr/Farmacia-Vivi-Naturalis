@@ -117,7 +117,7 @@ test('Lote — só troca o valor provisório, sem passar por cima do painel', as
     return text.startsWith('UPDATE store_settings') ? [{ id: 1 }] : [];
   };
   const settings = { cnpj: { from: 'provisorio', to: 'real' } };
-  assert.deepEqual(await importLote(tx, { id: 't', settings }), { products: 0, settings: 1, photos: 0, released: 0 });
+  assert.deepEqual(await importLote(tx, { id: 't', settings }), { products: 0, settings: 1, photos: 0, released: 0, hidden: 0 });
   const update = calls.find((c) => c.text.startsWith('UPDATE store_settings'));
   assert.match(update.text, /SET cnpj = \$1.* AND cnpj = \$2/s);
   assert.deepEqual(update.params, ['real', 'provisorio']);
@@ -140,7 +140,7 @@ test('Lote — troca só o endereço antigo das fotos', async () => {
     return text.startsWith('UPDATE product_images') ? [{ id: 1 }, { id: 2 }] : [];
   };
   const photos = { from: 'https://antigo.test', to: '/assets/products' };
-  assert.deepEqual(await importLote(tx, { id: 'f', photos }), { products: 0, settings: 0, photos: 2, released: 0 });
+  assert.deepEqual(await importLote(tx, { id: 'f', photos }), { products: 0, settings: 0, photos: 2, released: 0, hidden: 0 });
   const update = calls.find((c) => c.text.startsWith('UPDATE product_images'));
   assert.match(update.text, /WHERE starts_with\(url_full, \$1\)/);
   assert.deepEqual(update.params, ['https://antigo.test/', '/assets/products/']);
@@ -196,4 +196,10 @@ test('Lote — troca de imagem aponta para arquivos do site e cobre todos os ren
     if (to) for (const size of ['thumb', 'card', 'full']) assert.ok(fs.existsSync(`${dir}${to}-${size}.webp`), to);
   }
   assert.equal(lote.images.filter((i) => i.from.endsWith('-render')).length, 23);
+});
+
+test('Lote — oculta os produtos de demonstração sem apagar nada', () => {
+  const lote = readLotes('vivinaturalis').find((l) => l.id === '2026-12-ocultar-demonstracao');
+  assert.equal(lote.hide.products.length, 18);
+  assert.equal(new Set(lote.hide.products).size, 18);
 });

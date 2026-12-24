@@ -150,8 +150,18 @@ export async function importLote(tx, lote) {
     await tx('UPDATE categories SET active = TRUE WHERE slug = $1', [slug]);
   }
 
+  // Tira do ar produtos de demonstração: ficam ocultos, sem apagar pedidos nem cadastro.
+  let hidden = 0;
+  for (const slug of lote.hide?.products ?? []) {
+    const rows = await tx(
+      'UPDATE products SET active = FALSE WHERE slug = $1 AND active = TRUE RETURNING id',
+      [slug]
+    );
+    hidden += rows.length;
+  }
+
   await tx('INSERT INTO schema_migrations (version) VALUES ($1)', [version]);
-  return { products: created, settings, photos, released };
+  return { products: created, settings, photos, released, hidden };
 }
 
 export async function importLotes(client = resolveClientSlug(process.env)) {
@@ -160,7 +170,7 @@ export async function importLotes(client = resolveClientSlug(process.env)) {
     console.log(
       result === null
         ? `Lote ${lote.id} já aplicado.`
-        : `Lote ${lote.id}: ${result.products} produto(s) oculto(s) cadastrado(s), ${result.settings} configuração(ões) e ${result.photos} foto(s) atualizada(s), ${result.released} produto(s) publicado(s).`
+        : `Lote ${lote.id}: ${result.products} produto(s) oculto(s) cadastrado(s), ${result.settings} configuração(ões) e ${result.photos} foto(s) atualizada(s), ${result.released} produto(s) publicado(s), ${result.hidden} ocultado(s).`
     );
   }
 }

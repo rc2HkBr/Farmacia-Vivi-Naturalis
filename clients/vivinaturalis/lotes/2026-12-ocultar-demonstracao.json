@@ -1,0 +1,26 @@
+{
+  "id": "2026-12-ocultar-demonstracao",
+  "note": "Tira do ar os 18 produtos de demonstracao do cadastro inicial (sem foto real, preco de exemplo, estoque de exemplo). Reversivel: basta ativar no painel.",
+  "hide": {
+    "products": [
+      "morosil",
+      "metabolismo-ativo",
+      "metabody",
+      "serum-vitamina-c",
+      "imunidade-zinco",
+      "termogenico-verde",
+      "relax-passiflora",
+      "gel-creme-hialuronico",
+      "creatina-beta-alanina",
+      "cactinea",
+      "melatonina-magnesio",
+      "vitamina-d3-k2",
+      "shampoo-antiqueda",
+      "pre-treino-natural",
+      "tonico-minoxidil",
+      "colageno-verisol",
+      "floral-rescue",
+      "homeopatia-ansiedade"
+    ]
+  }
+}
