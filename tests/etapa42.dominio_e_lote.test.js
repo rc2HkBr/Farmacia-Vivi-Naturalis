@@ -96,7 +96,7 @@ test('Lote — produtos entram ocultos, sem estoque e sem repetir slug', () => {
     assert.ok(p.price_cents > 0, p.slug);
     assert.ok(categories.has(p.category), `${p.slug}: ${p.category}`);
     assert.ok(!existing.has(p.slug), p.slug);
-    assert.match(p.image_url, /^https:\/\/pub-[a-z0-9]+\.r2\.dev\/[a-z0-9-]+\.webp$/);
+    assert.equal(p.image_url, `/assets/products/${p.slug}.webp`);
   }
 });
 
@@ -116,9 +116,31 @@ test('Lote — só troca o valor provisório, sem passar por cima do painel', as
     return text.startsWith('UPDATE store_settings') ? [{ id: 1 }] : [];
   };
   const settings = { cnpj: { from: 'provisorio', to: 'real' } };
-  assert.deepEqual(await importLote(tx, { id: 't', settings }), { products: 0, settings: 1 });
+  assert.deepEqual(await importLote(tx, { id: 't', settings }), { products: 0, settings: 1, photos: 0 });
   const update = calls.find((c) => c.text.startsWith('UPDATE store_settings'));
   assert.match(update.text, /SET cnpj = \$1.* AND cnpj = \$2/s);
   assert.deepEqual(update.params, ['real', 'provisorio']);
   await assert.rejects(importLote(tx, { id: 't', settings: { 'id; DROP': { from: '', to: '' } } }));
+});
+
+test('Lote — toda foto de produto está dentro do próprio site', () => {
+  const lote = readLotes('vivinaturalis').find((l) => l.id === '2026-12-fotos-loja');
+  const publicDir = new URL('../clients/vivinaturalis/public', import.meta.url).pathname;
+  for (const item of lote.products) {
+    const url = buildLoteProduct(item, lote).image_url;
+    assert.ok(fs.existsSync(path.join(publicDir, url)), `sem arquivo: ${url}`);
+  }
+});
+
+test('Lote — troca só o endereço antigo das fotos', async () => {
+  const calls = [];
+  const tx = async (text, params) => {
+    calls.push({ text, params });
+    return text.startsWith('UPDATE product_images') ? [{ id: 1 }, { id: 2 }] : [];
+  };
+  const photos = { from: 'https://antigo.test', to: '/assets/products' };
+  assert.deepEqual(await importLote(tx, { id: 'f', photos }), { products: 0, settings: 0, photos: 2 });
+  const update = calls.find((c) => c.text.startsWith('UPDATE product_images'));
+  assert.match(update.text, /WHERE starts_with\(url_full, \$1\)/);
+  assert.deepEqual(update.params, ['https://antigo.test/', '/assets/products/']);
 });

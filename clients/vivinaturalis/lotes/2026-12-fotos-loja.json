@@ -1,7 +1,7 @@
 {
   "id": "2026-12-fotos-loja",
   "note": "Precos provisorios: revisar antes de ativar cada produto.",
-  "photo_base_url": "https://pub-83781d516396458a88f5aaca0c010c93.r2.dev",
+  "photo_base_url": "/assets/products",
   "categories": [
     {
       "slug": "chas-ervas",

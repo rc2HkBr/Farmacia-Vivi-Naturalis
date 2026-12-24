@@ -106,8 +106,21 @@ export async function importLote(tx, lote) {
     settings += rows.length;
   }
 
+  let photos = 0;
+  if (lote.photos) {
+    const rows = await tx(
+      `UPDATE product_images SET
+         url_thumb = replace(url_thumb, $1, $2),
+         url_card = replace(url_card, $1, $2),
+         url_full = replace(url_full, $1, $2)
+       WHERE starts_with(url_full, $1) RETURNING id`,
+      [`${lote.photos.from}/`, `${lote.photos.to}/`]
+    );
+    photos = rows.length;
+  }
+
   await tx('INSERT INTO schema_migrations (version) VALUES ($1)', [version]);
-  return { products: created, settings };
+  return { products: created, settings, photos };
 }
 
 export async function importLotes(client = resolveClientSlug(process.env)) {
@@ -116,7 +129,7 @@ export async function importLotes(client = resolveClientSlug(process.env)) {
     console.log(
       result === null
         ? `Lote ${lote.id} já aplicado.`
-        : `Lote ${lote.id}: ${result.products} produto(s) oculto(s) cadastrado(s), ${result.settings} configuração(ões) atualizada(s).`
+        : `Lote ${lote.id}: ${result.products} produto(s) oculto(s) cadastrado(s), ${result.settings} configuração(ões) e ${result.photos} foto(s) atualizada(s).`
     );
   }
 }
