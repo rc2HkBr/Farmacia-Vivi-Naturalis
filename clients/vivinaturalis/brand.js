@@ -76,6 +76,10 @@ export default {
     { href: '/categoria/suplementos', label: 'Suplementos' },
     { href: '/categoria/viver-de-melhor-idade', label: 'Viver de Melhor Idade' },
     { href: '/categoria/sono-ansiedade', label: 'Sono & Bem-estar' },
+    { href: '/categoria/chas-ervas', label: 'Chás & Ervas' },
+    { href: '/categoria/mel-propolis', label: 'Mel & Própolis' },
+    { href: '/categoria/oleos-aromas', label: 'Óleos & Aromas' },
+    { href: '/categoria/higiene-banho', label: 'Higiene & Banho' },
     { href: '/enviar-receita', label: 'Enviar receita para orçamento' },
   ],
 

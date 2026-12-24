@@ -76,7 +76,7 @@ export function ProductCard({
     ? Math.max(...availableVariants.map((v) => Number(v.lead_time_max_days)))
     : 5;
 
-  let badgeText = `Manipulação ${minLead}–${maxLead} dias`;
+  let badgeText = `${product.is_manipulated ? 'Manipulação' : 'Envio'} ${minLead}–${maxLead} dias`;
   let badgeColor = 'default';
   if (isSoldOut) {
     badgeText = 'Esgotado';
@@ -85,7 +85,9 @@ export function ProductCard({
     badgeText = 'Sob prescrição';
     badgeColor = 'warning';
   } else if (product.has_unai_ready) {
-    badgeText = brand.copy.stockBadge || `Manipulado em ${brand.address.city}`;
+    badgeText = product.is_manipulated
+      ? brand.copy.stockBadge || `Manipulado em ${brand.address.city}`
+      : `Disponível em ${brand.address.city}`;
     badgeColor = 'success';
   } else if (product.sales_count >= 30) {
     badgeText = 'Mais Vendido';

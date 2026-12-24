@@ -133,7 +133,8 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
   // embalagem 3D do produto (mesma config do mostruário do hero, se houver)
   // (guardada por produto: o mesmo objeto evita reconstruir o 3D a cada render)
   let pack3d = null;
-  if (brand.copy?.productViewer3d !== false) {
+  // sem prazo de manipulação não há embalagem própria para desenhar
+  if (brand.copy?.productViewer3d !== false && product.manipulation_days > 0) {
     pack3d = pack3dCache.current.get(product.slug);
     if (!pack3d) {
       const base = brand.copy?.showcase3d?.find((it) => it.slug === product.slug) || packagingForProduct(product);
@@ -142,6 +143,10 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
       pack3dCache.current.set(product.slug, pack3d);
     }
   }
+  const isManipulated = product.is_manipulated;
+  const formLabel =
+    product.pharmaceutical_form ||
+    (isManipulated ? 'Manipulado' : product.product_kind === 'suplemento' ? 'Suplemento' : 'Produto pronto');
   const isUnaiVariant = selectedVariant?.stock_mode === 'pronta_entrega_unai';
   const prescriptionRequired = Boolean(product.prescription_required);
 
@@ -324,11 +329,13 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
 
         <div className="colatto-product-info">
           <div className="colatto-product-meta">
-            {isUnaiVariant ? <span className="rx-badge">Manipulado em {brand.address.city}</span> : null}
+            {isUnaiVariant ? (
+              <span className="rx-badge">{isManipulated ? 'Manipulado' : 'Retirada'} em {brand.address.city}</span>
+            ) : null}
             {prescriptionRequired ? (
               <span className="rx-badge rx-badge--danger">Sob prescrição</span>
             ) : null}
-            <span className="rx-badge rx-badge--amber">{product.pharmaceutical_form || 'Manipulado'}</span>
+            <span className="rx-badge rx-badge--amber">{formLabel}</span>
             {product.manipulation_days > 0 ? (
               <span className="rx-badge">Pronto em {product.manipulation_days} dia(s)</span>
             ) : null}
@@ -390,8 +397,8 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
           <div className={`lead-time-box ${isUnaiVariant ? 'is-unai' : 'is-drop'}`} style={{ marginTop: '0.9rem' }}>
             {isUnaiVariant ? (
               <>
-                <strong>Manipulado em {brand.address.city}:</strong> {brand.copy.pickupNote || `retirada na ${brandHelpers.streetLine}`}, ou entrega por
-                motoboy após a fórmula ficar pronta. O prazo é confirmado no orçamento.
+                <strong>{isManipulated ? 'Manipulado' : 'Retirada ou entrega'} em {brand.address.city}:</strong> {brand.copy.pickupNote || `retirada na ${brandHelpers.streetLine}`}, ou entrega por
+                motoboy{isManipulated ? ' após a fórmula ficar pronta. O prazo é confirmado no orçamento.' : '.'}
               </>
             ) : (
               <>
@@ -464,14 +471,14 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                 className="btn btn-outline"
                 style={{ width: '100%' }}
               >
-                Dúvida sobre a fórmula? Chamar no WhatsApp
+                Dúvida sobre {isManipulated ? 'a fórmula' : 'o produto'}? Chamar no WhatsApp
               </a>
             </div>
           ) : (
             <Card variant="secondary" className="p-4 rounded-sm border border-[var(--border-subtle)] shadow-none">
               <strong style={{ display: 'block', marginBottom: '0.35rem' }}>Apresentação esgotada</strong>
               <p style={{ margin: '0 0 0.75rem', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                Fale com a farmácia pelo WhatsApp para verificar a disponibilidade de manipulação.
+                Fale com a farmácia pelo WhatsApp para verificar a disponibilidade{isManipulated ? ' de manipulação' : ''}.
               </p>
               <a
                 href={`https://wa.me/${whatsappDigits}?text=${quoteText}`}
@@ -487,15 +494,27 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
           <div className="colatto-facts">
             <div className="colatto-fact">
               <strong>Forma</strong>
-              <span>{product.pharmaceutical_form || 'Manipulado'}</span>
+              <span>{formLabel}</span>
             </div>
             <div className="colatto-fact">
-              <strong>Manipulação</strong>
-              <span>{product.manipulation_days || 1} dia(s) útil(eis)</span>
+              <strong>{isManipulated ? 'Manipulação' : 'Conteúdo'}</strong>
+              <span>
+                {!isManipulated
+                  ? selectedVariant?.size || 'Ver rótulo'
+                  : product.manipulation_days > 0
+                    ? `${product.manipulation_days} dia(s) útil(eis)`
+                    : 'Prazo sob consulta'}
+              </span>
             </div>
             <div className="colatto-fact">
-              <strong>Registro</strong>
-              <span>{product.regulatory_note ? 'Conferido pela farmácia' : brand.name}</span>
+              <strong>{isManipulated ? 'Registro' : 'Orientação'}</strong>
+              <span>
+                {!isManipulated
+                  ? 'Leia o rótulo'
+                  : product.regulatory_note
+                    ? 'Conferido pela farmácia'
+                    : brand.name}
+              </span>
             </div>
           </div>
 
@@ -568,7 +587,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
               <Accordion.Item id="desc">
                 <Accordion.Heading>
                   <Accordion.Trigger className="display-heading text-base font-semibold uppercase">
-                    Sobre esta fórmula
+                    Sobre {isManipulated ? 'esta fórmula' : 'este produto'}
                     <Accordion.Indicator />
                   </Accordion.Trigger>
                 </Accordion.Heading>
@@ -633,7 +652,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                   <Accordion.Body>
                     <p style={{ margin: '0 0 0.35rem', fontSize: '0.88rem' }}>
                       <strong>{brandHelpers.cityUfDash}:</strong> retirada na {brandHelpers.streetLine}, {brand.address.district}, ou entrega por
-                      motoboy após a manipulação.
+                      motoboy{isManipulated ? ' após a manipulação' : ''}.
                     </p>
                     <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.86rem' }}>
                       <strong>Receita:</strong> fórmulas sob prescrição exigem conferência farmacêutica.
@@ -650,7 +669,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
               style={{ justifySelf: 'start', fontSize: '0.78rem' }}
               onClick={() => setInfoModalOpen(true)}
             >
-              Ver informações da fórmula
+              Ver informações {isManipulated ? 'da fórmula' : 'do produto'}
             </button>
           </div>
         </div>
@@ -721,7 +740,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
               onSubmit={handleQuestionSubmit}
               style={{ display: 'grid', gap: '0.65rem' }}
             >
-              <strong style={{ fontSize: '0.9rem' }}>Tem alguma dúvida sobre esta fórmula?</strong>
+              <strong style={{ fontSize: '0.9rem' }}>Tem alguma dúvida sobre {isManipulated ? 'esta fórmula' : 'este produto'}?</strong>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem' }}>
                 <input name="customer_name" required className="filter-input" placeholder="Seu nome" />
                 <input name="customer_email" type="email" className="filter-input" placeholder="E-mail (opcional)" />
@@ -760,7 +779,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
               {formatBRL(priceCents)}
             </div>
             <div style={{ fontSize: '0.74rem', color: 'var(--color-success)' }}>
-              {pixBps > 0 ? `${formatBRL(pixCents)} no Pix` : `Manipulado em ${brand.address.city}`}
+              {pixBps > 0 ? `${formatBRL(pixCents)} no Pix` : `${isManipulated ? 'Manipulado' : 'Retirada'} em ${brand.address.city}`}
             </div>
           </div>
           {prescriptionRequired ? (

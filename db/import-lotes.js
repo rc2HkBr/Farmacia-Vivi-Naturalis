@@ -119,8 +119,25 @@ export async function importLote(tx, lote) {
     photos = rows.length;
   }
 
+  // Só libera o que ainda está oculto e com o preço do cadastro. Não mexe no estoque.
+  let released = 0;
+  for (const { sku, from, to } of lote.release?.products ?? []) {
+    const rows = await tx(
+      `UPDATE product_variants v SET price_cents = $1 FROM products p
+       WHERE v.sku = $2 AND v.price_cents = $3 AND p.id = v.product_id AND p.active = FALSE
+       RETURNING v.product_id`,
+      [to, sku, from]
+    );
+    if (!rows.length) continue;
+    await tx('UPDATE products SET active = TRUE WHERE id = $1', [rows[0].product_id]);
+    released += 1;
+  }
+  for (const slug of lote.release?.categories ?? []) {
+    await tx('UPDATE categories SET active = TRUE WHERE slug = $1', [slug]);
+  }
+
   await tx('INSERT INTO schema_migrations (version) VALUES ($1)', [version]);
-  return { products: created, settings, photos };
+  return { products: created, settings, photos, released };
 }
 
 export async function importLotes(client = resolveClientSlug(process.env)) {
@@ -129,7 +146,7 @@ export async function importLotes(client = resolveClientSlug(process.env)) {
     console.log(
       result === null
         ? `Lote ${lote.id} já aplicado.`
-        : `Lote ${lote.id}: ${result.products} produto(s) oculto(s) cadastrado(s), ${result.settings} configuração(ões) e ${result.photos} foto(s) atualizada(s).`
+        : `Lote ${lote.id}: ${result.products} produto(s) oculto(s) cadastrado(s), ${result.settings} configuração(ões) e ${result.photos} foto(s) atualizada(s), ${result.released} produto(s) publicado(s).`
     );
   }
 }

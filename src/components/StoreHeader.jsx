@@ -404,7 +404,7 @@ export function StoreHeader({ currentPath = '/', cartCount = 0, settings = {}, o
                         <div style={{ fontWeight: 500, fontSize: '0.86rem' }}>{item.name}</div>
                         <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
                           {item.category_name}
-                          {item.has_unai_ready ? ` · Manipulado em ${brand.address.city}` : ''}
+                          {item.has_unai_ready ? ` · ${item.is_manipulated ? 'Manipulado' : 'Disponível'} em ${brand.address.city}` : ''}
                         </div>
                       </div>
                       <strong className="tabular-nums" style={{ fontSize: '0.84rem' }}>

@@ -334,6 +334,7 @@ export async function searchPublicProducts(q, limit = 6) {
       category_name: p.category_name,
       min_price_cents: p.min_price_cents,
       has_unai_ready: p.has_unai_ready,
+      is_manipulated: p.is_manipulated,
       thumb_url: p.images[0]?.url_thumb || '',
     })),
   };

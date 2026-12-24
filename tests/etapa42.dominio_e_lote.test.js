@@ -11,6 +11,7 @@ import productOg from '../api/seo/product-og.js';
 import { createApp } from '../server/index.js';
 import { getLocalStore } from '../server/db/client.js';
 import { saveAdminProduct } from '../server/services/adminService.js';
+import { sanitizeProductForPublic } from '../server/utils/formatters.js';
 import { buildLoteProduct, importLote, readLotes } from '../db/import-lotes.js';
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dominio-'));
@@ -116,7 +117,7 @@ test('Lote — só troca o valor provisório, sem passar por cima do painel', as
     return text.startsWith('UPDATE store_settings') ? [{ id: 1 }] : [];
   };
   const settings = { cnpj: { from: 'provisorio', to: 'real' } };
-  assert.deepEqual(await importLote(tx, { id: 't', settings }), { products: 0, settings: 1, photos: 0 });
+  assert.deepEqual(await importLote(tx, { id: 't', settings }), { products: 0, settings: 1, photos: 0, released: 0 });
   const update = calls.find((c) => c.text.startsWith('UPDATE store_settings'));
   assert.match(update.text, /SET cnpj = \$1.* AND cnpj = \$2/s);
   assert.deepEqual(update.params, ['real', 'provisorio']);
@@ -139,8 +140,38 @@ test('Lote — troca só o endereço antigo das fotos', async () => {
     return text.startsWith('UPDATE product_images') ? [{ id: 1 }, { id: 2 }] : [];
   };
   const photos = { from: 'https://antigo.test', to: '/assets/products' };
-  assert.deepEqual(await importLote(tx, { id: 'f', photos }), { products: 0, settings: 0, photos: 2 });
+  assert.deepEqual(await importLote(tx, { id: 'f', photos }), { products: 0, settings: 0, photos: 2, released: 0 });
   const update = calls.find((c) => c.text.startsWith('UPDATE product_images'));
   assert.match(update.text, /WHERE starts_with\(url_full, \$1\)/);
   assert.deepEqual(update.params, ['https://antigo.test/', '/assets/products/']);
+});
+
+test('Lote — vitrine não publica produto que depende da farmacêutica nem libera estoque', async () => {
+  const lotes = readLotes('vivinaturalis');
+  const products = lotes.find((l) => l.id === '2026-12-fotos-loja').products;
+  const lote = lotes.find((l) => l.id === '2026-12-vitrine-provisoria');
+  const released = new Map(lote.release.products.map((r) => [r.sku, r]));
+  const hidden = products.filter((p) => !released.has(p.sku));
+  assert.equal(released.size, 92);
+  assert.ok(products.filter((p) => p.prescription_required).every((p) => hidden.includes(p)));
+  assert.ok(hidden.some((p) => p.slug === 'minoxidil-com-biotina-em-capsulas'));
+  for (const p of products) if (released.has(p.sku)) assert.equal(released.get(p.sku).from, p.price_cents);
+
+  const calls = [];
+  const tx = async (text, params) => {
+    calls.push({ text, params });
+    return text.includes('UPDATE product_variants') ? [{ product_id: 7 }] : [];
+  };
+  assert.equal((await importLote(tx, lote)).released, 92);
+  assert.ok(calls.every((c) => !/stock_qty|status =/.test(c.text)));
+});
+
+test('Produto — só é apresentado como manipulado o que a farmácia manipula', () => {
+  const variant = { id: 1, sku: 'X', size: '1', stock_qty: 5, status: 'disponivel', price_cents: 100, stock_mode: 'pronta_entrega_unai' };
+  const flag = (p) => sanitizeProductForPublic({ id: 1, name: 'X', slug: 'x', ...p }, [variant], []).is_manipulated;
+  assert.equal(flag({ product_kind: 'formula', manipulation_days: 0 }), true);
+  assert.equal(flag({ product_kind: 'suplemento', manipulation_days: 1 }), true);
+  assert.equal(flag({ product_kind: 'suplemento', manipulation_days: 0 }), false);
+  assert.equal(flag({ product_kind: 'industrializado', manipulation_days: 0 }), false);
+  assert.equal(flag({}), true);
 });

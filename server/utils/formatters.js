@@ -230,6 +230,9 @@ export function sanitizeProductForPublic(product, variants = [], images = []) {
     manipulation_days: Number(product.manipulation_days || 0),
     prescription_required: Boolean(product.prescription_required),
     product_kind: product.product_kind || 'formula',
+    // Produto de revenda não pode ser anunciado como manipulado pela farmácia.
+    is_manipulated:
+      (product.product_kind || 'formula') === 'formula' || Number(product.manipulation_days || 0) > 0,
     ean: product.ean || '',
     regulatory_note:
       product.regulatory_note || 'Produto manipulado. Uso sob orientação de profissional habilitado.',
