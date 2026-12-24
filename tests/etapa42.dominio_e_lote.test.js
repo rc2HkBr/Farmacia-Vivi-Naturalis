@@ -202,12 +202,13 @@ test('Lote — troca de imagem aponta para arquivos do site e cobre todos os ren
   assert.equal(lote.images.filter((i) => i.from.endsWith('-render')).length, 23);
 });
 
-test('Lote — Shake Morosil e GHK-Cu usam a foto só do produto, no banco e no cadastro inicial', () => {
-  const lote = readLotes('vivinaturalis').find((l) => l.id === '2026-12-fotos-so-produto');
+test('Lote — Shake Morosil e os dois séruns usam a foto só do produto, no banco e no cadastro inicial', () => {
+  const ids = ['2026-12-fotos-so-produto', '2026-12-fotos-veneno-de-cobra'];
+  const trocas = readLotes('vivinaturalis').filter((l) => ids.includes(l.id)).flatMap((l) => l.images);
   const dir = fileURLToPath(new URL('../clients/vivinaturalis/public/assets/products/', import.meta.url));
   const { products, product_images: images } = createCatalog();
-  assert.deepEqual(lote.images.map((i) => i.from), ['shake-morosil', 'serum-ghk-cu']);
-  for (const { from, to } of lote.images) {
+  assert.deepEqual(trocas.map((i) => i.from), ['shake-morosil', 'serum-ghk-cu', 'serum-veneno-de-cobra']);
+  for (const { from, to } of trocas) {
     for (const size of ['thumb', 'card', 'full']) assert.ok(fs.existsSync(`${dir}${to}-${size}.webp`), to);
     const { id } = products.find((p) => p.slug === from);
     assert.equal(images.find((i) => i.product_id === id).url_full, `/assets/products/${to}-full.webp`);

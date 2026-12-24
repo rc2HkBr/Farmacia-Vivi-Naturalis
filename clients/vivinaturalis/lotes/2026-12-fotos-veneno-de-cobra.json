@@ -1,0 +1,7 @@
+{
+  "id": "2026-12-fotos-veneno-de-cobra",
+  "note": "Troca a foto com modelo pela foto so do frasco. Foto enviada pelo painel nao muda.",
+  "images": [
+    { "from": "serum-veneno-de-cobra", "to": "serum-veneno-de-cobra-frasco" }
+  ]
+}

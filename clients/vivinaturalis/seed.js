@@ -21,7 +21,11 @@ const IMG = (slug) => ({
 const CAMPAIGN_PHOTOS = new Set(['progo', 'creatina-clonapure']);
 const REAL_PHOTOS = new Set([...CAMPAIGN_PHOTOS, 'shake-morosil', 'serum-ghk-cu', 'serum-veneno-de-cobra']);
 // Foto só do produto; a foto com modelo de mesmo slug fica para a capa e as campanhas.
-const PRODUCT_ONLY_PHOTOS = { 'shake-morosil': 'shake-morosil-pote', 'serum-ghk-cu': 'serum-ghk-cu-frasco' };
+const PRODUCT_ONLY_PHOTOS = {
+  'shake-morosil': 'shake-morosil-pote',
+  'serum-ghk-cu': 'serum-ghk-cu-frasco',
+  'serum-veneno-de-cobra': 'serum-veneno-de-cobra-frasco',
+};
 
 function variant(id, sku, packaging, size, price, cost, stock, extra = {}) {
   return {
