@@ -90,7 +90,11 @@ export function applyTheme(theme, { persist = false } = {}) {
     document.documentElement.style.colorScheme = next;
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', next === 'dark' ? '#0A0B0C' : '#FFFFFF');
+      // barra do navegador no celular acompanha o fundo da marca
+      const bg = typeof getComputedStyle === 'function'
+        ? getComputedStyle(document.documentElement).getPropertyValue('--bg-primary').trim()
+        : '';
+      metaTheme.setAttribute('content', bg || (next === 'dark' ? '#0A0B0C' : '#FFFFFF'));
     }
   }
   if (persist) {
