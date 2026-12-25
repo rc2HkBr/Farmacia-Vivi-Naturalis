@@ -9,7 +9,7 @@ media/
   originais/     arquivos brutos recebidos da farmácia (não versionados)
   tratados/      versões intermediárias de edição
 public/assets/video/
-  tv/            MP4 e WebM publicados no player da Vivi TV
+  tv/            MP4 e WebM dos vídeos da página Sobre
   thumbs/        capas dos vídeos
   legendas/      arquivos .srt/.vtt
 ```
@@ -52,7 +52,7 @@ O script:
 }
 ```
 
-4. Para publicar na home, mantenha o programa na lista `TV_PROGRAMS`.
+4. O vídeo aparece em `/sobre#videos` quando entra na lista `PHARMACY_VIDEOS`.
 
 ## Correção de cor e enquadramento
 
@@ -73,6 +73,5 @@ cortados.
 
 ## Player
 
-O player próprio é usado quando `video` existe. Sem arquivo autorizado, o card
-mostra **“Em produção”** e o botão leva ao perfil oficial. O embed do Instagram
-na página `/tv` exibe a publicação real mais recente.
+Só entram na lista vídeos que já existem e têm autorização. O endereço antigo `/tv`
+leva para `/sobre#videos`.

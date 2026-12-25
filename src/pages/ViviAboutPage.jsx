@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Button } from '@heroui/react';
 import { brand, brandHelpers } from '../config/brand.js';
 import { navigate } from '../router.js';
+import { PHARMACY_VIDEOS } from '../data/viviContent.js';
 
 const IconCheck = () => (
   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -35,6 +36,73 @@ const IconSpark = () => (
     <circle cx="12" cy="12" r="3.5" />
   </svg>
 );
+
+function PharmacyVideos() {
+  const sectionRef = useRef(null);
+
+  useEffect(() => {
+    const goToVideos = () => {
+      if (window.location.hash !== '#videos') return;
+      requestAnimationFrame(() => sectionRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    };
+    goToVideos();
+    window.addEventListener('store:routechange', goToVideos);
+    window.addEventListener('hashchange', goToVideos);
+    return () => {
+      window.removeEventListener('store:routechange', goToVideos);
+      window.removeEventListener('hashchange', goToVideos);
+    };
+  }, []);
+
+  // um vídeo de cada vez
+  const pauseOthers = (event) => {
+    sectionRef.current?.querySelectorAll('video').forEach((video) => {
+      if (video !== event.currentTarget) video.pause();
+    });
+  };
+
+  return (
+    <section
+      id="videos"
+      ref={sectionRef}
+      className="container vivi-about-videos"
+      aria-labelledby="vivi-about-videos-title"
+    >
+      <div className="vivi-about-videos__head">
+        <div>
+          <h2 className="section-title" id="vivi-about-videos-title">
+            A farmácia em vídeo
+          </h2>
+          <p>Bastidores, comunidade e conversas sobre saúde.</p>
+        </div>
+        <a className="btn btn-outline" href={brand.instagramUrl} target="_blank" rel="noopener noreferrer">
+          Mais no Instagram
+        </a>
+      </div>
+      <ul className="vivi-about-videos__list">
+        {PHARMACY_VIDEOS.map((item) => (
+          <li key={item.id}>
+            <video
+              controls
+              playsInline
+              preload="none"
+              poster={item.poster}
+              onPlay={pauseOthers}
+              aria-label={item.title}
+            >
+              {item.webm ? <source src={item.webm} type="video/webm" /> : null}
+              <source src={item.video} type="video/mp4" />
+            </video>
+            <h3>{item.title}</h3>
+            <p>
+              {item.text} <span>{item.duration}</span>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export function ViviAboutPage() {
   const whatsappHref = brandHelpers.whatsappLink(
@@ -190,7 +258,7 @@ export function ViviAboutPage() {
         <div className="vivi-about-community__media">
           <img
             src="/assets/video/thumbs/oficial-04.jpg"
-            alt="Ação do Projeto Viver de Melhor Idade na comunidade"
+            alt="Homenagem recebida na Câmara de Unaí"
             width="720"
             height="900"
             loading="lazy"
@@ -219,6 +287,8 @@ export function ViviAboutPage() {
           </Button>
         </div>
       </section>
+
+      <PharmacyVideos />
 
       <section className="vivi-about-cta">
         <div className="container vivi-about-cta__inner">

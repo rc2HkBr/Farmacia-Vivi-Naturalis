@@ -61,7 +61,6 @@ export default {
   // Navegação principal
   nav: [
     { href: '/catalogo', label: 'Manipulação' },
-    { href: '/tv', label: 'Vivi TV' },
     { href: '/blog', label: 'Universo' },
     { href: '/sobre', label: 'Sobre' },
     { href: '/enviar-receita', label: 'Enviar Receita' },

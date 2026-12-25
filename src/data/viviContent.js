@@ -1,9 +1,7 @@
 /**
  * Conteúdo editorial da Vivi Naturalis.
  *
- * Vídeos: o player próprio está preparado para receber os arquivos oficiais
- * autorizados em /assets/video/tv/. Enquanto a farmácia não envia os MP4/WebM,
- * os cards mostram o estado "em produção" e o perfil oficial é a fonte pública.
+ * Vídeos: gravações reais da farmácia, exibidas na página Sobre.
  *
  * Posts do Instagram: códigos públicos do perfil @vivinaturalis_unai,
  * usados para incorporar ou abrir a publicação original.
@@ -26,123 +24,33 @@ export const INSTAGRAM_POSTS = [
   { code: 'De2JofKROL5', kind: 'video', date: '2026-10-20' },
 ];
 
-export const OFFICIAL_VIDEOS = [
+/** Vídeos reais da farmácia exibidos em /sobre#videos. Só entra o que já existe. */
+export const PHARMACY_VIDEOS = [
   {
-    id: 'oficial-01',
-    code: 'Dgc75tYR65j',
-    date: '2026-12-02',
-    title: 'Publicação oficial · 02/12',
+    id: 'gomas-de-colageno',
+    title: 'Como as gomas de colágeno são feitas',
+    text: 'Do preparo à selagem, na nossa farmácia.',
+    duration: '26 s',
+    video: '/assets/video/fabricacao-gomas.mp4',
+    poster: '/assets/video/fabricacao-gomas.jpg',
+  },
+  {
+    id: 'viver-de-melhor-idade',
+    title: 'Projeto Viver de Melhor Idade',
+    text: 'Um dia de exercício e cuidado com a comunidade.',
     duration: '1 min 33 s',
     video: '/assets/video/tv/oficial-01.mp4',
     webm: '/assets/video/tv/oficial-01.webm',
     poster: '/assets/video/thumbs/oficial-01.jpg',
   },
   {
-    id: 'oficial-02',
-    code: 'DgKzVabhSdb',
-    date: '2026-11-25',
-    title: 'Publicação oficial · 25/11',
-    duration: '33 s',
-    video: '/assets/video/tv/oficial-02.mp4',
-    webm: '/assets/video/tv/oficial-02.webm',
-    poster: '/assets/video/thumbs/oficial-02.jpg',
-  },
-  {
-    id: 'oficial-03',
-    code: 'DfaeQWqxj1U',
-    date: '2026-11-06',
-    title: 'Publicação oficial · 06/11',
-    duration: '40 s',
-    video: '/assets/video/tv/oficial-03.mp4',
-    webm: '/assets/video/tv/oficial-03.webm',
-    poster: '/assets/video/thumbs/oficial-03.jpg',
-  },
-  {
-    id: 'oficial-04',
-    code: 'DfH4AzxFPq7',
-    date: '2026-10-30',
-    title: 'Publicação oficial · 30/10',
-    duration: '8 s',
-    video: '/assets/video/tv/oficial-04.mp4',
-    webm: '/assets/video/tv/oficial-04.webm',
-    poster: '/assets/video/thumbs/oficial-04.jpg',
-  },
-  {
-    id: 'oficial-05',
-    code: 'DfAnT9GkYGv',
-    date: '2026-10-24',
-    title: 'Publicação oficial · 24/10',
+    id: 'menopausa',
+    title: 'Cuidado na menopausa',
+    text: 'Uma conversa sobre essa fase da vida.',
     duration: '43 s',
     video: '/assets/video/tv/oficial-05.mp4',
     webm: '/assets/video/tv/oficial-05.webm',
     poster: '/assets/video/thumbs/oficial-05.jpg',
-  },
-];
-
-export const TV_CATEGORIES = ['Todos', 'Bastidores', 'Vivi responde', 'Rotina', 'Beleza', 'Comunidade'];
-
-export const TV_PROGRAMS = [
-  {
-    id: 'bastidores-manipulacao',
-    title: 'Bastidores da manipulação',
-    category: 'Bastidores',
-    description:
-      'Como a equipe recebe a receita, confere cada ativo e prepara a fórmula antes de liberar para você.',
-    duration: 'Em produção',
-    accent: 'green',
-    icon: 'flask',
-    poster: '/assets/media/vivi-hero.jpg',
-    video: '',
-  },
-  {
-    id: 'vivi-responde',
-    title: 'Vivi responde',
-    category: 'Vivi responde',
-    description:
-      'A representante da farmácia responde às dúvidas mais comuns sobre fórmulas, prazos e atendimento.',
-    duration: 'Em produção',
-    accent: 'coral',
-    icon: 'chat',
-  },
-  {
-    id: 'viver-melhor-idade',
-    title: 'Projeto Viver de Melhor Idade',
-    category: 'Comunidade',
-    description:
-      'Um olhar especial para a melhor idade, com informação, acolhimento e cuidado de perto.',
-    duration: 'Em produção',
-    accent: 'sand',
-    icon: 'heart',
-  },
-  {
-    id: 'rotina-morosil',
-    title: 'Morosil, Cactinea e Metabody',
-    category: 'Rotina',
-    description:
-      'A linha que aparece na rotina de quem acompanha a Vivi, apresentada com orientação farmacêutica.',
-    duration: 'Em produção',
-    accent: 'green',
-    icon: 'leaf',
-  },
-  {
-    id: 'enviar-receita',
-    title: 'Como enviar sua receita',
-    category: 'Vivi responde',
-    description:
-      'O passo a passo para fotografar a receita, enviar pelo WhatsApp e acompanhar o orçamento.',
-    duration: 'Em produção',
-    accent: 'coral',
-    icon: 'document',
-  },
-  {
-    id: 'cuidados-pele',
-    title: 'Cuidados com a pele',
-    category: 'Beleza',
-    description:
-      'Rotina simples de skincare e a importância da avaliação antes de escolher uma fórmula.',
-    duration: 'Em produção',
-    accent: 'sand',
-    icon: 'drop',
   },
 ];
 

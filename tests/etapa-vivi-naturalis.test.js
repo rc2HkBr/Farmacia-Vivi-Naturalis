@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import brand from '../clients/vivinaturalis/brand.js';
 import { createCatalog } from '../clients/vivinaturalis/seed.js';
 import { clients, resolveClientSlug } from '../clients/registry.js';
-import { BLOG_POSTS, TV_PROGRAMS, INSTAGRAM_POSTS } from '../src/data/viviContent.js';
+import { BLOG_POSTS, PHARMACY_VIDEOS, INSTAGRAM_POSTS } from '../src/data/viviContent.js';
 
 test('Vivi Naturalis — cliente registrado com identidade e catálogo', () => {
   assert.equal(brand.slug, 'vivinaturalis');
@@ -22,9 +23,16 @@ test('Vivi Naturalis — cliente registrado com identidade e catálogo', () => {
   assert.ok(catalog.products.some((product) => product.slug === 'shake-morosil'));
 });
 
-test('Vivi Naturalis — conteúdo da TV e do blog pronto para a demonstração', () => {
-  assert.ok(TV_PROGRAMS.length >= 6);
-  assert.ok(TV_PROGRAMS.every((program) => program.title && program.category));
+test('Vivi Naturalis — vídeos da farmácia e blog prontos', () => {
+  assert.ok(PHARMACY_VIDEOS.length >= 3);
+  for (const item of PHARMACY_VIDEOS) {
+    assert.ok(item.title && item.text && item.duration);
+    for (const file of [item.video, item.webm, item.poster].filter(Boolean)) {
+      const url = new URL(`../clients/vivinaturalis/public${file}`, import.meta.url);
+      assert.ok(existsSync(url), `arquivo não encontrado: ${file}`);
+    }
+  }
+  assert.ok(!brand.nav.some((item) => item.href === '/tv'), 'Vivi TV saiu do menu');
   assert.ok(BLOG_POSTS.length >= 4);
   assert.ok(BLOG_POSTS.every((post) => post.slug && post.title && post.paragraphs.length));
   assert.ok(INSTAGRAM_POSTS.length >= 8);

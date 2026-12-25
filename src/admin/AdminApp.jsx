@@ -39,7 +39,7 @@ import { AdminAuthSkeleton, AdminModuleSkeleton } from '../components/PageLoader
 import { ProductDataTable } from './ProductDataTable.jsx';
 import { ProductEditModal } from './ProductEditModal.jsx';
 import { brand, brandHelpers } from '../config/brand.js';
-import { BLOG_POSTS, INSTAGRAM_POSTS, TV_PROGRAMS } from '../data/viviContent.js';
+import { BLOG_POSTS, INSTAGRAM_POSTS, PHARMACY_VIDEOS } from '../data/viviContent.js';
 
 async function adminFetch(url, options = {}) {
   const res = await fetch(url, {
@@ -1743,23 +1743,13 @@ export function AdminApp() {
               Conteúdo &amp; Mídia
             </h1>
             <p style={{ color: 'var(--ad-muted)', margin: '0 0 1rem', maxWidth: '70ch' }}>
-              Visão editorial da Vivi TV e do Universo Naturalis. Os vídeos oficiais entram no
-              player quando o arquivo autorizado é publicado em
-              <code style={{ marginLeft: 4 }}>public/assets/video/tv/</code>.
+              Vídeos da farmácia e artigos do Universo Naturalis que estão no site.
             </p>
 
             <div className="admin-orders-kpis" style={{ marginBottom: '1rem' }}>
               <div className="admin-orders-kpi">
-                <span>Programas</span>
-                <strong>{TV_PROGRAMS.length}</strong>
-              </div>
-              <div className="admin-orders-kpi">
-                <span>No ar</span>
-                <strong>{TV_PROGRAMS.filter((program) => program.video).length}</strong>
-              </div>
-              <div className="admin-orders-kpi">
-                <span>Em produção</span>
-                <strong>{TV_PROGRAMS.filter((program) => !program.video).length}</strong>
+                <span>Vídeos</span>
+                <strong>{PHARMACY_VIDEOS.length}</strong>
               </div>
               <div className="admin-orders-kpi">
                 <span>Artigos</span>
@@ -1770,33 +1760,27 @@ export function AdminApp() {
             <Card className="admin-panel" style={{ marginBottom: '1rem' }}>
               <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '0.5rem', alignItems: 'center' }}>
                 <h2 className="display-heading" style={{ fontSize: '1.35rem', margin: 0 }}>
-                  Vivi Naturalis TV
+                  Vídeos da farmácia
                 </h2>
-                <Button type="button" size="sm" variant="outline" onPress={() => window.open('/tv', '_blank', 'noopener,noreferrer')}>
-                  Abrir a TV
+                <Button type="button" size="sm" variant="outline" onPress={() => window.open('/sobre#videos', '_blank', 'noopener,noreferrer')}>
+                  Ver no site
                 </Button>
               </div>
               <div className="admin-table-wrap" style={{ marginTop: '0.7rem' }}>
                 <table className="admin-table">
                   <thead>
                     <tr>
-                      <th>Programa</th>
-                      <th>Categoria</th>
-                      <th>Formato</th>
-                      <th>Status</th>
+                      <th>Vídeo</th>
+                      <th>Descrição</th>
+                      <th>Duração</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {TV_PROGRAMS.map((program) => (
-                      <tr key={program.id}>
-                        <td><strong>{program.title}</strong></td>
-                        <td>{program.category}</td>
-                        <td>{program.video ? 'Player próprio' : 'Fallback Instagram'}</td>
-                        <td>
-                          <span className={`admin-order-pay ${program.video ? 'admin-order-pay--approved' : 'admin-order-pay--pending'}`}>
-                            {program.video ? 'Publicado' : 'Em produção'}
-                          </span>
-                        </td>
+                    {PHARMACY_VIDEOS.map((item) => (
+                      <tr key={item.id}>
+                        <td><strong>{item.title}</strong></td>
+                        <td>{item.text}</td>
+                        <td>{item.duration}</td>
                       </tr>
                     ))}
                   </tbody>

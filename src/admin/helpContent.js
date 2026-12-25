@@ -39,11 +39,10 @@ export const HELP_SECTIONS = {
   },
   content: {
     title: 'Conteúdo & Mídia',
-    what: 'Visão editorial da Vivi Naturalis TV e do Universo Naturalis, com status de publicação e atalhos para as páginas.',
+    what: 'Lista dos vídeos da farmácia e dos artigos do Universo Naturalis, com atalhos para as páginas.',
     how: [
-      'Confira a lista de programas da Vivi TV e o status de cada um: publicado no player próprio ou em produção com fallback para o Instagram.',
-      'Abra a TV e o blog para revisar a experiência pública antes de apresentar ao cliente.',
-      'Os vídeos oficiais entram no player quando o arquivo autorizado é publicado em public/assets/video/tv/.',
+      'Confira os vídeos que aparecem na página Sobre, com título e duração.',
+      'Abra os vídeos e o blog para revisar a experiência pública antes de apresentar ao cliente.',
     ],
     tips: [
       'A edição de vídeos, artigos e banners será feita no CMS numa próxima fase; nesta demonstração o conteúdo é versionado em código.',

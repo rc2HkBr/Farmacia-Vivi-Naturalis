@@ -29,7 +29,6 @@ const PrescriptionPage = lazyPage(() => import('./pages/PrescriptionPage.jsx'), 
 const AboutPage = lazyPage(() => import('./pages/AboutPage.jsx'), 'AboutPage');
 const ViviAboutPage = lazyPage(() => import('./pages/ViviAboutPage.jsx'), 'ViviAboutPage');
 const ViviHomePage = lazyPage(() => import('./pages/ViviHomePage.jsx'), 'ViviHomePage');
-const ViviTVPage = lazyPage(() => import('./pages/ViviTVPage.jsx'), 'ViviTVPage');
 const ViviBlogPage = lazyPage(() => import('./pages/ViviBlogPage.jsx'), 'ViviBlogPage');
 const DesignSystemPage = lazyPage(() => import('./pages/DesignSystemPage.jsx'), 'DesignSystemPage');
 
@@ -43,6 +42,10 @@ function PageFallback() {
 import { applyPalette, applyTheme } from './utils/theme.js';
 
 function readLocationState() {
+  // a antiga Vivi TV virou a parte de vídeos da página Sobre
+  if (brand.slug === 'vivinaturalis' && /^\/tv\/?$/.test(window.location.pathname)) {
+    window.history.replaceState({}, '', '/sobre#videos');
+  }
   return {
     pathname: window.location.pathname,
     search: window.location.search,
@@ -171,13 +174,6 @@ export function App() {
       applySeo({ title: `Catálogo de Fórmulas — ${brand.name}`, settings });
     } else if (pathname === '/enviar-receita') {
       applySeo({ title: `Enviar Receita para Orçamento — ${brand.name}`, settings });
-    } else if (pathname === '/tv' && brand.slug === 'vivinaturalis') {
-      applySeo({
-        title: 'Vivi Naturalis TV — Farmácia de manipulação em Unaí',
-        description:
-          'Vídeos, bastidores e conteúdos da Vivi Naturalis: a farmácia de manipulação de Unaí-MG em vídeo.',
-        settings,
-      });
     } else if (pathname.startsWith('/blog') && brand.slug === 'vivinaturalis') {
       const slug = pathname.replace('/blog/', '').replace('/blog', '');
       const article = slug ? BLOG_POSTS.find((item) => item.slug === slug) : null;
@@ -235,8 +231,6 @@ export function App() {
       ) : (
         <HomePage onOpenCart={() => setCartOpen(true)} />
       );
-  } else if (pathname === '/tv' && brand.slug === 'vivinaturalis') {
-    pageNode = <ViviTVPage />;
   } else if (pathname === '/blog' && brand.slug === 'vivinaturalis') {
     pageNode = <ViviBlogPage />;
   } else if (pathname.startsWith('/blog/') && brand.slug === 'vivinaturalis') {
@@ -330,7 +324,6 @@ export function App() {
       </main>
       <StoreFooter settings={settings} />
       <CartDrawer isOpen={cartOpen} onOpenChange={setCartOpen} settings={settings} />
-      {pathname !== '/tv' ? (
       <button
         type="button"
         id="floating-cart-fab"
@@ -349,10 +342,7 @@ export function App() {
           </span>
         ) : null}
       </button>
-      ) : null}
-      {pathname !== '/tv' ? (
-        <WhatsAppSupportWidget settings={settings} currentPath={fullPath} />
-      ) : null}
+      <WhatsAppSupportWidget settings={settings} currentPath={fullPath} />
       <nav className="mobile-bottom-nav" aria-label="Navegação rápida mobile">
         <BottomNavItem icon="home" label="Início" active={pathname === '/'} onClick={() => navigate('/')} />
         <BottomNavItem

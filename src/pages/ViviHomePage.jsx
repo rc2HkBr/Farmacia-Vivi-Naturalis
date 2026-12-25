@@ -60,10 +60,10 @@ const IconBag = () => (
   </svg>
 );
 
-const IconPlay = () => (
+const IconBox = () => (
   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <circle cx="12" cy="12" r="9" />
-    <path d="M10 8.5v7l6-3.5-6-3.5Z" fill="currentColor" stroke="none" />
+    <path d="M12 3 4 7.2v9.6L12 21l8-4.2V7.2L12 3Z" />
+    <path d="M4 7.2 12 11.5l8-4.3M12 11.5V21" />
   </svg>
 );
 
@@ -84,7 +84,7 @@ const IconLeaf = () => (
 const QUICK_LINKS = [
   { href: '/enviar-receita', label: 'Enviar receita', text: 'Orçamento pelo WhatsApp', icon: <IconDoc />, tone: 'coral' },
   { href: '/catalogo', label: 'Ver catálogo', text: 'Fórmulas e suplementos', icon: <IconBag />, tone: 'green' },
-  { href: '/tv', label: 'Vídeos', text: 'Bastidores e conteúdos', icon: <IconPlay />, tone: 'dark' },
+  { href: '/rastrear', label: 'Acompanhar pedido', text: 'Veja em que etapa está', icon: <IconBox />, tone: 'dark' },
   { href: '/blog', label: 'Universo', text: 'Informação que cuida', icon: <IconBook />, tone: 'sand' },
 ];
 
@@ -601,8 +601,8 @@ export function ViviHomePage({ onOpenCart }) {
               <Button variant="primary" onPress={() => navigate('/enviar-receita')}>
                 Enviar minha receita
               </Button>
-              <Button variant="outline" onPress={() => navigate('/tv')}>
-                Conhecer a Vivi TV
+              <Button variant="outline" onPress={() => navigate('/sobre#videos')}>
+                Ver mais vídeos
               </Button>
             </div>
           </div>

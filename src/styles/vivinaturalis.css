@@ -457,205 +457,6 @@ html[data-client='vivinaturalis'] .section-link {
   line-height: 1.45;
 }
 
-/* Seção Vivi TV na home */
-.vivi-tv-home {
-  position: relative;
-  overflow: hidden;
-  padding-block: clamp(3rem, 6vw, 5rem);
-  background:
-    radial-gradient(55% 70% at 100% 0%, rgba(232, 115, 99, 0.16), transparent 62%),
-    linear-gradient(160deg, #0b1711 0%, #10291f 58%, #0d1f17 100%);
-  color: var(--vivi-cream);
-}
-
-.vivi-tv-home__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 2rem;
-}
-
-.vivi-tv-home__head h2 {
-  margin: 0.4rem 0 0;
-  font-family: var(--font-display);
-  font-size: clamp(2.2rem, 4vw, 3.4rem);
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1;
-  color: var(--vivi-cream);
-}
-
-.vivi-tv-home__head p {
-  max-width: 48ch;
-  margin: 0.7rem 0 0;
-  color: rgba(251, 248, 242, 0.66);
-  font-size: 0.92rem;
-}
-
-.vivi-tv-home__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-  gap: 1.1rem;
-}
-
-.vivi-tv-feature {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  min-height: 360px;
-  border: 1px solid rgba(251, 248, 242, 0.16);
-  border-radius: 26px;
-  color: var(--vivi-cream);
-  text-decoration: none;
-  background: #0a1710;
-}
-
-.vivi-tv-feature img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 20%;
-  opacity: 0.85;
-  transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.vivi-tv-feature:hover img {
-  transform: scale(1.04);
-}
-
-.vivi-tv-feature::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(8, 18, 12, 0.1) 20%, rgba(8, 18, 12, 0.9) 100%);
-}
-
-.vivi-tv-feature__body {
-  position: absolute;
-  left: 1.5rem;
-  right: 1.5rem;
-  bottom: 1.5rem;
-  z-index: 2;
-}
-
-.vivi-tv-feature__body h3 {
-  margin: 0.5rem 0 0;
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 3.4vw, 3rem);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1;
-}
-
-.vivi-tv-feature__body p {
-  max-width: 52ch;
-  margin: 0.6rem 0 0;
-  color: rgba(251, 248, 242, 0.72);
-  font-size: 0.86rem;
-}
-
-.vivi-tv-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.3rem 0.65rem;
-  border-radius: 999px;
-  background: var(--vivi-coral);
-  color: #2a1511;
-  font-size: 0.64rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.vivi-tv-play {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin-top: 1rem;
-  color: var(--vivi-cream);
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-
-.vivi-tv-play i {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--vivi-cream);
-  color: var(--vivi-green);
-  font-style: normal;
-  font-size: 0.65rem;
-}
-
-.vivi-tv-side {
-  display: grid;
-  gap: 0.7rem;
-}
-
-.vivi-tv-mini {
-  display: grid;
-  grid-template-columns: 86px minmax(0, 1fr);
-  gap: 0.8rem;
-  align-items: center;
-  padding: 0.7rem;
-  border: 1px solid rgba(251, 248, 242, 0.13);
-  border-radius: 16px;
-  background: rgba(251, 248, 242, 0.045);
-  color: var(--vivi-cream);
-  text-decoration: none;
-  transition: background-color 200ms ease, border-color 200ms ease;
-}
-
-.vivi-tv-mini:hover {
-  border-color: rgba(232, 115, 99, 0.5);
-  background: rgba(251, 248, 242, 0.08);
-}
-
-.vivi-tv-mini__poster {
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 1;
-  border-radius: 11px;
-  background:
-    radial-gradient(circle at 30% 30%, rgba(232, 115, 99, 0.6), transparent 55%),
-    linear-gradient(135deg, #235a44, #0f2a1f);
-}
-
-.vivi-tv-mini__poster span {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--vivi-cream);
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-style: italic;
-}
-
-.vivi-tv-mini strong {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 600;
-  line-height: 1.05;
-}
-
-.vivi-tv-mini span {
-  display: block;
-  margin-top: 0.25rem;
-  color: rgba(251, 248, 242, 0.55);
-  font-size: 0.68rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
 /* Categorias */
 .vivi-categories {
   padding-block: clamp(3rem, 5vw, 4.5rem) 0;
@@ -1055,434 +856,6 @@ html[data-client='vivinaturalis'] .product-card-media {
 }
 
 /* ==========================================================================
-   Vivi TV
-   ========================================================================== */
-.vivi-tv-page {
-  min-height: 100vh;
-  background:
-    radial-gradient(50% 60% at 100% 0%, rgba(232, 115, 99, 0.18), transparent 60%),
-    linear-gradient(180deg, #0a1610 0%, #0e1f17 40%, #0b1711 100%);
-  color: var(--vivi-cream);
-  padding-bottom: clamp(3rem, 6vw, 5rem);
-}
-
-.vivi-tv-hero {
-  padding-block: clamp(2.5rem, 5vw, 4rem) 1.5rem;
-}
-
-.vivi-tv-hero__top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.vivi-tv-live {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.32rem 0.7rem;
-  border: 1px solid rgba(232, 115, 99, 0.5);
-  border-radius: 999px;
-  background: rgba(232, 115, 99, 0.14);
-  color: #f3b3a8;
-  font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.vivi-tv-live i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--vivi-coral);
-  box-shadow: 0 0 0 4px rgba(232, 115, 99, 0.2);
-}
-
-.vivi-tv-hero h1 {
-  margin: 1rem 0 0;
-  font-family: var(--font-display);
-  font-size: clamp(3rem, 7vw, 5.6rem);
-  font-weight: 600;
-  letter-spacing: -0.045em;
-  line-height: 0.9;
-}
-
-.vivi-tv-hero h1 em {
-  font-style: italic;
-  color: #f0998a;
-}
-
-.vivi-tv-hero p {
-  max-width: 60ch;
-  margin: 1rem 0 0;
-  color: rgba(251, 248, 242, 0.66);
-  line-height: 1.65;
-}
-
-.vivi-tv-stage {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
-  gap: 1rem;
-  margin-top: 2rem;
-}
-
-.vivi-tv-screen {
-  position: relative;
-  overflow: hidden;
-  min-height: 440px;
-  border: 1px solid rgba(251, 248, 242, 0.16);
-  border-radius: 24px;
-  background: #08120d;
-  box-shadow: 0 40px 80px -50px rgba(0, 0, 0, 0.9);
-}
-
-.vivi-tv-screen img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 20%;
-  opacity: 0.82;
-}
-
-.vivi-tv-screen::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(180deg, rgba(6, 14, 9, 0.05) 30%, rgba(6, 14, 9, 0.9) 100%),
-    radial-gradient(60% 50% at 90% 10%, rgba(232, 115, 99, 0.25), transparent 62%);
-}
-
-.vivi-tv-screen__play {
-  position: absolute;
-  left: 50%;
-  top: 44%;
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  width: 84px;
-  height: 84px;
-  border: 1px solid rgba(251, 248, 242, 0.55);
-  border-radius: 50%;
-  background: rgba(232, 115, 99, 0.9);
-  color: #2a1511;
-  transform: translate(-50%, -50%);
-  box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.8);
-  transition: transform 200ms ease, background-color 200ms ease;
-}
-
-.vivi-tv-screen__play:hover {
-  background: var(--vivi-cream);
-  transform: translate(-50%, -50%) scale(1.05);
-}
-
-.vivi-tv-screen__body {
-  position: absolute;
-  left: 1.5rem;
-  right: 1.5rem;
-  bottom: 1.4rem;
-  z-index: 3;
-}
-
-.vivi-tv-screen__body h2 {
-  margin: 0.45rem 0 0;
-  font-family: var(--font-display);
-  font-size: clamp(1.8rem, 3.4vw, 2.8rem);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1;
-}
-
-.vivi-tv-screen__body p {
-  max-width: 58ch;
-  margin: 0.4rem 0 0;
-  color: rgba(251, 248, 242, 0.7);
-  font-size: 0.82rem;
-}
-
-.vivi-tv-side {
-  display: grid;
-  gap: 0.7rem;
-  align-content: start;
-}
-
-.vivi-tv-panel {
-  padding: 1.2rem;
-  border: 1px solid rgba(251, 248, 242, 0.14);
-  border-radius: 18px;
-  background: rgba(251, 248, 242, 0.045);
-}
-
-.vivi-tv-panel h3 {
-  margin: 0 0 0.7rem;
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.vivi-tv-panel p {
-  margin: 0;
-  color: rgba(251, 248, 242, 0.62);
-  font-size: 0.78rem;
-  line-height: 1.55;
-}
-
-.vivi-tv-panel__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  padding: 0.45rem 0;
-  border-bottom: 1px solid rgba(251, 248, 242, 0.1);
-  font-size: 0.76rem;
-}
-
-.vivi-tv-panel__row:last-child {
-  border-bottom: 0;
-}
-
-.vivi-tv-panel__row span {
-  color: rgba(251, 248, 242, 0.55);
-}
-
-.vivi-tv-panel__row strong {
-  color: var(--vivi-cream);
-  font-weight: 600;
-  text-align: right;
-}
-
-.vivi-tv-share {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  width: 100%;
-  margin-top: 0.8rem;
-  padding: 0.55rem 0.8rem;
-  border: 1px solid rgba(251, 248, 242, 0.24);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--vivi-cream);
-  font-size: 0.74rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.vivi-tv-share:hover {
-  background: rgba(251, 248, 242, 0.08);
-}
-
-.vivi-tv-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem;
-  margin-top: 2rem;
-}
-
-.vivi-tv-search {
-  flex: 1 1 240px;
-  max-width: 360px;
-  padding: 0.6rem 0.9rem;
-  border: 1px solid rgba(251, 248, 242, 0.22);
-  border-radius: 999px;
-  background: rgba(251, 248, 242, 0.06);
-  color: var(--vivi-cream);
-  font-family: var(--font-body);
-  font-size: 0.84rem;
-}
-
-.vivi-tv-search::placeholder {
-  color: rgba(251, 248, 242, 0.45);
-}
-
-.vivi-tv-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-}
-
-.vivi-tv-filter {
-  padding: 0.42rem 0.75rem;
-  border: 1px solid rgba(251, 248, 242, 0.18);
-  border-radius: 999px;
-  background: transparent;
-  color: rgba(251, 248, 242, 0.68);
-  font-size: 0.72rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.vivi-tv-filter:hover {
-  border-color: rgba(251, 248, 242, 0.4);
-  color: var(--vivi-cream);
-}
-
-.vivi-tv-filter.is-active {
-  border-color: var(--vivi-coral);
-  background: var(--vivi-coral);
-  color: #2a1511;
-}
-
-.vivi-tv-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.9rem;
-  margin-top: 1.2rem;
-}
-
-.vivi-tv-card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid rgba(251, 248, 242, 0.14);
-  border-radius: 18px;
-  background: rgba(251, 248, 242, 0.045);
-  color: var(--vivi-cream);
-  text-decoration: none;
-  transition: transform 220ms ease, border-color 220ms ease;
-}
-
-.vivi-tv-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(232, 115, 99, 0.55);
-}
-
-.vivi-tv-card__poster {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 26% 26%, rgba(232, 115, 99, 0.55), transparent 52%),
-    linear-gradient(135deg, #245c46, #0d2118);
-}
-
-.vivi-tv-card__poster img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.vivi-tv-card__poster span {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--vivi-cream);
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  font-style: italic;
-  opacity: 0.9;
-}
-
-.vivi-tv-card__poster em {
-  position: absolute;
-  top: 0.6rem;
-  left: 0.6rem;
-  padding: 0.22rem 0.5rem;
-  border-radius: 999px;
-  background: rgba(8, 18, 12, 0.7);
-  color: var(--vivi-cream);
-  font-size: 0.6rem;
-  font-style: normal;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.vivi-tv-card__body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  padding: 0.9rem;
-}
-
-.vivi-tv-card__body strong {
-  font-family: var(--font-display);
-  font-size: 1.18rem;
-  font-weight: 600;
-  line-height: 1.05;
-}
-
-.vivi-tv-card__body span {
-  color: rgba(251, 248, 242, 0.55);
-  font-size: 0.66rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.vivi-tv-card__body p {
-  margin: 0.2rem 0 0;
-  color: rgba(251, 248, 242, 0.62);
-  font-size: 0.75rem;
-  line-height: 1.45;
-}
-
-.vivi-tv-instagram {
-  margin-top: 3rem;
-}
-
-.vivi-tv-instagram__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
-  gap: 1rem;
-  align-items: start;
-  margin-top: 1.2rem;
-}
-
-.vivi-tv-embed {
-  overflow: hidden;
-  border: 1px solid rgba(251, 248, 242, 0.16);
-  border-radius: 18px;
-  background: #fff;
-  min-height: 560px;
-}
-
-.vivi-tv-embed iframe {
-  display: block;
-  width: 100%;
-  height: 620px;
-  border: 0;
-}
-
-.vivi-tv-post-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.6rem;
-}
-
-.vivi-tv-post {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  padding: 0.75rem 0.9rem;
-  border: 1px solid rgba(251, 248, 242, 0.14);
-  border-radius: 12px;
-  background: rgba(251, 248, 242, 0.04);
-  color: var(--vivi-cream);
-  text-decoration: none;
-  font-size: 0.76rem;
-}
-
-.vivi-tv-post:hover {
-  border-color: var(--vivi-coral);
-}
-
-.vivi-tv-post span {
-  color: rgba(251, 248, 242, 0.5);
-  font-size: 0.64rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-/* ==========================================================================
    Blog
    ========================================================================== */
 .vivi-blog-page {
@@ -1674,30 +1047,13 @@ html[data-client='vivinaturalis'] .product-card-media {
     width: min(100%, 380px);
   }
 
-  .vivi-tv-stage {
-    grid-template-columns: 1fr;
-  }
-
-  .vivi-tv-home__grid {
-    grid-template-columns: 1fr;
-  }
-
-  .vivi-tv-feature {
-    min-height: 320px;
-  }
-
   .vivi-cat-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .vivi-blog-grid,
-  .vivi-blog-list,
-  .vivi-tv-grid {
+  .vivi-blog-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .vivi-tv-instagram__grid {
-    grid-template-columns: 1fr;
   }
 }
 
@@ -1722,9 +1078,7 @@ html[data-client='vivinaturalis'] .product-card-media {
   }
 
   .vivi-blog-grid,
-  .vivi-blog-list,
-  .vivi-tv-grid,
-  .vivi-tv-post-list {
+  .vivi-blog-list {
     grid-template-columns: 1fr;
   }
 
@@ -1752,21 +1106,6 @@ html[data-client='vivinaturalis'] .product-card-media {
     justify-content: center;
   }
 
-  .vivi-tv-screen {
-    min-height: 380px;
-  }
-
-  .vivi-tv-screen__play {
-    width: 66px;
-    height: 66px;
-  }
-
-  .vivi-tv-screen__body {
-    left: 1rem;
-    right: 1rem;
-    bottom: 1rem;
-  }
-
   .vivi-article h1 {
     font-size: 2.3rem;
   }
@@ -1782,7 +1121,6 @@ html[data-client='vivinaturalis'] .product-card-media {
 
 @media (prefers-reduced-motion: reduce) {
   .vivi-hero__frame img,
-  .vivi-tv-feature img,
   .vivi-blog-card__media img {
     animation: none;
     transition: none;
@@ -1790,35 +1128,11 @@ html[data-client='vivinaturalis'] .product-card-media {
   }
 }
 
-html[data-client='vivinaturalis'] .vivi-hero__frame video,
-html[data-client='vivinaturalis'] .vivi-tv-screen video {
+html[data-client='vivinaturalis'] .vivi-hero__frame video {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-home .vivi-tv-mini__poster > span {
-  margin: 0;
-  color: var(--vivi-cream);
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-style: italic;
-  letter-spacing: 0;
-  text-transform: none;
-  opacity: 0.9;
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-home .vivi-tv-mini:nth-child(1) .vivi-tv-mini__poster {
-  background: radial-gradient(circle at 30% 30%, rgba(232, 115, 99, 0.7), transparent 55%), linear-gradient(135deg, #235a44, #0f2a1f);
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-home .vivi-tv-mini:nth-child(2) .vivi-tv-mini__poster {
-  background: radial-gradient(circle at 30% 30%, rgba(239, 230, 216, 0.5), transparent 55%), linear-gradient(135deg, #8a4034, #3a1712);
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-home .vivi-tv-mini:nth-child(3) .vivi-tv-mini__poster {
-  background: radial-gradient(circle at 30% 30%, rgba(232, 115, 99, 0.55), transparent 55%), linear-gradient(135deg, #8a6a3e, #3a2a18);
 }
 
 html[data-client='vivinaturalis'] .vivi-article__cat {
@@ -1917,241 +1231,7 @@ html[data-client='vivinaturalis'] .checkout-topbar-brand img {
   border-radius: 9px;
 }
 
-html[data-client='vivinaturalis'] .vivi-tv-card__desc {
-  display: block;
-  margin: 0.2rem 0 0;
-  color: rgba(251, 248, 242, 0.62);
-  font-size: 0.75rem;
-  line-height: 1.45;
-}
-
-/* Player cinematográfico — Vivi TV */
-html[data-client='vivinaturalis'] .vivi-player {
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 16 / 9;
-  border-radius: 26px;
-  border: 1px solid rgba(251, 248, 242, 0.22);
-  background: #06100b;
-  box-shadow:
-    0 50px 100px -50px rgba(0, 0, 0, 0.92),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-}
-
-html[data-client='vivinaturalis'] .vivi-player::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background:
-    linear-gradient(180deg, rgba(6, 16, 11, 0.58) 0%, transparent 24%, transparent 64%, rgba(6, 16, 11, 0.82) 100%);
-}
-
-html[data-client='vivinaturalis'] .vivi-player video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-html[data-client='vivinaturalis'] .vivi-player__overlay {
-  position: absolute;
-  top: 1rem;
-  left: 1rem;
-  right: 1rem;
-  z-index: 3;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  pointer-events: none;
-}
-
-html[data-client='vivinaturalis'] .vivi-player__badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.34rem 0.7rem;
-  border: 1px solid rgba(251, 248, 242, 0.24);
-  border-radius: 999px;
-  background: rgba(6, 16, 11, 0.55);
-  backdrop-filter: blur(10px);
-  color: var(--vivi-cream);
-  font-family: var(--font-body);
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-html[data-client='vivinaturalis'] .vivi-player__badge i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--vivi-coral);
-  box-shadow: 0 0 0 3px rgba(232, 115, 99, 0.22);
-}
-
-html[data-client='vivinaturalis'] .vivi-player__label {
-  color: rgba(251, 248, 242, 0.68);
-  font-size: 0.68rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-html[data-client='vivinaturalis'] .vivi-player__controls {
-  position: absolute;
-  left: 0.8rem;
-  right: 0.8rem;
-  bottom: 0.8rem;
-  z-index: 4;
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.45rem 0.55rem;
-  border: 1px solid rgba(251, 248, 242, 0.16);
-  border-radius: 999px;
-  background: rgba(6, 16, 11, 0.62);
-  backdrop-filter: blur(14px);
-}
-
-html[data-client='vivinaturalis'] .vivi-player__btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: 34px;
-  height: 34px;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--vivi-cream);
-  cursor: pointer;
-  transition: background-color 160ms ease, color 160ms ease;
-}
-
-html[data-client='vivinaturalis'] .vivi-player__btn:hover {
-  background: rgba(251, 248, 242, 0.14);
-  color: var(--vivi-coral);
-}
-
-html[data-client='vivinaturalis'] .vivi-player__time {
-  flex: 0 0 auto;
-  color: rgba(251, 248, 242, 0.7);
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
-  font-variant-numeric: tabular-nums;
-}
-
-html[data-client='vivinaturalis'] .vivi-player__range {
-  flex: 1 1 auto;
-  min-width: 60px;
-  height: 4px;
-  margin: 0;
-  border-radius: 999px;
-  background: rgba(251, 248, 242, 0.24);
-  appearance: none;
-  -webkit-appearance: none;
-  cursor: pointer;
-  accent-color: var(--vivi-coral);
-}
-
-html[data-client='vivinaturalis'] .vivi-player__range::-webkit-slider-thumb {
-  width: 12px;
-  height: 12px;
-  border: 2px solid #0b1711;
-  border-radius: 50%;
-  background: var(--vivi-coral);
-  -webkit-appearance: none;
-}
-
-html[data-client='vivinaturalis'] .vivi-player__range::-moz-range-thumb {
-  width: 12px;
-  height: 12px;
-  border: 2px solid #0b1711;
-  border-radius: 50%;
-  background: var(--vivi-coral);
-}
-
 /* Painel lateral da TV */
-html[data-client='vivinaturalis'] .vivi-tv-panel__eyebrow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.6rem;
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-panel__eyebrow > span:last-child {
-  color: rgba(251, 248, 242, 0.5);
-  font-size: 0.64rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-chip {
-  background: rgba(232, 115, 99, 0.18) !important;
-  color: #f3b3a8 !important;
-  font-size: 0.64rem !important;
-  font-weight: 800 !important;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-panel__cta {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  margin-top: 0.75rem;
-  padding: 0.6rem 0.8rem;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #f0907f 0%, #e87363 100%);
-  color: #2a1511;
-  font-size: 0.76rem;
-  font-weight: 800;
-  text-decoration: none;
-  box-shadow: 0 14px 26px -16px rgba(0, 0, 0, 0.7);
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-panel__cta:hover {
-  filter: brightness(1.05);
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-panel--quiet {
-  opacity: 0.86;
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-panel__row a {
-  color: var(--vivi-coral);
-  text-decoration: none;
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-card.is-active {
-  border-color: var(--vivi-coral);
-  background: rgba(232, 115, 99, 0.1);
-  box-shadow: 0 18px 34px -24px rgba(0, 0, 0, 0.8);
-}
-
-@media (max-width: 900px) {
-  html[data-client='vivinaturalis'] .vivi-player {
-    border-radius: 20px;
-  }
-
-  html[data-client='vivinaturalis'] .vivi-player__controls {
-    flex-wrap: wrap;
-    border-radius: 16px;
-    gap: 0.4rem;
-  }
-
-  html[data-client='vivinaturalis'] .vivi-player__range {
-    order: 10;
-    flex-basis: 100%;
-  }
-}
 
 /* Faixa de marca em movimento */
 html[data-client='vivinaturalis'] .vivi-marquee {
@@ -2202,25 +1282,6 @@ html[data-client='vivinaturalis'] .vivi-marquee__group i {
 }
 
 @media (max-width: 767px) {
-  html[data-client='vivinaturalis'] .vivi-player {
-    aspect-ratio: 4 / 5;
-  }
-
-  html[data-client='vivinaturalis'] .vivi-player__label {
-    display: none;
-  }
-
-  html[data-client='vivinaturalis'] .vivi-player__overlay {
-    top: 0.8rem;
-    left: 0.8rem;
-    right: 0.8rem;
-  }
-}
-
-@media (max-width: 767px) {
-  html[data-client='vivinaturalis'] .vivi-player__overlay {
-    display: none;
-  }
 
   html[data-client='vivinaturalis'] #floating-cart-fab {
     display: none;
@@ -2525,65 +1586,6 @@ html[data-client='vivinaturalis'] .vivi-diff__list span {
 }
 
 /* Banner da TV */
-html[data-client='vivinaturalis'] .vivi-tv-banner-wrap {
-  padding-block: clamp(2.5rem, 5vw, 4rem) clamp(2.2rem, 4vw, 3.5rem);
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-banner {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  min-height: clamp(260px, 34vw, 420px);
-  border-radius: 28px;
-  background: #0a1710;
-  text-decoration: none;
-  box-shadow: 0 40px 80px -50px rgba(20, 58, 44, 0.8);
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-banner img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.86;
-  transition: transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-banner:hover img {
-  transform: scale(1.04);
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-banner::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, rgba(8, 18, 12, 0.88) 0%, rgba(8, 18, 12, 0.45) 52%, rgba(8, 18, 12, 0.15) 100%),
-    linear-gradient(0deg, rgba(8, 18, 12, 0.6), transparent 60%);
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-banner__body {
-  position: absolute;
-  left: clamp(1.2rem, 4vw, 3rem);
-  bottom: clamp(1.2rem, 4vw, 2.6rem);
-  z-index: 2;
-  max-width: 520px;
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-banner h2 {
-  margin: 0.55rem 0 0;
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 4.6vw, 3.6rem);
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 0.98;
-  color: var(--vivi-cream);
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-banner .vivi-tv-play {
-  margin-top: 0.8rem;
-}
 
 /* CTA de receita compacto */
 html[data-client='vivinaturalis'] .vivi-rx__card--compact {
@@ -2646,10 +1648,6 @@ html[data-client='vivinaturalis'] .vivi-rx__card--compact p {
     transform: none;
   }
 
-  html[data-client='vivinaturalis'] .vivi-tv-banner {
-    border-radius: 20px;
-  }
-
   html[data-client='vivinaturalis'] .vivi-rx__actions {
     margin-top: 0;
   }
@@ -2664,8 +1662,7 @@ html[data-client='vivinaturalis'] .vivi-rx__card--compact p {
 
   html[data-client='vivinaturalis'] .vivi-quick-card,
   html[data-client='vivinaturalis'] .vivi-quick-card__icon,
-  html[data-client='vivinaturalis'] .vivi-quick-card__arrow,
-  html[data-client='vivinaturalis'] .vivi-tv-banner img {
+  html[data-client='vivinaturalis'] .vivi-quick-card__arrow {
     transition: none !important;
   }
 }
@@ -2675,7 +1672,6 @@ html[data-client='vivinaturalis'] .vivi-products__more {
   justify-content: center;
   margin-top: 1.6rem;
 }
-
 
 /* ==========================================================================
    shadcn/ui — tokens da marca para os componentes adicionados.
@@ -2870,131 +1866,6 @@ html[data-client='vivinaturalis'] .formula-band__list svg {
 
   html[data-client='vivinaturalis'] .formula-band__copy {
     max-width: 62ch;
-  }
-}
-
-/* Vivi TV — vídeos oficiais hospedados no site */
-html[data-client='vivinaturalis'] .vivi-tv-reels {
-  margin-top: clamp(2.5rem, 5vw, 4rem);
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-reels .section-head p {
-  font-size: 0.85rem;
-  line-height: 1.55;
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-reels__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  gap: 1rem;
-  align-items: start;
-  margin-top: 1.2rem;
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-reel-player {
-  width: min(100%, 380px);
-  margin-inline: auto;
-  overflow: hidden;
-  border: 1px solid rgba(251, 248, 242, 0.18);
-  border-radius: 22px;
-  background: #06100b;
-  box-shadow: 0 34px 70px -40px rgba(0, 0, 0, 0.9);
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-reel-player video {
-  display: block;
-  width: 100%;
-  aspect-ratio: 9 / 16;
-  max-height: 600px;
-  object-fit: cover;
-  background: #000;
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-reel-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.7rem 0.9rem;
-  background: rgba(251, 248, 242, 0.05);
-  color: rgba(251, 248, 242, 0.66);
-  font-size: 0.7rem;
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-reel-meta a {
-  color: var(--vivi-coral);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-reel-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.6rem;
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-reel-card {
-  display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
-  gap: 0.7rem;
-  align-items: center;
-  padding: 0.55rem;
-  border: 1px solid rgba(251, 248, 242, 0.14);
-  border-radius: 14px;
-  background: rgba(251, 248, 242, 0.04);
-  color: var(--vivi-cream);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 180ms ease, background-color 180ms ease;
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-reel-card:hover {
-  border-color: rgba(232, 115, 99, 0.55);
-  background: rgba(251, 248, 242, 0.08);
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-reel-card.is-active {
-  border-color: var(--vivi-coral);
-  background: rgba(232, 115, 99, 0.1);
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-reel-card img {
-  width: 76px;
-  aspect-ratio: 9 / 16;
-  border-radius: 9px;
-  object-fit: cover;
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-reel-card strong {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 1.08rem;
-  font-weight: 600;
-  line-height: 1.05;
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-reel-card > span > span {
-  display: block;
-  margin-top: 0.2rem;
-  color: rgba(251, 248, 242, 0.5);
-  font-size: 0.64rem;
-  letter-spacing: 0.04em;
-}
-
-@media (max-width: 1023px) {
-  html[data-client='vivinaturalis'] .vivi-tv-reels__grid {
-    grid-template-columns: 1fr;
-  }
-
-  html[data-client='vivinaturalis'] .vivi-tv-reel-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 640px) {
-  html[data-client='vivinaturalis'] .vivi-tv-reel-list {
-    grid-template-columns: 1fr;
   }
 }
 
@@ -3232,59 +2103,6 @@ html[data-client='vivinaturalis'] .footer-brand-signature::after {
   transform: translateY(-1.6em);
 }
 
-/* Banner da Vivi TV na home — mosaico de vídeos oficiais (sem repetir o filme do hero) */
-html[data-client='vivinaturalis'] .vivi-tv-banner__reels {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr 1fr;
-  gap: 4px;
-  opacity: 0.9;
-  transform: scale(1.015);
-  transition: transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-banner:hover .vivi-tv-banner__reels {
-  transform: scale(1.045);
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-banner__reels img {
-  position: relative !important;
-  inset: auto !important;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 1;
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-banner__reels img:nth-child(2) {
-  object-position: center 30%;
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-banner--reels::after {
-  background:
-    linear-gradient(90deg, rgba(8, 18, 12, 0.94) 0%, rgba(8, 18, 12, 0.72) 42%, rgba(8, 18, 12, 0.2) 100%),
-    linear-gradient(0deg, rgba(8, 18, 12, 0.76), transparent 62%);
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-banner__hint {
-  margin: 0.5rem 0 0;
-  max-width: 34ch;
-  color: rgba(251, 248, 242, 0.72);
-  font-size: 0.82rem;
-  line-height: 1.5;
-}
-
-@media (max-width: 640px) {
-  html[data-client='vivinaturalis'] .vivi-tv-banner__reels {
-    grid-template-columns: 1fr 1fr 1fr;
-  }
-
-  html[data-client='vivinaturalis'] .vivi-tv-banner__hint {
-    display: none;
-  }
-}
-
 /* ==========================================================================
    Home — menos rosto da Vivi, mais produto e manipulação
    ========================================================================== */
@@ -3354,13 +2172,6 @@ html[data-client='vivinaturalis'] .vivi-diff__media--products .vivi-diff__badge 
 }
 
 /* Mosaico da TV usa packs de produto: mantém a leitura editorial, sem repetir rostos. */
-html[data-client='vivinaturalis'] .vivi-tv-banner__reels img {
-  object-position: center 48%;
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-banner__reels img:nth-child(2) {
-  object-position: center 42%;
-}
 
 @media (max-width: 640px) {
   html[data-client='vivinaturalis'] .vivi-diff__product--a {
@@ -4736,7 +3547,6 @@ html[data-client='vivinaturalis'] .colatto-gallery-thumbs > button img {
   object-fit: cover;
 }
 
-
 /* Contraste: em cards claros, o link "Ver produto" usa um coral escuro. */
 html[data-client='vivinaturalis'] .vivi-hero__product-card em,
 html[data-client='vivinaturalis'] .vivi3d__card em {
@@ -4747,7 +3557,6 @@ html[data-client='vivinaturalis'] .vivi3d__card em {
 html[data-client='vivinaturalis'] .footer-col h3 {
   color: rgba(255, 255, 255, 0.7);
 }
-
 
 /* Selo de desconto: o token global --accent-primary pode vir claro no escuro. */
 html[data-client='vivinaturalis'] .product-discount-pill {
@@ -4848,7 +3657,7 @@ html[data-client='vivinaturalis'][data-theme='dark'] :is(
   color: var(--text-primary);
 }
 
-html[data-client='vivinaturalis'][data-theme='dark'] :is(.vivi-title em, .vivi-quick__wa:hover, .vivi-about-hero h1 em, .vivi-tv-hero h1 em, .vivi-tv-live) {
+html[data-client='vivinaturalis'][data-theme='dark'] :is(.vivi-title em, .vivi-quick__wa:hover, .vivi-about-hero h1 em) {
   color: var(--accent-electric);
 }
 
@@ -4870,7 +3679,7 @@ html[data-client='vivinaturalis'][data-theme='dark'] :is(.vivi-hero, .vivi-about
   box-shadow: none;
 }
 
-html[data-client='vivinaturalis'][data-theme='dark'] :is(.vivi-tv-page, .vivi-tv-home, .vivi-viver, .vivi-about-values, .vivi-diff, .formula-band) {
+html[data-client='vivinaturalis'][data-theme='dark'] :is(.vivi-viver, .vivi-about-values, .vivi-diff, .formula-band) {
   background: var(--bg-surface);
 }
 
@@ -4961,11 +3770,6 @@ html[data-client='vivinaturalis'][data-theme='dark'] .vivi-hero__social-heart {
 html[data-client='vivinaturalis'][data-theme='dark'] .vivi-proof li {
   border-color: transparent;
   background: rgba(246, 242, 234, 0.08);
-}
-
-html[data-client='vivinaturalis'][data-theme='dark'] .vivi-tv-live {
-  border-color: var(--border-strong);
-  background: var(--accent-soft);
 }
 
 html[data-client='vivinaturalis'][data-theme='dark'] .vivi-faq__trigger .accordion__indicator {
@@ -5066,7 +3870,7 @@ html[data-client='vivinaturalis'][data-theme='dark'] .formula-magistral .fm-visu
   filter: brightness(0.9) saturate(0.7);
 }
 
-html[data-client='vivinaturalis'][data-theme='dark'] :is(.formula-magistral .fm-cta, .vivi-tv-panel__cta, .vivi-blog-cat.is-active) {
+html[data-client='vivinaturalis'][data-theme='dark'] :is(.formula-magistral .fm-cta, .vivi-blog-cat.is-active) {
   border-color: transparent;
   background: #f1ece2;
   color: #17201c;
@@ -5135,7 +3939,7 @@ html[data-client='vivinaturalis'][data-theme='dark'] {
 }
 
 /* áreas verdes: contorno claro e botão cheio na cor de destaque */
-html[data-client='vivinaturalis'] :is(.vivi-hero, .vivi-rx, .vivi-about-hero, .vivi-about-cta, .vivi-tv-home, .vivi-tv-page, .promo-banner) {
+html[data-client='vivinaturalis'] :is(.vivi-hero, .vivi-rx, .vivi-about-hero, .vivi-about-cta, .promo-banner) {
   --vb-line: rgba(251, 248, 242, 0.45);
   --vb-line-hover: #fbf8f2;
   --vb-ink: #fbf8f2;
@@ -6135,17 +4939,8 @@ html[data-client='vivinaturalis'] .filters-sheet .drawer__heading {
     height: 2.75rem;
   }
 
-  html[data-client='vivinaturalis'] :is(.formula-band .t-tab, .vivi-tv-filter, .vivi-player__btn, .video-sound__toggle) {
+  html[data-client='vivinaturalis'] :is(.formula-band .t-tab, .video-sound__toggle) {
     min-height: 2.5rem;
-  }
-
-  html[data-client='vivinaturalis'] .vivi-tv-filter {
-    padding-inline: 0.95rem;
-    font-size: 0.8125rem;
-  }
-
-  html[data-client='vivinaturalis'] .vivi-player__btn {
-    min-width: 2.5rem;
   }
 }
 
@@ -6156,16 +4951,6 @@ html[data-client='vivinaturalis'] .checkout-page .co-steps li[data-state='curren
 
 html[data-client='vivinaturalis'] .checkout-page .co-steps li[data-state='current'] :is(.co-step-btn, .co-step-btn span) {
   color: var(--vb-solid-ink);
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-search {
-  border-radius: 999px;
-}
-
-html[data-client='vivinaturalis'] .vivi-tv-card__desc {
-  font-size: 0.8125rem;
-  letter-spacing: 0;
-  text-transform: none;
 }
 
 /* telas estreitas: título da seção acima do link, sem espremer */
@@ -6449,4 +5234,80 @@ html[data-client='vivinaturalis'] :is(.announcement-bar, .announcement-bar *) {
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
+}
+
+/* Vídeos da farmácia na página Sobre */
+.vivi-about-videos {
+  padding-block: clamp(3rem, 6vw, 5rem);
+}
+
+.vivi-about-videos__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  max-width: 1000px;
+}
+
+.vivi-about-videos__head p {
+  margin: 0.5rem 0 0;
+  color: var(--text-secondary);
+}
+
+.vivi-about-videos__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2.4vw, 2rem);
+  max-width: 1000px;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vivi-about-videos__list video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: 18px;
+  background: #0c1c14;
+  object-fit: contain;
+}
+
+.vivi-about-videos__list h3 {
+  margin: 1rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.vivi-about-videos__list p {
+  margin: 0.35rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.vivi-about-videos__list p span {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* celular: passa de lado, com o próximo vídeo aparecendo na beirada */
+@media (max-width: 700px) {
+  .vivi-about-videos__list {
+    grid-template-columns: none;
+    grid-auto-columns: 74%;
+    grid-auto-flow: column;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scroll-padding-inline: var(--gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .vivi-about-videos__list li {
+    scroll-snap-align: start;
+  }
 }
