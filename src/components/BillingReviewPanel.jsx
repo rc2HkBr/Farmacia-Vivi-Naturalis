@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { brand } from '../config/brand.js';
-import { formatBRL, showToast } from '../utils/format.js';
+import { cssTimeToMs, formatBRL, showToast } from '../utils/format.js';
 import { apiClient } from '../api/client.js';
 
 const TABS = ['Remédios', 'Avisos', 'Perfil'];
@@ -215,8 +215,7 @@ function IconClose() {
 
 function cssMs(name, fallback) {
   if (typeof window === 'undefined') return fallback;
-  const value = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
-  return Number.isFinite(value) ? value : fallback;
+  return cssTimeToMs(getComputedStyle(document.documentElement).getPropertyValue(name), fallback);
 }
 
 function initialsOf(name) {

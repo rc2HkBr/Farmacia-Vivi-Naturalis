@@ -34,6 +34,14 @@ export function parseReaisToCents(value) {
   return Math.round(num * 100);
 }
 
+/** Lê um tempo do CSS em milissegundos. O build encurta "3000ms" para "3s". */
+export function cssTimeToMs(raw, fallback) {
+  const text = String(raw ?? '').trim();
+  const value = parseFloat(text);
+  if (!Number.isFinite(value)) return fallback;
+  return /\ds$/.test(text) ? value * 1000 : value;
+}
+
 export function formatCashLine(cash) {
   if (!cash) return '';
   if (!cash.need_change) return 'Sem necessidade de troco';
@@ -62,7 +70,7 @@ export function swapTextState(el, nextText) {
     el._swapTimer = null;
   }
   const dur =
-    parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--text-swap-dur')) || 150;
+    cssTimeToMs(getComputedStyle(document.documentElement).getPropertyValue('--text-swap-dur'), 150);
 
   el.classList.add('is-exit');
   el._swapTimer = setTimeout(() => {
@@ -135,10 +143,7 @@ export function triggerErrorShake(wrap, message = '') {
   if (msgEl && message) msgEl.textContent = message;
 
   const cs = getComputedStyle(document.documentElement);
-  const ms = (name, fb) => {
-    const v = parseFloat(cs.getPropertyValue(name));
-    return Number.isFinite(v) ? v : fb;
-  };
+  const ms = (name, fb) => cssTimeToMs(cs.getPropertyValue(name), fb);
 
   wrap.classList.add('is-error');
   input.classList.add('is-error');
@@ -220,7 +225,7 @@ export function openDropdownMenu(dropdown) {
 export function closeDropdownMenu(dropdown) {
   if (!dropdown || !dropdown.classList.contains('is-open')) return;
   const closeMs =
-    parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dropdown-close-dur')) || 150;
+    cssTimeToMs(getComputedStyle(document.documentElement).getPropertyValue('--dropdown-close-dur'), 150);
   dropdown.classList.remove('is-open');
   dropdown.classList.add('is-closing');
   dropdown.setAttribute('aria-hidden', 'true');
@@ -480,10 +485,7 @@ export function initAvatarGroupHover(container = document) {
   }
 
   const cs = getComputedStyle(document.documentElement);
-  const num = (name, fb) => {
-    const v = parseFloat(cs.getPropertyValue(name));
-    return Number.isFinite(v) ? v : fb;
-  };
+  const num = (name, fb) => cssTimeToMs(cs.getPropertyValue(name), fb);
   const ease = (name, fb) => cs.getPropertyValue(name).trim() || fb;
 
   container.querySelectorAll('.t-avatar-group').forEach((root) => {

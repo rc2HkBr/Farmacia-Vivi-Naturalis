@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { NumberPopIn } from './NumberPopIn.jsx';
-import { formatBRL } from '../utils/format.js';
+import { cssTimeToMs, formatBRL } from '../utils/format.js';
 
 function DemoButton({ children, ...props }) {
   return (
@@ -144,12 +144,8 @@ function TodoDemo() {
       return list.children[0].getBoundingClientRect().height + gap;
     };
 
-    const duration = (name, fallback) => {
-      const value = parseFloat(
-        getComputedStyle(document.documentElement).getPropertyValue(name)
-      );
-      return Number.isFinite(value) ? value : fallback;
-    };
+    const duration = (name, fallback) =>
+      cssTimeToMs(getComputedStyle(document.documentElement).getPropertyValue(name), fallback);
 
     const onDown = (event) => {
       const item = event.target.closest('.t-reorder-item');
