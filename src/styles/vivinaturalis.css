@@ -6006,3 +6006,236 @@ html[data-client='vivinaturalis'] :is(.vivi-prescription, .formula-band, .vivi-o
     grid-column: 1 / -1;
   }
 }
+
+/* ==========================================================================
+   Página do produto: foto e compra lado a lado a partir do tablet
+   ========================================================================== */
+html[data-client='vivinaturalis'] .colatto-product-detail.pdp {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 0.75rem 2.5rem;
+}
+
+html[data-client='vivinaturalis'] .pdp-breadcrumb {
+  grid-column: 1 / -1;
+  flex-wrap: nowrap;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+html[data-client='vivinaturalis'] .pdp-breadcrumb > * {
+  flex: none;
+}
+
+html[data-client='vivinaturalis'] .pdp-breadcrumb > :last-child {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+html[data-client='vivinaturalis'] .pdp-breadcrumb > :last-child > * {
+  display: block;
+  overflow: hidden;
+  line-height: 2.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html[data-client='vivinaturalis'] .pdp .colatto-gallery {
+  width: 100%;
+  margin: 0;
+}
+
+html[data-client='vivinaturalis'] .pdp .colatto-gallery-main {
+  max-height: none;
+  border-radius: 24px;
+}
+
+html[data-client='vivinaturalis'] .pdp .colatto-gallery-main img {
+  width: 100%;
+  height: auto;
+  max-height: none;
+}
+
+html[data-client='vivinaturalis'] .pdp .colatto-product-meta {
+  margin-block: 0 0.75rem;
+}
+
+html[data-client='vivinaturalis'] .pdp .colatto-product-info h1 {
+  margin: 0;
+  font-size: clamp(1.875rem, 1.3rem + 1.7vw, 2.75rem);
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+html[data-client='vivinaturalis'] .pdp .colatto-product-info .colatto-product-sub {
+  max-width: 46ch;
+  margin: 0.6rem 0 0;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+html[data-client='vivinaturalis'] .pdp-rating {
+  margin: 0.4rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+html[data-client='vivinaturalis'] .pdp .colatto-price-row {
+  margin-top: 1.1rem;
+}
+
+html[data-client='vivinaturalis'] .pdp .colatto-price {
+  font-size: clamp(1.75rem, 1.45rem + 0.9vw, 2.125rem);
+  line-height: 1.15;
+}
+
+html[data-client='vivinaturalis'] .pdp .colatto-price-note {
+  margin-top: 0.2rem;
+  font-size: 0.9375rem;
+}
+
+html[data-client='vivinaturalis'] .pdp-buy {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 1.35rem;
+}
+
+html[data-client='vivinaturalis'] .pdp-facts {
+  display: grid;
+  margin: 1.5rem 0 0;
+  border-block: 1px solid var(--border-subtle);
+}
+
+html[data-client='vivinaturalis'] .pdp-facts > div {
+  display: grid;
+  grid-template-columns: 6.75rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 0.8rem;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+html[data-client='vivinaturalis'] .pdp-facts > div + div {
+  border-top: 1px solid var(--border-subtle);
+}
+
+html[data-client='vivinaturalis'] .pdp-facts dt {
+  color: var(--text-secondary);
+}
+
+html[data-client='vivinaturalis'] .pdp-facts dd {
+  margin: 0;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+html[data-client='vivinaturalis'] .pdp .colatto-shipping-box {
+  margin-top: 1.5rem;
+  padding: 1.1rem;
+}
+
+html[data-client='vivinaturalis'] .pdp-extra {
+  display: grid;
+  gap: 2.5rem;
+  padding-block: 1rem 4rem;
+}
+
+html[data-client='vivinaturalis'] .pdp-extra .card {
+  border-radius: 18px;
+}
+
+html[data-client='vivinaturalis'] .pdp-question-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.6rem;
+}
+
+html[data-client='vivinaturalis'] .pdp .colatto-product-sections {
+  margin-top: 0.5rem;
+}
+
+html[data-client='vivinaturalis'] .pdp .colatto-product-sections .accordion {
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+}
+
+html[data-client='vivinaturalis'] .pdp-section-title {
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+html[data-client='vivinaturalis'] .pdp .colatto-shipping-result:empty,
+html[data-client='vivinaturalis'] .pdp .colatto-shipping-box:not(.is-error) .t-error-msg {
+  display: none;
+}
+
+html[data-client='vivinaturalis'] .is-product-page .mobile-sticky-cta,
+html[data-client='vivinaturalis'].is-product-page .mobile-sticky-cta {
+  background: var(--bg-elevated);
+}
+
+/* a página já tem sacola no topo e WhatsApp embaixo do botão de compra */
+html[data-client='vivinaturalis'] .is-product-page :is(.whatsapp-triage-root, #floating-cart-fab),
+html[data-client='vivinaturalis'].is-product-page :is(.whatsapp-triage-root, #floating-cart-fab) {
+  display: none !important;
+}
+
+@media (max-width: 767px) {
+  /* a barra fixa já traz o botão de comprar */
+  html[data-client='vivinaturalis'] .pdp #add-to-bag-btn {
+    display: none;
+  }
+
+  /* altura menor que largura: nome e preço aparecem sem rolar */
+  html[data-client='vivinaturalis'] .pdp .colatto-gallery-main img {
+    aspect-ratio: auto;
+    height: min(calc(100vw - 2.5rem), 40svh);
+    object-fit: contain;
+  }
+}
+
+@media (min-width: 768px) {
+  html[data-client='vivinaturalis'] .colatto-product-detail.pdp {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(1.75rem, 4.5vw, 4.5rem);
+    grid-template-rows: auto auto 1fr;
+    row-gap: 1rem;
+    padding-block: 1rem 3rem;
+  }
+
+  /* esquerda: foto e descrição. direita: preço, compra e entrega. */
+  html[data-client='vivinaturalis'] .pdp .colatto-gallery {
+    position: static;
+    grid-area: 2 / 1;
+  }
+
+  html[data-client='vivinaturalis'] .pdp .colatto-product-info {
+    grid-area: 2 / 2 / span 2;
+  }
+
+  html[data-client='vivinaturalis'] .pdp .colatto-product-sections {
+    grid-area: 3 / 1;
+    align-self: start;
+  }
+
+  html[data-client='vivinaturalis'] .is-product-page .mobile-sticky-cta,
+  html[data-client='vivinaturalis'].is-product-page .mobile-sticky-cta {
+    display: none;
+  }
+
+  html[data-client='vivinaturalis'] .pdp-extra {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(1.75rem, 4.5vw, 4.5rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  html[data-client='vivinaturalis'] .colatto-product-detail.pdp {
+    grid-template-columns: clamp(360px, calc(100svh - 14rem), min(54%, 44rem)) minmax(0, 1fr);
+  }
+}

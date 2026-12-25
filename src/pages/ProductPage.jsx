@@ -232,21 +232,21 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
 
   return (
     <div className="page-reveal">
-      <article className="container colatto-product-detail">
-        <div className="colatto-gallery">
-          <Breadcrumbs aria-label="Caminho" className="breadcrumb mb-2">
-            <Breadcrumbs.Item href="/" data-transition-types="nav-back">
-              Início
-            </Breadcrumbs.Item>
-            <Breadcrumbs.Item
-              href={`/categoria/${encodeURIComponent(product.category_slug)}`}
-              data-transition-types="nav-back"
-            >
-              {product.category_name}
-            </Breadcrumbs.Item>
-            <Breadcrumbs.Item>{product.name}</Breadcrumbs.Item>
-          </Breadcrumbs>
+      <article className="container colatto-product-detail pdp">
+        <Breadcrumbs aria-label="Caminho" className="breadcrumb pdp-breadcrumb">
+          <Breadcrumbs.Item href="/" data-transition-types="nav-back">
+            Início
+          </Breadcrumbs.Item>
+          <Breadcrumbs.Item
+            href={`/categoria/${encodeURIComponent(product.category_slug)}`}
+            data-transition-types="nav-back"
+          >
+            {product.category_name}
+          </Breadcrumbs.Item>
+          <Breadcrumbs.Item>{product.name}</Breadcrumbs.Item>
+        </Breadcrumbs>
 
+        <div className="colatto-gallery">
           <PageTransitionShared name={`cover-${product.slug}`}>
             {show3d && pack3d ? (
               <div className="colatto-gallery-main product-3d" key={`3d-${product.slug}`}>
@@ -277,8 +277,8 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                 <img
                   src={activeImg.url_full || activeImg.url_card || ''}
                   alt={activeImg.alt_text || product.name}
-                  width="1000"
-                  height="1333"
+                  width="1024"
+                  height="1024"
                 />
                 {pack3d ? (
                   <button
@@ -337,19 +337,19 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
             {prescriptionRequired ? (
               <span className="rx-badge rx-badge--danger">Sob prescrição</span>
             ) : null}
-            <span className="rx-badge rx-badge--amber">{formLabel}</span>
-            {product.manipulation_days > 0 ? (
-              <span className="rx-badge">Pronto em {diasUteis(product.manipulation_days)}</span>
-            ) : null}
+            {isUnaiVariant && formLabel === 'Manipulado' ? null : (
+              <span className="rx-badge rx-badge--amber">{formLabel}</span>
+            )}
           </div>
 
           <h1>{product.name}</h1>
           <p className="colatto-product-sub">{product.short_description || product.description}</p>
 
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '0.3rem' }}>
-            SKU: {selectedVariant?.sku || ''}
-            {product.reviews_count ? ` · ★ ${product.rating_avg} (${product.reviews_count} avaliações)` : ''}
-          </div>
+          {product.reviews_count ? (
+            <p className="pdp-rating">
+              ★ {product.rating_avg} ({product.reviews_count} avaliações)
+            </p>
+          ) : null}
 
           <div className="colatto-price-row">
             <strong className="colatto-price tabular-nums">{formatBRL(priceCents)}</strong>
@@ -393,22 +393,8 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
             </div>
           ) : null}
 
-          <div className={`lead-time-box ${isUnaiVariant ? 'is-unai' : 'is-drop'}`} style={{ marginTop: '0.9rem' }}>
-            {isUnaiVariant ? (
-              <>
-                <strong>{isManipulated ? 'Manipulado' : 'Retirada ou entrega'} em {brand.address.city}:</strong> {brand.copy.pickupNote || `retirada na ${brandHelpers.streetLine}`}, ou entrega por
-                motoboy{isManipulated ? ' após a fórmula ficar pronta. O prazo é confirmado no orçamento.' : '.'}
-              </>
-            ) : (
-              <>
-                <strong>Prazo de envio:</strong> {selectedVariant?.lead_time_min_days || 2} a{' '}
-                {selectedVariant?.lead_time_max_days || 5} dias úteis após a confirmação.
-              </>
-            )}
-          </div>
-
           {prescriptionRequired ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', marginTop: '1rem' }}>
+            <div className="pdp-buy">
               <div className="rx-warning">
                 <strong>Receita obrigatória.</strong> Este produto é manipulado sob prescrição. Envie a
                 receita para a nossa farmacêutica conferir a dose e liberar o orçamento.
@@ -443,7 +429,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
               </a>
             </div>
           ) : isAvailable ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', marginTop: '1rem' }}>
+            <div className="pdp-buy">
               <Shine asChild enableOnHover enableOnTap color="#FFFDF8" opacity={0.26}>
                 <Button
                   type="button"
@@ -470,7 +456,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                 className="btn btn-outline"
                 style={{ width: '100%' }}
               >
-                Dúvida sobre {isManipulated ? 'a fórmula' : 'o produto'}? Chamar no WhatsApp
+                Tirar dúvida no WhatsApp
               </a>
             </div>
           ) : (
@@ -490,34 +476,39 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
             </Card>
           )}
 
-          <div className="colatto-facts">
-            <div className="colatto-fact">
-              <strong>Forma</strong>
-              <span>{formLabel}</span>
+          <dl className="pdp-facts">
+            <div>
+              <dt>{isManipulated ? 'Preparo' : isUnaiVariant ? 'Conteúdo' : 'Envio'}</dt>
+              <dd>
+                {isManipulated
+                  ? product.manipulation_days > 0
+                    ? `Pronto em ${diasUteis(product.manipulation_days)}`
+                    : 'Prazo confirmado no orçamento'
+                  : isUnaiVariant
+                    ? selectedVariant?.size || 'Ver rótulo'
+                    : `${selectedVariant?.lead_time_min_days || 2} a ${selectedVariant?.lead_time_max_days || 5} dias úteis após a confirmação`}
+              </dd>
             </div>
-            <div className="colatto-fact">
-              <strong>{isManipulated ? 'Manipulação' : 'Conteúdo'}</strong>
-              <span>
-                {!isManipulated
-                  ? selectedVariant?.size || 'Ver rótulo'
-                  : product.manipulation_days > 0
-                    ? diasUteis(product.manipulation_days)
-                    : 'Prazo sob consulta'}
-              </span>
+            {isUnaiVariant ? (
+              <div>
+                <dt>Entrega</dt>
+                <dd>
+                  {(brand.copy.pickupNote || `retirada na ${brandHelpers.streetLine}`).replace(/^./, (c) => c.toUpperCase())}, ou
+                  motoboy{isManipulated ? ' depois que a fórmula ficar pronta' : ''}
+                </dd>
+              </div>
+            ) : null}
+            <div>
+              <dt>{isManipulated ? 'Conferência' : 'Orientação'}</dt>
+              <dd>{!isManipulated ? 'Leia o rótulo antes de usar' : product.regulatory_note ? 'Conferido pela farmácia' : brand.name}</dd>
             </div>
-            <div className="colatto-fact">
-              <strong>{isManipulated ? 'Registro' : 'Orientação'}</strong>
-              <span>
-                {!isManipulated
-                  ? 'Leia o rótulo'
-                  : product.regulatory_note
-                    ? 'Conferido pela farmácia'
-                    : brand.name}
-              </span>
+            <div>
+              <dt>Código</dt>
+              <dd>{selectedVariant?.sku || ''}</dd>
             </div>
-          </div>
+          </dl>
 
-          <div className="colatto-shipping-box" ref={cepWrapRef}>
+          <div className="colatto-shipping-box t-input-wrap" ref={cepWrapRef}>
             <label
               htmlFor="product-cep-input"
               style={{ display: 'block', fontWeight: 600, fontSize: '0.82rem', marginBottom: '0.45rem' }}
@@ -580,106 +571,105 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
               ) : null}
             </div>
           </div>
+        </div>
 
-          <div className="colatto-product-sections">
-            <Accordion variant="surface" defaultExpandedKeys={['desc']} className="rounded-sm">
-              <Accordion.Item id="desc">
-                <Accordion.Heading>
-                  <Accordion.Trigger className="display-heading text-base font-semibold uppercase">
-                    Sobre {isManipulated ? 'esta fórmula' : 'este produto'}
-                    <Accordion.Indicator />
-                  </Accordion.Trigger>
-                </Accordion.Heading>
-                <AnimatedAccordionPanel>
-                  <Accordion.Body>
-                    <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-                      {product.description}
-                    </p>
-                  </Accordion.Body>
-                </AnimatedAccordionPanel>
-              </Accordion.Item>
+        <div className="colatto-product-sections">
+          <Accordion variant="surface" defaultExpandedKeys={['desc']} className="rounded-sm">
+            <Accordion.Item id="desc">
+              <Accordion.Heading>
+                <Accordion.Trigger className="display-heading pdp-section-title">
+                  Sobre {isManipulated ? 'esta fórmula' : 'este produto'}
+                  <Accordion.Indicator />
+                </Accordion.Trigger>
+              </Accordion.Heading>
+              <AnimatedAccordionPanel>
+                <Accordion.Body>
+                  <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                    {product.description}
+                  </p>
+                </Accordion.Body>
+              </AnimatedAccordionPanel>
+            </Accordion.Item>
 
-              <Accordion.Item id="ativos">
-                <Accordion.Heading>
-                  <Accordion.Trigger className="display-heading text-base font-semibold uppercase">
-                    Ativos & posologia
-                    <Accordion.Indicator />
-                  </Accordion.Trigger>
-                </Accordion.Heading>
-                <AnimatedAccordionPanel>
-                  <Accordion.Body>
-                    <p style={{ margin: '0 0 0.35rem', fontSize: '0.88rem' }}>
-                      <strong>Ativos:</strong> {product.active_ingredients || product.fabric_composition}
-                    </p>
-                    <p style={{ margin: '0 0 0.35rem', fontSize: '0.88rem' }}>
-                      <strong>Dose:</strong> {product.dosage}
-                    </p>
-                    <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.86rem' }}>
-                      <strong>Posologia:</strong> {product.posology || product.care_instructions}
-                    </p>
-                  </Accordion.Body>
-                </AnimatedAccordionPanel>
-              </Accordion.Item>
+            <Accordion.Item id="ativos">
+              <Accordion.Heading>
+                <Accordion.Trigger className="display-heading pdp-section-title">
+                  Ativos & posologia
+                  <Accordion.Indicator />
+                </Accordion.Trigger>
+              </Accordion.Heading>
+              <AnimatedAccordionPanel>
+                <Accordion.Body>
+                  <p style={{ margin: '0 0 0.35rem', fontSize: '0.88rem' }}>
+                    <strong>Ativos:</strong> {product.active_ingredients || product.fabric_composition}
+                  </p>
+                  <p style={{ margin: '0 0 0.35rem', fontSize: '0.88rem' }}>
+                    <strong>Dose:</strong> {product.dosage}
+                  </p>
+                  <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.86rem' }}>
+                    <strong>Posologia:</strong> {product.posology || product.care_instructions}
+                  </p>
+                </Accordion.Body>
+              </AnimatedAccordionPanel>
+            </Accordion.Item>
 
-              <Accordion.Item id="cuidados">
-                <Accordion.Heading>
-                  <Accordion.Trigger className="display-heading text-base font-semibold uppercase">
-                    Conservação & contraindicações
-                    <Accordion.Indicator />
-                  </Accordion.Trigger>
-                </Accordion.Heading>
-                <AnimatedAccordionPanel>
-                  <Accordion.Body>
-                    <p style={{ margin: '0 0 0.35rem', fontSize: '0.88rem' }}>
-                      <strong>Conservação:</strong> {product.care_instructions}
-                    </p>
-                    <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.86rem' }}>
-                      <strong>Contraindicações:</strong> {product.contraindications}
-                    </p>
-                  </Accordion.Body>
-                </AnimatedAccordionPanel>
-              </Accordion.Item>
+            <Accordion.Item id="cuidados">
+              <Accordion.Heading>
+                <Accordion.Trigger className="display-heading pdp-section-title">
+                  Conservação & contraindicações
+                  <Accordion.Indicator />
+                </Accordion.Trigger>
+              </Accordion.Heading>
+              <AnimatedAccordionPanel>
+                <Accordion.Body>
+                  <p style={{ margin: '0 0 0.35rem', fontSize: '0.88rem' }}>
+                    <strong>Conservação:</strong> {product.care_instructions}
+                  </p>
+                  <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.86rem' }}>
+                    <strong>Contraindicações:</strong> {product.contraindications}
+                  </p>
+                </Accordion.Body>
+              </AnimatedAccordionPanel>
+            </Accordion.Item>
 
-              <Accordion.Item id="entrega">
-                <Accordion.Heading>
-                  <Accordion.Trigger className="display-heading text-base font-semibold uppercase">
-                    Entrega, retirada & receita
-                    <Accordion.Indicator />
-                  </Accordion.Trigger>
-                </Accordion.Heading>
-                <AnimatedAccordionPanel>
-                  <Accordion.Body>
-                    <p style={{ margin: '0 0 0.35rem', fontSize: '0.88rem' }}>
-                      <strong>{brandHelpers.cityUfDash}:</strong> retirada na {brandHelpers.streetLine}, {brand.address.district}, ou entrega por
-                      motoboy{isManipulated ? ' após a manipulação' : ''}.
-                    </p>
-                    <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.86rem' }}>
-                      <strong>Receita:</strong> fórmulas sob prescrição exigem conferência farmacêutica.
-                      Envie pelo site e receba o orçamento pelo WhatsApp.
-                    </p>
-                  </Accordion.Body>
-                </AnimatedAccordionPanel>
-              </Accordion.Item>
-            </Accordion>
+            <Accordion.Item id="entrega">
+              <Accordion.Heading>
+                <Accordion.Trigger className="display-heading pdp-section-title">
+                  Entrega, retirada & receita
+                  <Accordion.Indicator />
+                </Accordion.Trigger>
+              </Accordion.Heading>
+              <AnimatedAccordionPanel>
+                <Accordion.Body>
+                  <p style={{ margin: '0 0 0.35rem', fontSize: '0.88rem' }}>
+                    <strong>{brandHelpers.cityUfDash}:</strong> retirada na {brandHelpers.streetLine}, {brand.address.district}, ou entrega por
+                    motoboy{isManipulated ? ' após a manipulação' : ''}.
+                  </p>
+                  <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.86rem' }}>
+                    <strong>Receita:</strong> fórmulas sob prescrição exigem conferência farmacêutica.
+                    Envie pelo site e receba o orçamento pelo WhatsApp.
+                  </p>
+                </Accordion.Body>
+              </AnimatedAccordionPanel>
+            </Accordion.Item>
+          </Accordion>
 
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              style={{ justifySelf: 'start' }}
-              onPress={() => setInfoModalOpen(true)}
-            >
-              Ver informações {isManipulated ? 'da fórmula' : 'do produto'}
-            </Button>
-          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            style={{ justifySelf: 'start' }}
+            onPress={() => setInfoModalOpen(true)}
+          >
+            Ver informações {isManipulated ? 'da fórmula' : 'do produto'}
+          </Button>
         </div>
       </article>
 
       <section
-        className="container"
-        style={{ paddingBottom: '4rem', display: 'grid', gridTemplateColumns: '1fr', gap: '2rem' }}
+        className="container pdp-extra"
       >
-        <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '2rem' }}>
+        <div>
           <h2 className="display-heading" style={{ fontSize: '1.6rem', marginBottom: '1rem' }}>
             Avaliações de clientes
           </h2>
@@ -710,7 +700,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
           )}
         </div>
 
-        <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '2rem' }}>
+        <div>
           <h2 className="display-heading" style={{ fontSize: '1.6rem', marginBottom: '1rem' }}>
             Perguntas e respostas
           </h2>
@@ -734,14 +724,14 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
             </div>
           ) : null}
 
-          <Card className="p-4 rounded-none border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-none max-w-[560px]">
+          <Card className="p-4 rounded-none border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-none">
             <form
               id="product-question-form"
               onSubmit={handleQuestionSubmit}
               style={{ display: 'grid', gap: '0.65rem' }}
             >
               <strong style={{ fontSize: '0.9rem' }}>Tem alguma dúvida sobre {isManipulated ? 'esta fórmula' : 'este produto'}?</strong>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem' }}>
+              <div className="pdp-question-fields">
                 <Input name="customer_name" required className="filter-input" placeholder="Seu nome" />
                 <Input name="customer_email" type="email" className="filter-input" placeholder="E-mail (opcional)" />
               </div>
