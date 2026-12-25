@@ -61,7 +61,7 @@ export default {
   // Navegação principal
   nav: [
     { href: '/catalogo', label: 'Manipulação' },
-    { href: '/blog', label: 'Universo' },
+    { href: '/blog', label: 'Dicas' },
     { href: '/sobre', label: 'Sobre' },
     { href: '/enviar-receita', label: 'Enviar Receita' },
   ],

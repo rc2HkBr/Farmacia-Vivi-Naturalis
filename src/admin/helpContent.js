@@ -39,7 +39,7 @@ export const HELP_SECTIONS = {
   },
   content: {
     title: 'Conteúdo & Mídia',
-    what: 'Lista dos vídeos da farmácia e dos artigos do Universo Naturalis, com atalhos para as páginas.',
+    what: 'Lista dos vídeos da farmácia e dos artigos da página Dicas, com atalhos para as páginas.',
     how: [
       'Confira os vídeos que aparecem na página Sobre, com título e duração.',
       'Abra os vídeos e o blog para revisar a experiência pública antes de apresentar ao cliente.',

@@ -178,7 +178,7 @@ export function App() {
       const slug = pathname.replace('/blog/', '').replace('/blog', '');
       const article = slug ? BLOG_POSTS.find((item) => item.slug === slug) : null;
       applySeo({
-        title: article ? `${article.title} — ${brand.name}` : `Universo Naturalis — ${brand.name}`,
+        title: article ? `${article.title} — ${brand.name}` : `Dicas da farmácia — ${brand.name}`,
         description: article?.excerpt ||
           'Conteúdo editorial sobre manipulação, saúde, beleza e os bastidores da Vivi Naturalis.',
         settings,

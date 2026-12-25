@@ -58,7 +58,7 @@ function ArticleView({ post }) {
   return (
     <article className="vivi-article">
       <Link href="/blog" className="vivi-article__back">
-        ← Voltar para o Universo Naturalis
+        ← Voltar para as dicas
       </Link>
       <span className="vivi-article__cat">{post.category}</span>
       <h1>{post.title}</h1>
@@ -140,7 +140,7 @@ export function ViviBlogPage({ slug = '' }) {
       <div className="container">
         <header className="vivi-blog-hero">
           <div>
-            <span className="eyebrow">Universo Naturalis</span>
+            <span className="eyebrow">Dicas da farmácia</span>
             <h1>
               Informação
               <br />

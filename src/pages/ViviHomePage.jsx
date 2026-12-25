@@ -85,7 +85,7 @@ const QUICK_LINKS = [
   { href: '/enviar-receita', label: 'Enviar receita', text: 'Orçamento pelo WhatsApp', icon: <IconDoc />, tone: 'coral' },
   { href: '/catalogo', label: 'Ver catálogo', text: 'Fórmulas e suplementos', icon: <IconBag />, tone: 'green' },
   { href: '/rastrear', label: 'Acompanhar pedido', text: 'Veja em que etapa está', icon: <IconBox />, tone: 'dark' },
-  { href: '/blog', label: 'Universo', text: 'Informação que cuida', icon: <IconBook />, tone: 'sand' },
+  { href: '/blog', label: 'Dicas', text: 'Informação que cuida', icon: <IconBook />, tone: 'sand' },
 ];
 
 function Reveal({ children, className = '' }) {

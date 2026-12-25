@@ -1743,7 +1743,7 @@ export function AdminApp() {
               Conteúdo &amp; Mídia
             </h1>
             <p style={{ color: 'var(--ad-muted)', margin: '0 0 1rem', maxWidth: '70ch' }}>
-              Vídeos da farmácia e artigos do Universo Naturalis que estão no site.
+              Vídeos da farmácia e artigos da página Dicas que estão no site.
             </p>
 
             <div className="admin-orders-kpis" style={{ marginBottom: '1rem' }}>
@@ -1791,10 +1791,10 @@ export function AdminApp() {
             <Card className="admin-panel" style={{ marginBottom: '1rem' }}>
               <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '0.5rem', alignItems: 'center' }}>
                 <h2 className="display-heading" style={{ fontSize: '1.35rem', margin: 0 }}>
-                  Universo Naturalis
+                  Dicas da farmácia
                 </h2>
                 <Button type="button" size="sm" variant="outline" onPress={() => window.open('/blog', '_blank', 'noopener,noreferrer')}>
-                  Abrir o blog
+                  Abrir as dicas
                 </Button>
               </div>
               <div className="admin-table-wrap" style={{ marginTop: '0.7rem' }}>
