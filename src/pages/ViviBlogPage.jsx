@@ -152,8 +152,8 @@ export function ViviBlogPage({ slug = '' }) {
             </p>
           </div>
           <div className="vivi-blog-hero__note">
-            Conteúdo editorial da Vivi Naturalis. Antes de publicar, cada texto passa pela validação
-            da equipe farmacêutica.
+            Conteúdo informativo. Não substitui a avaliação de um profissional habilitado nem a
+            prescrição de medicamentos.
           </div>
         </header>
 
