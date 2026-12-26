@@ -254,21 +254,23 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
           </Drawer.Header>
 
           <Drawer.Body className="flex flex-col gap-3.5 py-4">
-            <div className="free-shipping-bar">
-              {remaining === 0 && subtotalAfterKit > 0 ? (
-                <strong style={{ color: 'var(--color-success)' }}>
-                  Você ganhou Frete Grátis para {regionLabel}!
-                </strong>
-              ) : (
-                <>
-                  Faltam <strong>{formatBRL(remaining)}</strong> para você ganhar Frete Grátis (
-                  {regionLabel})!
-                </>
-              )}
-              <div className="progress-track">
-                <div className="progress-fill" style={{ width: `${pct}%` }} />
+            {brand.shipping?.freeShipping !== false ? (
+              <div className="free-shipping-bar">
+                {remaining === 0 && subtotalAfterKit > 0 ? (
+                  <strong style={{ color: 'var(--color-success)' }}>
+                    Você ganhou Frete Grátis para {regionLabel}!
+                  </strong>
+                ) : (
+                  <>
+                    Faltam <strong>{formatBRL(remaining)}</strong> para você ganhar Frete Grátis (
+                    {regionLabel})!
+                  </>
+                )}
+                <div className="progress-track">
+                  <div className="progress-fill" style={{ width: `${pct}%` }} />
+                </div>
               </div>
-            </div>
+            ) : null}
 
             {maxManipulationDays > 0 ? (
               <div className="lead-time-box is-unai" style={{ fontSize: '0.8rem' }}>

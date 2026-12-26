@@ -34,12 +34,12 @@ test('Etapa 8 (D2C) — Protocolo 3 Fórmulas calcula desconto de 10% no servido
     payment: { method: 'pix' },
   });
 
-  // Subtotal 22970 - protocolo 2297 = 20673; Pix 5% de 20673 = 1034 -> 19639; frete Unaí >= 15000 -> 0
+  // Subtotal 22970 - protocolo 2297 = 20673; Pix 5% de 20673 = 1034 -> 19639; motoboy Centro 700 (sem frete grátis) -> 20339
   assert.equal(order.subtotal_cents, 22970);
   assert.equal(order.discount_cents, 2297);
   assert.equal(order.pix_discount_cents, 1034);
-  assert.equal(order.shipping_cents, 0);
-  assert.equal(order.total_cents, 19639);
+  assert.equal(order.shipping_cents, 700);
+  assert.equal(order.total_cents, 20339);
 });
 
 test('Etapa 8 (D2C) — Home entrega Mais Vendidos e Lançamentos sem repetição e inclui protocolFormulas + careTrio + orderBumps', async () => {

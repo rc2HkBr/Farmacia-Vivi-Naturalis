@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { resetLocalStore } from '../server/db/client.js';
 import { getProductBySlug, validateCartItems, registerStockNotification, submitProductQuestion } from '../server/db/catalogRepo.js';
 import { calculateShippingQuote, isUnaiCep, inferStateFromCep } from '../server/services/shipping.js';
+import { brand } from '../server/config/brand.js';
 
 process.env.DISABLE_EXTERNAL_VIACEP = 'true';
 
@@ -44,8 +45,8 @@ test('Etapa 2 — Frete em Unaí para pronta entrega oferece Motoboy por bairro,
   assert.ok(retirada);
   assert.equal(retirada.price_cents, 0);
 
-  // Acima de R$ 199,00 ganha motoboy grátis em Unaí
-  const quoteFree = await calculateShippingQuote({
+  // Loja sem a promoção (Vivi): acima do mínimo a entrega continua cobrada
+  const bigOrder = {
     cep: '38610-000',
     neighborhoodName: 'Divinéia',
     items: [
@@ -60,7 +61,16 @@ test('Etapa 2 — Frete em Unaí para pronta entrega oferece Motoboy por bairro,
         stock_mode: 'pronta_entrega_unai',
       },
     ],
-  });
+  };
+  const quoteOff = await calculateShippingQuote(bigOrder);
+  assert.equal(quoteOff.options.find((o) => o.code === 'unai_motoboy').price_cents, 900);
+  assert.equal(quoteOff.free_shipping.qualified, false);
+
+  // Com a promoção ligada, o mesmo pedido ganha motoboy grátis em Unaí
+  const before = brand.shipping.freeShipping;
+  brand.shipping.freeShipping = true;
+  const quoteFree = await calculateShippingQuote(bigOrder);
+  brand.shipping.freeShipping = before;
 
   const motoboyFree = quoteFree.options.find((o) => o.code === 'unai_motoboy');
   assert.equal(motoboyFree.price_cents, 0);

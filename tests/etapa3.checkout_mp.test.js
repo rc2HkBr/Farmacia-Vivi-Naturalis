@@ -67,12 +67,12 @@ test('Etapa 3 — Checkout recalcula preços no servidor (ignora valores adulter
     },
   });
 
-  // 2x 8990 = 17980; cupom UNAI5 = 500 -> 17480; Pix 5% = 874 -> 16606; frete Unaí >= 15000 -> 0
+  // 2x 8990 = 17980; cupom UNAI5 = 500 -> 17480; Pix 5% = 874 -> 16606; motoboy Centro 700 (sem frete grátis) -> 17306
   assert.equal(order.subtotal_cents, 17980);
   assert.equal(order.discount_cents, 500);
   assert.equal(order.pix_discount_cents, 874);
-  assert.equal(order.shipping_cents, 0);
-  assert.equal(order.total_cents, 16606);
+  assert.equal(order.shipping_cents, 700);
+  assert.equal(order.total_cents, 17306);
   assert.ok(order.mp_qr_code.length > 20);
   assert.equal(store.products[0].variants[0].stock_qty, initialQty - 2);
 });

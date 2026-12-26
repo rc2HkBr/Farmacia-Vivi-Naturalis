@@ -321,7 +321,9 @@ export async function calculateShippingQuote({
     : freeThresholdNational;
 
   const missingForFreeCents = Math.max(0, activeFreeThreshold - pkg.subtotalCents);
-  const qualifiesFreeShipping = pkg.subtotalCents > 0 && missingForFreeCents === 0;
+  // loja sem a promoção (brand.shipping.freeShipping === false) cobra a entrega em qualquer valor
+  const qualifiesFreeShipping =
+    brand.shipping?.freeShipping !== false && pkg.subtotalCents > 0 && missingForFreeCents === 0;
 
   const options = [];
   const neighborhoods = localUnai ? await getUnaiNeighborhoods() : [];

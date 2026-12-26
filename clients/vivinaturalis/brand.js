@@ -46,6 +46,8 @@ export default {
   localDelivery: { cepStart: '38610000', cepEnd: '38629999' },
   shipping: {
     localOnly: true,
+    // false = sem promoção de frete grátis: a sacola não anuncia e o checkout cobra a entrega
+    freeShipping: false,
     label: 'Entrega em Unaí-MG',
     note: 'Entregamos em Unaí-MG. Para outras cidades, fale com a equipe pelo WhatsApp.',
   },
