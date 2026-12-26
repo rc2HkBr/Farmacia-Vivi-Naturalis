@@ -4418,7 +4418,11 @@ html[data-client='vivinaturalis'] :is(.vivi-prescription, .formula-band, .vivi-o
    ========================================================================== */
 html[data-client='vivinaturalis'] .colatto-product-detail.pdp {
   grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
+  width: min(calc(100% - 2rem), 72rem);
+  margin-inline: auto;
+  padding-inline: 0;
+  align-items: start;
+  gap: clamp(1rem, 2vw, 1.75rem);
   padding-block: 0.75rem 2.5rem;
 }
 
@@ -4454,14 +4458,25 @@ html[data-client='vivinaturalis'] .pdp .colatto-gallery {
 }
 
 html[data-client='vivinaturalis'] .pdp .colatto-gallery-main {
-  max-height: none;
-  border-radius: 24px;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: 30rem;
+  aspect-ratio: 5 / 4;
+  border-radius: clamp(16px, 2vw, 24px);
 }
 
 html[data-client='vivinaturalis'] .pdp .colatto-gallery-main img {
   width: 100%;
-  height: auto;
+  height: 100%;
   max-height: none;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
+html[data-client='vivinaturalis'] .pdp .colatto-product-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 html[data-client='vivinaturalis'] .pdp .colatto-product-meta {
@@ -4470,7 +4485,7 @@ html[data-client='vivinaturalis'] .pdp .colatto-product-meta {
 
 html[data-client='vivinaturalis'] .pdp .colatto-product-info h1 {
   margin: 0;
-  font-size: clamp(1.875rem, 1.3rem + 1.7vw, 2.75rem);
+  font-size: clamp(1.75rem, 1.285rem + 1.55vw, 2.625rem);
   letter-spacing: -0.025em;
   line-height: 1.08;
   text-wrap: balance;
@@ -4545,6 +4560,8 @@ html[data-client='vivinaturalis'] .pdp .colatto-shipping-box {
 
 html[data-client='vivinaturalis'] .pdp-extra {
   display: grid;
+  width: min(calc(100% - 2rem), 72rem);
+  margin-inline: auto;
   gap: 2.5rem;
   padding-block: 1rem 4rem;
 }
@@ -4597,24 +4614,33 @@ html[data-client='vivinaturalis'].is-product-page :is(.whatsapp-triage-root, #fl
     display: none;
   }
 
-  /* altura menor que largura: nome e preço aparecem sem rolar */
-  html[data-client='vivinaturalis'] .pdp .colatto-gallery-main img {
+  html[data-client='vivinaturalis'] .colatto-product-detail.pdp,
+  html[data-client='vivinaturalis'] .pdp-extra {
+    width: min(calc(100% - 1.5rem), 34rem);
+  }
+
+  html[data-client='vivinaturalis'] .pdp .colatto-gallery-main {
+    height: min(68vw, 40svh, 25rem);
     aspect-ratio: auto;
-    height: min(calc(100vw - 2.5rem), 40svh);
-    object-fit: contain;
+  }
+
+  html[data-client='vivinaturalis'] .pdp .colatto-gallery-thumbs > button {
+    width: 3rem;
+    height: 3rem;
+    flex: 0 0 3rem;
   }
 }
 
 @media (min-width: 768px) {
   html[data-client='vivinaturalis'] .colatto-product-detail.pdp {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: clamp(1.75rem, 4.5vw, 4.5rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    column-gap: clamp(1.5rem, 4vw, 4rem);
     grid-template-rows: auto auto 1fr;
     row-gap: 1rem;
     padding-block: 1rem 3rem;
   }
 
-  /* esquerda: foto e descrição. direita: preço, compra e entrega. */
+  /* As informações complementares aproveitam o espaço abaixo da galeria. */
   html[data-client='vivinaturalis'] .pdp .colatto-gallery {
     position: static;
     grid-area: 2 / 1;
@@ -4626,6 +4652,7 @@ html[data-client='vivinaturalis'].is-product-page :is(.whatsapp-triage-root, #fl
 
   html[data-client='vivinaturalis'] .pdp .colatto-product-sections {
     grid-area: 3 / 1;
+    align-self: start;
     align-self: start;
   }
 
@@ -4642,7 +4669,7 @@ html[data-client='vivinaturalis'].is-product-page :is(.whatsapp-triage-root, #fl
 
 @media (min-width: 1024px) {
   html[data-client='vivinaturalis'] .colatto-product-detail.pdp {
-    grid-template-columns: clamp(360px, calc(100svh - 14rem), min(54%, 44rem)) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
   }
 }
 
