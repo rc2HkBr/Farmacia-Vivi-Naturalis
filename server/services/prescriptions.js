@@ -712,3 +712,27 @@ export async function getPrescriptionQueueCounts() {
   }
   return counts;
 }
+
+/**
+ * Recebe uma receita enviada pelo app RC2 (site ou WhatsApp).
+ * A referência do RC2 evita duplicar quando o mesmo envio chega de novo.
+ */
+export async function importRc2Prescription({ ref, origin, name, phone, patientName, notes, files }) {
+  if (typeof ref !== 'string' || !/^[A-Za-z0-9-]{4,64}$/.test(ref)) {
+    throw Object.assign(new Error('Referência inválida.'), { status: 400 });
+  }
+  const originLabel = origin === 'site' ? 'site' : 'WhatsApp';
+  const tag = `[RC2 ${ref}]`;
+  const existing = hasDatabaseUrl()
+    ? await query('SELECT protocol FROM prescriptions WHERE notes LIKE $1', [`%${tag}%`])
+    : (getLocalStore().prescriptions || []).filter((p) => p.notes.includes(tag));
+  if (existing.length) return { protocol: existing[0].protocol, duplicate: true };
+
+  const created = await createPrescription({
+    customer: { name, phone, patient_name: patientName, delivery_preference: 'whatsapp' },
+    files: Array.isArray(files) ? files : [],
+    notes: `${tag} Origem: ${originLabel}. ${String(notes || '')}`.slice(0, 1200),
+    isControlled: false,
+  });
+  return { protocol: created.protocol, duplicate: false };
+}
