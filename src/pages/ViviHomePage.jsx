@@ -19,74 +19,12 @@ const IconCheck = () => (
   </svg>
 );
 
-const IconArrow = () => (
-  <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
-    <path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
 const IconFlask = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3" />
     <path d="M7.5 15h9" />
   </svg>
 );
-
-const IconHeart = () => (
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />
-  </svg>
-);
-
-const IconUsers = () => (
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <circle cx="9" cy="8" r="3.2" />
-    <path d="M3.5 20c0-3.3 2.5-5.6 5.5-5.6s5.5 2.3 5.5 5.6" />
-    <path d="M16 5.2a3.2 3.2 0 0 1 0 6.2M18 14.6c2 .6 3.5 2.5 3.5 5.4" />
-  </svg>
-);
-
-const IconDoc = () => (
-  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M6 3h9l4 4v14H6z" />
-    <path d="M14 3v5h5M9 12h6M9 16h4" />
-  </svg>
-);
-
-const IconBag = () => (
-  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M6 8h12l1 12H5L6 8Z" />
-    <path d="M9 8V6a3 3 0 0 1 6 0v2" />
-  </svg>
-);
-
-const IconBox = () => (
-  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M12 3 4 7.2v9.6L12 21l8-4.2V7.2L12 3Z" />
-    <path d="M4 7.2 12 11.5l8-4.3M12 11.5V21" />
-  </svg>
-);
-
-const IconBook = () => (
-  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5Z" />
-    <path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20" />
-  </svg>
-);
-
-const IconLeaf = () => (
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M5 19c0-8 5-14 14-14 0 9-6 14-14 14Z" />
-    <path d="M5 19c3-4 6-6 10-7" />
-  </svg>
-);
-
-const QUICK_LINKS = [
-  { href: '/enviar-receita', label: 'Enviar receita', text: 'Orçamento pelo WhatsApp', icon: <IconDoc />, tone: 'coral' },
-  { href: '/catalogo', label: 'Ver catálogo', text: 'Fórmulas e suplementos', icon: <IconBag />, tone: 'green' },
-  { href: '/rastrear', label: 'Acompanhar pedido', text: 'Veja em que etapa está', icon: <IconBox />, tone: 'dark' },
-  { href: '/blog', label: 'Dicas', text: 'Informação que cuida', icon: <IconBook />, tone: 'sand' },
-];
 
 function Reveal({ children, className = '' }) {
   const ref = useRef(null);
@@ -204,6 +142,23 @@ export function ViviHomePage({ onOpenCart }) {
     return merged;
   }, [data]);
   const showcase = useMemo(() => showcaseAll.slice(0, 8), [showcaseAll]);
+  // cada categoria mostra um produto de verdade dela, sem repetir a mesma foto
+  const categoryPhotos = useMemo(() => {
+    const photos = new Map();
+    const used = new Set();
+    const products = Object.values(data?.sections || {}).flat();
+    products.forEach((product) => {
+      const photo = product?.images?.[0]?.url_thumb;
+      if (!photo || photos.has(product.category_slug) || used.has(photo)) return;
+      photos.set(product.category_slug, photo);
+      used.add(photo);
+    });
+    return photos;
+  }, [data]);
+  const streetLine = `${brand.address.street}, ${brand.address.number}, ${brand.address.district}`;
+  const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    `${streetLine}, ${brand.address.city} - ${brand.address.uf}`,
+  )}`;
   const pixBps = Number(settings.pix_discount_bps ?? 0);
   const maxNoInterest = Math.min(3, Number(settings.max_installments ?? 3));
   const heroMedia = brand.copy.heroMedia || {};
@@ -265,14 +220,6 @@ export function ViviHomePage({ onOpenCart }) {
               confere, monta o orçamento e responde no WhatsApp em até 1 dia útil — você só paga
               depois de aprovar.
             </p>
-            <div className="vivi-hero__social">
-              <span className="vivi-hero__social-heart" aria-hidden="true">
-                <IconHeart />
-              </span>
-              <span>
-                <strong>{brand.instagramFollowers}</strong> pessoas acompanham a Vivi no Instagram
-              </span>
-            </div>
             <div className="vivi-actions">
               <Button
                 variant="primary"
@@ -299,6 +246,9 @@ export function ViviHomePage({ onOpenCart }) {
               <li><IconCheck /> Orçamento em até 1 dia útil</li>
               <li><IconCheck /> Você só paga se aprovar</li>
             </ul>
+            <p className="vivi-hero__rt">
+              Farmacêutica responsável: <strong>{brand.pharmacist.name}</strong>, {brand.pharmacist.crf}
+            </p>
           </div>
 
           <div className="vivi-hero__media">
@@ -336,188 +286,6 @@ export function ViviHomePage({ onOpenCart }) {
       {/* Anúncio de produto em destaque (brand.copy.promo) */}
       <PromoBanner promos={brand.copy.promos} promo={brand.copy.promo} />
 
-      {/* CONFIANÇA */}
-      <section className="vivi-trust" aria-label="Benefícios da Vivi Naturalis">
-        <div className="container vivi-trust__grid">
-          <div className="vivi-trust__item">
-            <IconFlask />
-            <div>
-              <strong>Manipulação própria</strong>
-              <span>Fórmulas preparadas na farmácia, com lote e validade.</span>
-            </div>
-          </div>
-          <div className="vivi-trust__item">
-            <IconHeart />
-            <div>
-              <strong>Conferência farmacêutica</strong>
-              <span>Receita, dose e compatibilidade revisadas antes de manipular.</span>
-            </div>
-          </div>
-          <div className="vivi-trust__item">
-            <IconUsers />
-            <div>
-              <strong>Atendimento próximo</strong>
-              <span>A equipe acompanha o pedido e responde pelo WhatsApp.</span>
-            </div>
-          </div>
-          <div className="vivi-trust__item">
-            <IconCheck />
-            <div>
-              <strong>Unaí-MG</strong>
-              <span>Retirada na farmácia ou entrega na cidade.</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* FAIXA DE MARCA */}
-      <section className="vivi-marquee" aria-hidden="true">
-        <div className="vivi-marquee__track">
-          {[0, 1].map((copy) => (
-            <span className="vivi-marquee__group" key={copy}>
-              <span>Manipulação própria</span>
-              <i aria-hidden="true">•</i>
-              <span>Unaí-MG</span>
-              <i aria-hidden="true">•</i>
-              <span>Atendimento farmacêutico</span>
-              <i aria-hidden="true">•</i>
-              <span>Fórmulas personalizadas</span>
-              <i aria-hidden="true">•</i>
-              <span>Vivi Naturalis</span>
-              <i aria-hidden="true">•</i>
-            </span>
-          ))}
-        </div>
-      </section>
-
-      {/* ATALHOS DIRETOS */}
-      <Reveal className="container vivi-quick">
-        <div className="vivi-quick__head">
-          <div>
-            <span className="eyebrow">Direto ao ponto</span>
-            <h2 className="section-title">Para onde você quer ir?</h2>
-          </div>
-          <a className="vivi-quick__wa" href={whatsappHref} target="_blank" rel="noopener noreferrer">
-            Falar no WhatsApp <IconArrow />
-          </a>
-        </div>
-        <div className="vivi-quick__grid">
-          {QUICK_LINKS.map((item) => (
-            <Link key={item.href} href={item.href} className={`vivi-quick-card vivi-quick-card--${item.tone}`}>
-              <span className="vivi-quick-card__icon">{item.icon}</span>
-              <span className="vivi-quick-card__body">
-                <strong>{item.label}</strong>
-                <span>{item.text}</span>
-              </span>
-              <span className="vivi-quick-card__arrow" aria-hidden="true">
-                <IconArrow />
-              </span>
-            </Link>
-          ))}
-        </div>
-      </Reveal>
-
-      {/* DIFERENCIAL */}
-      <Reveal className="vivi-diff">
-        <div className="container vivi-diff__inner">
-          <div className="vivi-diff__media vivi-diff__media--products">
-            <div className="vivi-diff__product vivi-diff__product--a">
-              <img src="/assets/products/pill-food-turbinado-com-siliciumax.webp" alt="Pill Food em cápsulas" loading="lazy" />
-            </div>
-            <div className="vivi-diff__product vivi-diff__product--b">
-              <img src="/assets/products/serum-pele-de-porcelana-ghk-cu.webp" alt="Sérum Pele de Porcelana GHK-Cu" loading="lazy" />
-            </div>
-            <div className="vivi-diff__product vivi-diff__product--c">
-              <img src="/assets/products/sabonete-liquido-camomila-e-babosa.webp" alt="Sabonete líquido de camomila e babosa" loading="lazy" />
-            </div>
-            <span className="vivi-diff__badge">Manipulação própria</span>
-          </div>
-          <div className="vivi-diff__copy">
-            <span className="eyebrow">Cuidado farmacêutico</span>
-            <h2>Fórmulas feitas para você.</h2>
-            <p>
-              Cada receita passa por conferência farmacêutica, escolha de ativos e manipulação
-              própria. O acompanhamento continua no WhatsApp, do orçamento à entrega.
-            </p>
-            <ul className="vivi-diff__list">
-              <li>
-                <IconHeart />
-                <span>
-                  <strong>Fórmulas personalizadas</strong>
-                  Dose e forma ajustadas à sua prescrição.
-                </span>
-              </li>
-              <li>
-                <IconLeaf />
-                <span>
-                  <strong>Manipulação própria</strong>
-                  Preparo com lote, validade e controle de qualidade.
-                </span>
-              </li>
-              <li>
-                <IconUsers />
-                <span>
-                  <strong>Projeto Viver de Melhor Idade</strong>
-                  Cuidado especial para a melhor idade.
-                </span>
-              </li>
-            </ul>
-            <Button variant="outline" onPress={() => navigate('/sobre')}>
-              Conhecer a farmácia
-            </Button>
-          </div>
-        </div>
-      </Reveal>
-
-      {/* FÓRMULA MAGISTRAL INTERATIVA */}
-      <Reveal className="formula-band">
-        <div className="container formula-band__inner">
-          <div className="formula-band__copy">
-            <span className="eyebrow">Fórmula magistral</span>
-            <h2>Do seu jeito, na dose certa.</h2>
-            <p>
-              Escolha a forma farmacêutica e veja a fórmula se adaptar. A dose final é sempre
-              confirmada pela farmacêutica antes da manipulação.
-            </p>
-            <ul className="formula-band__list">
-              <li><IconCheck /> Cápsula, creme ou gel</li>
-              <li><IconCheck /> Dose personalizada</li>
-              <li><IconCheck /> Conferência farmacêutica</li>
-            </ul>
-            <Button variant="outline" onPress={() => navigate('/enviar-receita')}>
-              Enviar minha receita
-            </Button>
-          </div>
-          <FormulaMagistral />
-        </div>
-      </Reveal>
-
-      {/* CATEGORIAS */}
-      <Reveal className="container vivi-categories">
-        <div className="section-head">
-          <div>
-            <span className="eyebrow">Comece por aqui</span>
-            <h2 className="section-title" style={{ marginTop: '0.45rem' }}>
-              O que você quer cuidar?
-            </h2>
-          </div>
-          <Link href="/catalogo" className="section-link">
-            Ver catálogo completo
-          </Link>
-        </div>
-        <div className="vivi-cat-grid">
-          {categories.slice(0, 8).map((category, index) => (
-            <Link key={category.id} href={`/categoria/${category.slug}`} className={`vivi-cat vivi-cat--${index % 4}`}>
-              <span className="vivi-cat__icon">
-                {index === 0 ? <IconLeaf /> : index === 1 ? <IconHeart /> : index === 2 ? <IconFlask /> : <IconBag />}
-              </span>
-              <strong>{category.name}</strong>
-              <span>Ver fórmulas</span>
-            </Link>
-          ))}
-        </div>
-      </Reveal>
-
       {/* MAIS PEDIDOS */}
       <Reveal className="container vivi-products">
         <div className="section-head">
@@ -549,6 +317,92 @@ export function ViviHomePage({ onOpenCart }) {
         <div className="vivi-products__more">
           <Button variant="outline" size="lg" onPress={() => navigate('/catalogo')}>
             Ver todos os produtos
+          </Button>
+        </div>
+      </Reveal>
+
+      {/* CATEGORIAS */}
+      <Reveal className="container vivi-categories">
+        <div className="section-head">
+          <div>
+            <span className="eyebrow">Comece por aqui</span>
+            <h2 className="section-title" style={{ marginTop: '0.45rem' }}>
+              O que você quer cuidar?
+            </h2>
+          </div>
+          <Link href="/catalogo" className="section-link">
+            Ver catálogo completo
+          </Link>
+        </div>
+        <div className="vivi-cat-grid">
+          {categories.slice(0, 8).map((category) => {
+            const ownPhoto = brand.copy.categoryPhotos?.[category.slug];
+            const photo = categoryPhotos.get(category.slug) || ownPhoto;
+            return (
+              <Link key={category.id} href={`/categoria/${category.slug}`} className="vivi-cat">
+                <span className={`vivi-cat__photo${photo && photo === ownPhoto ? ' is-scene' : ''}`}>
+                  {photo ? <img src={photo} alt="" width="160" height="160" loading="lazy" /> : <IconFlask />}
+                </span>
+                <strong>{category.name}</strong>
+              </Link>
+            );
+          })}
+        </div>
+      </Reveal>
+
+      {/* QUEM RESPONDE PELA FÓRMULA — dados reais de brand.js */}
+      <Reveal className="container vivi-care">
+        <figure className="vivi-care__photo">
+          <img
+            src="/assets/media/dicas-conferencia.jpg"
+            alt="Manipulação com luvas e jaleco no laboratório da Vivi Naturalis"
+            width="720"
+            height="624"
+            loading="lazy"
+          />
+        </figure>
+        <div className="vivi-care__copy">
+          <h2 className="section-title">Quem responde pela sua fórmula</h2>
+          <p>
+            Cada receita passa por conferência farmacêutica antes do preparo: dose, ativos e
+            compatibilidade. A fórmula sai identificada com lote e validade, e o acompanhamento
+            continua pelo WhatsApp até a entrega.
+          </p>
+          <dl className="vivi-care__facts">
+            <div>
+              <dt>Farmacêutica responsável</dt>
+              <dd>
+                {brand.pharmacist.name}, {brand.pharmacist.crf}
+              </dd>
+            </div>
+            <div>
+              <dt>Onde estamos</dt>
+              <dd>
+                {streetLine}, {brand.address.city}-{brand.address.uf}
+                {brand.address.reference ? `, ${brand.address.reference}` : ''}.{' '}
+                <a href={mapHref} target="_blank" rel="noopener noreferrer">
+                  Ver no mapa
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt>CNPJ</dt>
+              <dd>{brand.cnpj}</dd>
+            </div>
+            <div>
+              <dt>Atendimento</dt>
+              <dd>
+                <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
+                  WhatsApp {brand.phones[0]}
+                </a>
+              </dd>
+            </div>
+          </dl>
+          <p className="vivi-care__note">
+            A Vivi também mantém o projeto Viver de Melhor Idade, de cuidado para a melhor idade.
+          </p>
+          <Button variant="outline" onPress={() => navigate('/sobre')}>
+            Conhecer a farmácia
           </Button>
         </div>
       </Reveal>
@@ -606,6 +460,29 @@ export function ViviHomePage({ onOpenCart }) {
               </Button>
             </div>
           </div>
+        </div>
+      </Reveal>
+
+      {/* FÓRMULA MAGISTRAL INTERATIVA */}
+      <Reveal className="formula-band">
+        <div className="container formula-band__inner">
+          <div className="formula-band__copy">
+            <span className="eyebrow">Fórmula magistral</span>
+            <h2>Do seu jeito, na dose certa.</h2>
+            <p>
+              Escolha a forma farmacêutica e veja a fórmula se adaptar. A dose final é sempre
+              confirmada pela farmacêutica antes da manipulação.
+            </p>
+            <ul className="formula-band__list">
+              <li><IconCheck /> Cápsula, creme ou gel</li>
+              <li><IconCheck /> Dose personalizada</li>
+              <li><IconCheck /> Conferência farmacêutica</li>
+            </ul>
+            <Button variant="outline" onPress={() => navigate('/enviar-receita')}>
+              Enviar minha receita
+            </Button>
+          </div>
+          <FormulaMagistral />
         </div>
       </Reveal>
 

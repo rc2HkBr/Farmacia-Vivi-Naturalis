@@ -26,15 +26,17 @@ const mediaVariants = {
 
 function PromoMedia({ promo }) {
   if (promo.video) {
+    // autoPlay: false no brand.js = mostra a capa e só baixa o vídeo se o cliente tocar
+    const autoPlay = promo.autoPlay !== false;
     return (
       <MutedVideo
         src={promo.video}
         poster={promo.poster || promo.image}
         frameClassName="promo-banner__video"
-        autoPlay
+        autoPlay={autoPlay}
         loop
-        controls={false}
-        preload="metadata"
+        controls={!autoPlay}
+        preload="none"
         ariaLabel={promo.imageAlt || promo.title}
       />
     );

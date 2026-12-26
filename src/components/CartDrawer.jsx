@@ -89,10 +89,12 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
   const totalQty = items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
 
   const cepDigits = String(cartStore.getSavedCep() || '').replace(/\D+/g, '');
+  // loja que só entrega na cidade nunca promete frete para o país inteiro
   const isUnai =
-    cepDigits.length === 8 &&
-    Number(cepDigits) >= Number(brand.localDelivery.cepStart) &&
-    Number(cepDigits) <= Number(brand.localDelivery.cepEnd);
+    Boolean(brand.shipping?.localOnly) ||
+    (cepDigits.length === 8 &&
+      Number(cepDigits) >= Number(brand.localDelivery.cepStart) &&
+      Number(cepDigits) <= Number(brand.localDelivery.cepEnd));
 
   const freeThreshold = isUnai
     ? Number(settings.free_shipping_unai_cents || 19900)

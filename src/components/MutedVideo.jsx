@@ -50,6 +50,23 @@ export function MutedVideo({
 }) {
   const videoRef = useRef(null);
   const [muted, setMuted] = useState(true);
+  // a capa do vídeo só é baixada quando ele está chegando na tela
+  const [near, setNear] = useState(() => typeof IntersectionObserver === 'undefined');
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || near) return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setNear(true);
+        observer.disconnect();
+      },
+      { rootMargin: '400px 0px' },
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [near]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -92,12 +109,12 @@ export function MutedVideo({
         ref={videoRef}
         className={videoClassName || undefined}
         src={src}
-        poster={poster}
+        poster={near ? poster : undefined}
         controls={controls}
         muted={muted}
         loop={loop}
         playsInline
-        preload={preload}
+        preload={autoPlay ? 'none' : preload}
         aria-label={ariaLabel}
         onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
       />

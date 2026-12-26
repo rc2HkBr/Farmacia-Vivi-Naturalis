@@ -94,7 +94,10 @@ export function StoreFooter({ settings = {} }) {
                     WhatsApp {brandHelpers.whatsappDisplay}
                   </a>
                 </li>
-                {[phonePrimary, phoneSecondary].filter(Boolean).map((phone) => (
+                {[phonePrimary, phoneSecondary]
+                  // o número que já aparece como WhatsApp não se repete
+                  .filter((phone) => phone && !whatsappRaw.endsWith(phone.replace(/\D+/g, '')))
+                  .map((phone) => (
                   <li key={phone}><a href={`tel:+55${phone.replace(/\D+/g, '')}`}>{phone}</a></li>
                 ))}
                 {dutyMessage && <li className="footer-duty">{dutyMessage.text}</li>}

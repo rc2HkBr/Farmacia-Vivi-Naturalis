@@ -2,6 +2,26 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from '../Link.jsx';
 import { formatBRL } from '../../utils/format.js';
 
+// O 3D é enfeite: espera a página terminar de carregar e não baixa em conexão econômica.
+function whenIdle(run) {
+  let handle;
+  const start = () => {
+    handle = window.requestIdleCallback ? window.requestIdleCallback(run, { timeout: 2500 }) : window.setTimeout(run, 600);
+  };
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start, { once: true });
+  return () => {
+    window.removeEventListener('load', start);
+    if (window.cancelIdleCallback) window.cancelIdleCallback(handle);
+    window.clearTimeout(handle);
+  };
+}
+
+function savingData() {
+  const connection = navigator.connection;
+  return Boolean(connection?.saveData) || /(^|-)2g$/.test(connection?.effectiveType || '');
+}
+
 function supportsWebGL() {
   try {
     const c = document.createElement('canvas');
@@ -24,10 +44,10 @@ export function ViviShowcase3D({ items = [], products = [], fallback, accent = '
   const [hint, setHint] = useState(true);
 
   useEffect(() => {
-    if (!items.length || !hostRef.current || !supportsWebGL()) return undefined;
+    if (!items.length || !hostRef.current || savingData() || !supportsWebGL()) return undefined;
     let disposed = false;
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const scenePromise = items[0].labelTexture
+    const load = () => (items[0].labelTexture
       ? import('./shakeScene.js').then(({ createShakeShowcase }) =>
           createShakeShowcase(hostRef.current, { item: items[0], reducedMotion, onInteract: () => setHint(false) }),
         )
@@ -40,9 +60,10 @@ export function ViviShowcase3D({ items = [], products = [], fallback, accent = '
           onChange: setIndex,
           onInteract: () => setHint(false),
         }),
-      );
-    scenePromise
-      .then((scene) => {
+      ));
+    const cancelIdle = whenIdle(() => {
+      if (disposed) return;
+      load().then((scene) => {
         if (disposed) {
           scene.dispose();
           return;
@@ -51,8 +72,10 @@ export function ViviShowcase3D({ items = [], products = [], fallback, accent = '
         setReady(true);
       })
       .catch(() => {});
+    });
     return () => {
       disposed = true;
+      cancelIdle();
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };

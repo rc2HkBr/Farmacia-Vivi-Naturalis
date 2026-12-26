@@ -256,7 +256,8 @@ export default {
         bullets: ['Saciedade', 'Controle da vontade de comer', 'Colágeno em peptídeos'],
         video: '/assets/promo/morosil.mp4',
         poster: '/assets/promo/morosil-poster.jpg',
-        imageAlt: 'Cliente preparando o Shake Morosil da Vivi Naturalis',
+        autoPlay: false,
+        imageAlt: 'Cliente mostrando o pote do Shake Morosil da Vivi Naturalis',
         badge: 'Mais pedido',
         ctaLabel: 'Conhecer o Shake Morosil',
         secondaryLabel: 'Ver fórmulas',
@@ -329,6 +330,11 @@ export default {
         duration: 12000,
       },
     ],
+    // categorias sem foto de produto usam uma foto da própria farmácia
+    categoryPhotos: {
+      manipulacao: '/assets/media/dicas-manipulacao.jpg',
+      'viver-de-melhor-idade': '/assets/media/dicas-melhor-idade.jpg',
+    },
     qualityDelivery: {
       eyebrow: 'Cuidado em cada etapa',
       title: 'Da conferência da receita à sua casa.',
