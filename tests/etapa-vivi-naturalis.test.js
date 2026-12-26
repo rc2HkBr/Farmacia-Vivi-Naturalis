@@ -35,6 +35,10 @@ test('Vivi Naturalis — vídeos da farmácia e blog prontos', () => {
   assert.ok(!brand.nav.some((item) => item.href === '/tv'), 'Vivi TV saiu do menu');
   assert.ok(BLOG_POSTS.length >= 4);
   assert.ok(BLOG_POSTS.every((post) => post.slug && post.title && post.paragraphs.length));
+  for (const post of BLOG_POSTS) {
+    const url = new URL(`../clients/vivinaturalis/public${post.image}`, import.meta.url);
+    assert.ok(existsSync(url), `foto não encontrada: ${post.image}`);
+  }
   assert.ok(INSTAGRAM_POSTS.length >= 8);
   assert.ok(INSTAGRAM_POSTS.every((post) => /^[A-Za-z0-9_-]{8,}$/.test(post.code)));
 });

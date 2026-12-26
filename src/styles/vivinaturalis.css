@@ -595,90 +595,6 @@ html[data-client='vivinaturalis'] .product-card-media {
   line-height: 1.4;
 }
 
-/* Blog na home */
-.vivi-blog-home {
-  padding-block: clamp(3rem, 5vw, 4.5rem);
-}
-
-.vivi-blog-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  margin-top: 1.3rem;
-}
-
-.vivi-blog-card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--border-subtle);
-  border-radius: 18px;
-  background: var(--bg-elevated);
-  color: var(--text-primary);
-  text-decoration: none;
-  box-shadow: 0 18px 36px -32px rgba(27, 77, 58, 0.4);
-  transition: transform 220ms ease, border-color 220ms ease;
-}
-
-.vivi-blog-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--vivi-coral);
-}
-
-.vivi-blog-card__media {
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  background: var(--vivi-sand);
-}
-
-.vivi-blog-card__media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 600ms ease;
-}
-
-.vivi-blog-card:hover .vivi-blog-card__media img {
-  transform: scale(1.04);
-}
-
-.vivi-blog-card__body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  padding: 1rem;
-}
-
-.vivi-blog-card__cat {
-  color: var(--accent-electric-text);
-  font-size: 0.64rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.vivi-blog-card h3 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.32rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.08;
-}
-
-.vivi-blog-card p {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 0.78rem;
-  line-height: 1.5;
-}
-
-.vivi-blog-card__meta {
-  margin-top: 0.2rem;
-  color: var(--text-muted);
-  font-size: 0.68rem;
-}
-
 /* História / representante */
 .vivi-story-home {
   padding-block: clamp(3rem, 6vw, 5rem);
@@ -862,86 +778,234 @@ html[data-client='vivinaturalis'] .product-card-media {
   padding-block: clamp(2.5rem, 5vw, 4rem) clamp(3rem, 6vw, 5rem);
 }
 
-.vivi-blog-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  gap: 2rem;
-  align-items: end;
-  padding-bottom: 2rem;
-  border-bottom: 1px solid var(--border-subtle);
+/* Dicas da farmácia: um artigo em destaque e os outros em lista */
+.vivi-dicas-head {
+  padding-bottom: clamp(1.4rem, 3vw, 2.2rem);
 }
 
-.vivi-blog-hero h1 {
-  margin: 0.6rem 0 0;
+.vivi-dicas-head h1 {
+  margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(2.8rem, 6vw, 4.6rem);
+  font-size: clamp(2.4rem, 4.4vw, 3.5rem);
   font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 0.92;
+  letter-spacing: -0.03em;
+  line-height: 1;
 }
 
-.vivi-blog-hero h1 em {
-  font-style: italic;
-  color: var(--accent-electric-text);
-}
-
-.vivi-blog-hero p {
-  margin: 0.8rem 0 0;
+.vivi-dicas-head p {
+  margin: 0.7rem 0 0;
   max-width: 58ch;
   color: var(--text-secondary);
-  line-height: 1.65;
+  line-height: 1.6;
 }
 
-.vivi-blog-hero__note {
-  padding: 1rem 1.1rem;
-  border-left: 3px solid var(--vivi-coral);
-  background: var(--bg-surface);
-  color: var(--text-secondary);
+.vivi-dicas {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(1.8rem, 4vw, 3.5rem);
+  align-items: start;
+}
+
+.vivi-dica {
+  display: grid;
+  grid-template-columns: clamp(92px, 12vw, 150px) minmax(0, 1fr);
+  gap: clamp(0.9rem, 1.8vw, 1.4rem);
+  align-items: center;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.vivi-dica__media {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--vivi-sand);
+}
+
+.vivi-dica__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 400ms ease;
+}
+
+.vivi-dica__media.is-contain {
+  background: #fff;
+}
+
+.vivi-dica__media.is-contain img {
+  object-fit: contain;
+}
+
+.vivi-dica:hover img {
+  transform: scale(1.03);
+}
+
+.vivi-dica__cat {
+  color: var(--accent-electric-text);
   font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.vivi-dica :is(h2, h3) {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 1.8vw, 1.55rem);
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.vivi-dica:hover :is(h2, h3) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.vivi-dica p {
+  margin: 0.45rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
   line-height: 1.55;
 }
 
-.vivi-blog-cats {
+.vivi-dica__meta {
+  display: block;
+  margin-top: 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+}
+
+.vivi-dicas__list .vivi-dica p {
+  display: none;
+}
+
+.vivi-dica--lead {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+.vivi-dica--lead .vivi-dica__media {
+  aspect-ratio: 4 / 3;
+  border-radius: 20px;
+}
+
+.vivi-dica--lead h2 {
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  line-height: 1.05;
+}
+
+.vivi-dica--lead p {
+  max-width: 52ch;
+  font-size: 0.95rem;
+}
+
+.vivi-dicas__list {
+  display: grid;
+}
+
+.vivi-dicas__list > .vivi-dica {
+  padding-block: 1.2rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.vivi-dicas > .vivi-dicas__list > .vivi-dica:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.vivi-dicas-ask {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 1.5rem 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding-block: 1.6rem;
+  border-block: 1px solid var(--border-subtle);
 }
 
-.vivi-blog-cat {
-  padding: 0.45rem 0.8rem;
-  border: 1px solid var(--border-subtle);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 0.74rem;
+.vivi-dicas-ask h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
   font-weight: 600;
-  cursor: pointer;
+  line-height: 1.1;
 }
 
-.vivi-blog-cat:hover {
-  border-color: var(--vivi-green);
-  color: var(--vivi-green);
+.vivi-dicas-ask p {
+  margin: 0.35rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
 }
 
-.vivi-blog-cat.is-active {
-  border-color: var(--vivi-green);
-  background: var(--vivi-green);
-  color: var(--vivi-cream);
+.vivi-dicas-ask__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1.4rem;
 }
 
-.vivi-blog-list {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
+.vivi-dicas-ask__wa,
+.vivi-dicas-ask__ig {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
 }
 
-.vivi-blog-empty {
-  padding: 2rem;
-  border: 1px dashed var(--border-strong);
-  border-radius: 18px;
+.vivi-dicas-ask__wa {
+  padding-inline: 1.3rem;
+  border-radius: 999px;
+  background: var(--text-primary);
+  color: var(--bg-primary);
+}
+
+.vivi-dicas-ask__wa:hover {
+  color: var(--bg-primary);
+  opacity: 0.9;
+}
+
+.vivi-dicas-aviso {
+  margin: 1rem 0 clamp(2.5rem, 5vw, 4rem);
   color: var(--text-muted);
-  text-align: center;
+  font-size: 0.76rem;
+  line-height: 1.55;
+}
+
+.vivi-article__cover.is-contain {
+  object-fit: contain;
+  background: #fff;
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] :is(.vivi-dica__media.is-contain, .vivi-article__cover.is-contain) {
+  background: #ebe7de;
+}
+
+@media (max-width: 899px) {
+  .vivi-dicas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vivi-dica--lead .vivi-dica__media {
+    aspect-ratio: 16 / 10;
+  }
+
+  .vivi-dicas > .vivi-dicas__list > .vivi-dica:first-child {
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .vivi-dicas-ask__actions,
+  .vivi-dicas-ask__wa {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 /* Artigo */
@@ -1037,8 +1101,7 @@ html[data-client='vivinaturalis'] .product-card-media {
   .vivi-hero__inner,
   .vivi-viver__inner,
   .vivi-story-home__inner,
-  .vivi-rx__grid,
-  .vivi-blog-hero {
+  .vivi-rx__grid {
     grid-template-columns: 1fr;
   }
 
@@ -1048,11 +1111,6 @@ html[data-client='vivinaturalis'] .product-card-media {
   }
 
   .vivi-cat-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .vivi-blog-grid,
-  .vivi-blog-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -1074,11 +1132,6 @@ html[data-client='vivinaturalis'] .product-card-media {
   }
 
   .vivi-viver__cards {
-    grid-template-columns: 1fr;
-  }
-
-  .vivi-blog-grid,
-  .vivi-blog-list {
     grid-template-columns: 1fr;
   }
 
@@ -1113,15 +1166,10 @@ html[data-client='vivinaturalis'] .product-card-media {
   .vivi-article__body {
     font-size: 0.96rem;
   }
-
-  .vivi-blog-hero__note {
-    display: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vivi-hero__frame img,
-  .vivi-blog-card__media img {
+  .vivi-hero__frame img {
     animation: none;
     transition: none;
     transform: none;
@@ -1759,41 +1807,6 @@ html[data-client='vivinaturalis'] {
 
   html[data-client='vivinaturalis'] .pharma-story-media {
     max-width: 100%;
-  }
-}
-
-/* Blog editorial — destaque */
-html[data-client='vivinaturalis'] .vivi-blog-card--featured {
-  grid-column: span 2;
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-}
-
-html[data-client='vivinaturalis'] .vivi-blog-card--featured .vivi-blog-card__media {
-  aspect-ratio: auto;
-  height: 100%;
-  min-height: 300px;
-}
-
-html[data-client='vivinaturalis'] .vivi-blog-card--featured .vivi-blog-card__media img {
-  height: 100%;
-  object-fit: cover;
-}
-
-html[data-client='vivinaturalis'] .vivi-blog-card--featured .vivi-blog-card__body {
-  justify-content: center;
-  padding: clamp(1.2rem, 2.5vw, 1.8rem);
-}
-
-@media (max-width: 767px) {
-  html[data-client='vivinaturalis'] .vivi-blog-card--featured {
-    grid-column: span 1;
-    grid-template-columns: 1fr;
-  }
-
-  html[data-client='vivinaturalis'] .vivi-blog-card--featured .vivi-blog-card__media {
-    min-height: 0;
-    aspect-ratio: 16 / 10;
   }
 }
 
@@ -2988,29 +3001,6 @@ html[data-client='vivinaturalis'] .vivi-owner__social strong {
   }
 }
 
-/* Blog — card em destaque com recorte fechado na Vivi */
-@media (min-width: 768px) {
-  html[data-client='vivinaturalis'] .vivi-blog-card--featured {
-    height: 460px;
-  }
-
-  html[data-client='vivinaturalis'] .vivi-blog-card--featured .vivi-blog-card__media {
-    height: 100%;
-    min-height: 0;
-  }
-
-  html[data-client='vivinaturalis'] .vivi-blog-card--featured .vivi-blog-card__media img {
-    height: 100%;
-    object-fit: cover;
-  }
-}
-
-@media (max-width: 767px) {
-  html[data-client='vivinaturalis'] .vivi-blog-card--featured .vivi-blog-card__media {
-    min-height: 240px;
-  }
-}
-
 /* Prova social do hero */
 html[data-client='vivinaturalis'] .vivi-hero__social {
   display: inline-flex;
@@ -3648,7 +3638,6 @@ html[data-client='vivinaturalis'][data-theme='dark'] :is(
   .section-link,
   .vivi-quote,
   .vivi-viver__card strong,
-  .vivi-blog-cat:hover,
   .vivi-article__body p:first-child::first-letter,
   .checkout-topbar-brand span,
   .vivi-quick__wa,
@@ -3698,13 +3687,13 @@ html[data-client='vivinaturalis'][data-theme='dark'] .vivi-hero::after {
 }
 
 /* caixas: só o tom, sem contorno */
-html[data-client='vivinaturalis'][data-theme='dark'] :is(.product-card, .vivi-quick-card, .vivi-cat, .vivi-blog-card, .vivi-about-values article, .vivi-diff__list li, .formula-magistral .fm-card) {
+html[data-client='vivinaturalis'][data-theme='dark'] :is(.product-card, .vivi-quick-card, .vivi-cat, .vivi-about-values article, .vivi-diff__list li, .formula-magistral .fm-card) {
   border-color: transparent;
   background: var(--bg-elevated);
   box-shadow: none;
 }
 
-html[data-client='vivinaturalis'][data-theme='dark'] :is(.product-card, .vivi-quick-card, .vivi-cat, .vivi-blog-card):hover {
+html[data-client='vivinaturalis'][data-theme='dark'] :is(.product-card, .vivi-quick-card, .vivi-cat):hover {
   border-color: var(--border-strong);
   background: #25302b;
 }
@@ -3826,7 +3815,7 @@ html[data-client='vivinaturalis'][data-theme='dark'] .promo-banner__bullets li::
 }
 
 /* miniaturas e fotos soltas */
-html[data-client='vivinaturalis'][data-theme='dark'] :is([role='dialog'] img, .checkout-card img, .summary-box img, .vivi-about-story__card img, .vivi-about-hero__product img, .vivi-blog-card__media img)[src*='/products/'] {
+html[data-client='vivinaturalis'][data-theme='dark'] :is([role='dialog'] img, .checkout-card img, .summary-box img, .vivi-about-story__card img, .vivi-about-hero__product img, .vivi-dica__media img, img.vivi-article__cover)[src*='/products/'] {
   filter: brightness(0.92) sepia(0.06);
 }
 
@@ -3870,7 +3859,7 @@ html[data-client='vivinaturalis'][data-theme='dark'] .formula-magistral .fm-visu
   filter: brightness(0.9) saturate(0.7);
 }
 
-html[data-client='vivinaturalis'][data-theme='dark'] :is(.formula-magistral .fm-cta, .vivi-blog-cat.is-active) {
+html[data-client='vivinaturalis'][data-theme='dark'] :is(.formula-magistral .fm-cta) {
   border-color: transparent;
   background: #f1ece2;
   color: #17201c;
