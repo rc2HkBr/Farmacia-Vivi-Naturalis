@@ -351,131 +351,135 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
             </p>
           ) : null}
 
-          <div className="colatto-price-row">
-            <strong className="colatto-price tabular-nums">{formatBRL(priceCents)}</strong>
-            {product.compare_at_price_cents ? (
-              <span className="colatto-price-old tabular-nums">
-                {formatBRL(product.compare_at_price_cents)}
-              </span>
-            ) : null}
-          </div>
-          {pixBps > 0 ? (
-            <div className="colatto-price-note">
-              <strong style={{ color: 'var(--color-success)' }}>
-                {formatBRL(pixCents)} no Pix ({Math.round(pixBps / 100)}% OFF)
-              </strong>{' '}
-              ou até 3x de {formatBRL(installmentCents)} sem juros
+          <div className="pdp-purchase">
+            <div className="colatto-price-row">
+              <strong className="colatto-price tabular-nums">{formatBRL(priceCents)}</strong>
+              {product.compare_at_price_cents ? (
+                <span className="colatto-price-old tabular-nums">
+                  {formatBRL(product.compare_at_price_cents)}
+                </span>
+              ) : null}
             </div>
-          ) : (
-            <div className="colatto-price-note">
-              ou até {Math.min(3, maxInstallments)}x de {formatBRL(installmentCents)} sem juros
-            </div>
-          )}
-
-          {variantOptions.length > 1 ? (
-            <div className="colatto-option-group">
-              <span>Apresentação</span>
-              <ChoiceChips
-                label="Apresentação"
-                size="md"
-                value={selectedVariant?.id}
-                onChange={handleSelectVariant}
-                options={variantOptions.map((v) => {
-                  const out = v.status !== 'disponivel' || Number(v.stock_qty) <= 0;
-                  return {
-                    value: v.id,
-                    label: `${v.size}${v.color_name && v.color_name !== 'Pote' ? ` · ${v.color_name}` : ''}`,
-                    disabled: out,
-                    ariaLabel: `${v.size}${out ? ' esgotado' : ''}`,
-                  };
-                })}
-              />
-            </div>
-          ) : null}
-
-          {prescriptionRequired ? (
-            <div className="pdp-buy">
-              <div className="rx-warning">
-                <strong>Receita obrigatória.</strong> Este produto é manipulado sob prescrição. Envie a
-                receita para a nossa farmacêutica conferir a dose e liberar o orçamento.
+            {pixBps > 0 ? (
+              <div className="colatto-price-note">
+                <strong style={{ color: 'var(--color-success)' }}>
+                  {formatBRL(pixCents)} no Pix ({Math.round(pixBps / 100)}% OFF)
+                </strong>{' '}
+                ou até 3x de {formatBRL(installmentCents)} sem juros
               </div>
-              <Shine asChild enableOnHover enableOnTap color="#FFFDF8" opacity={0.22}>
-                <Button
-                  type="button"
-                  variant="primary"
-                  size="lg"
-                  fullWidth
-                  className="font-semibold"
-                  onPress={() =>
-                    navigate(
-                      `/enviar-receita?produto=${encodeURIComponent(product.slug)}&variante=${encodeURIComponent(selectedVariant?.sku || '')}`,
-                      { transitionTypes: ['push', 'nav-forward'] }
-                    )
-                  }
-                >
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-                    <IconRx /> Enviar receita para orçamento
-                  </span>
-                </Button>
-              </Shine>
-              <a
-                href={`https://wa.me/${whatsappDigits}?text=${quoteText}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-outline"
-                style={{ width: '100%' }}
-              >
-                Falar com a farmacêutica no WhatsApp
-              </a>
-            </div>
-          ) : isAvailable ? (
-            <div className="pdp-buy">
-              <Shine asChild enableOnHover enableOnTap color="#FFFDF8" opacity={0.26}>
-                <Button
-                  type="button"
-                  variant="primary"
-                  size="lg"
-                  fullWidth
-                  id="add-to-bag-btn"
-                  className="font-semibold"
-                  onPress={handleAdd}
-                >
-                  <span
-                    ref={addLabelRef}
-                    className="t-text-swap t-shimmer t-shimmer-light"
-                    data-text={`Adicionar à sacola • ${formatBRL(priceCents)}`}
-                  >
-                    Adicionar à sacola • {formatBRL(priceCents)}
-                  </span>
-                </Button>
-              </Shine>
-              <a
-                href={`https://wa.me/${whatsappDigits}?text=${quoteText}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-outline"
-                style={{ width: '100%' }}
-              >
-                Tirar dúvida no WhatsApp
-              </a>
-            </div>
-          ) : (
-            <Card variant="secondary" className="p-4 rounded-sm border border-[var(--border-subtle)] shadow-none">
-              <strong style={{ display: 'block', marginBottom: '0.35rem' }}>Apresentação esgotada</strong>
-              <p style={{ margin: '0 0 0.75rem', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                Fale com a farmácia pelo WhatsApp para verificar a disponibilidade{isManipulated ? ' de manipulação' : ''}.
-              </p>
-              <a
-                href={`https://wa.me/${whatsappDigits}?text=${quoteText}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-primary"
-              >
-                Consultar disponibilidade
-              </a>
-            </Card>
-          )}
+            ) : (
+              <div className="colatto-price-note">
+                ou até {Math.min(3, maxInstallments)}x de {formatBRL(installmentCents)} sem juros
+              </div>
+            )}
 
+            {variantOptions.length > 1 ? (
+              <div className="colatto-option-group">
+                <span>Apresentação</span>
+                <ChoiceChips
+                  label="Apresentação"
+                  size="md"
+                  value={selectedVariant?.id}
+                  onChange={handleSelectVariant}
+                  options={variantOptions.map((v) => {
+                    const out = v.status !== 'disponivel' || Number(v.stock_qty) <= 0;
+                    return {
+                      value: v.id,
+                      label: `${v.size}${v.color_name && v.color_name !== 'Pote' ? ` · ${v.color_name}` : ''}`,
+                      disabled: out,
+                      ariaLabel: `${v.size}${out ? ' esgotado' : ''}`,
+                    };
+                  })}
+                />
+              </div>
+            ) : null}
+
+            {prescriptionRequired ? (
+              <div className="pdp-buy">
+                <div className="rx-warning">
+                  <strong>Receita obrigatória.</strong> Este produto é manipulado sob prescrição. Envie a
+                  receita para a nossa farmacêutica conferir a dose e liberar o orçamento.
+                </div>
+                <Shine asChild enableOnHover enableOnTap color="#FFFDF8" opacity={0.22}>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="lg"
+                    fullWidth
+                    className="font-semibold"
+                    onPress={() =>
+                      navigate(
+                        `/enviar-receita?produto=${encodeURIComponent(product.slug)}&variante=${encodeURIComponent(selectedVariant?.sku || '')}`,
+                        { transitionTypes: ['push', 'nav-forward'] }
+                      )
+                    }
+                  >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                      <IconRx /> Enviar receita para orçamento
+                    </span>
+                  </Button>
+                </Shine>
+                <a
+                  href={`https://wa.me/${whatsappDigits}?text=${quoteText}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-outline"
+                  style={{ width: '100%' }}
+                >
+                  Falar com a farmacêutica no WhatsApp
+                </a>
+              </div>
+            ) : isAvailable ? (
+              <div className="pdp-buy">
+                <Shine asChild enableOnHover enableOnTap color="#FFFDF8" opacity={0.26}>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="lg"
+                    fullWidth
+                    id="add-to-bag-btn"
+                    className="font-semibold"
+                    onPress={handleAdd}
+                  >
+                    <span
+                      ref={addLabelRef}
+                      className="t-text-swap t-shimmer t-shimmer-light"
+                      data-text={`Adicionar à sacola • ${formatBRL(priceCents)}`}
+                    >
+                      Adicionar à sacola • {formatBRL(priceCents)}
+                    </span>
+                  </Button>
+                </Shine>
+                <a
+                  href={`https://wa.me/${whatsappDigits}?text=${quoteText}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-outline"
+                  style={{ width: '100%' }}
+                >
+                  Tirar dúvida no WhatsApp
+                </a>
+              </div>
+            ) : (
+              <Card variant="secondary" className="p-4 rounded-sm border border-[var(--border-subtle)] shadow-none">
+                <strong style={{ display: 'block', marginBottom: '0.35rem' }}>Apresentação esgotada</strong>
+                <p style={{ margin: '0 0 0.75rem', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                  Fale com a farmácia pelo WhatsApp para verificar a disponibilidade{isManipulated ? ' de manipulação' : ''}.
+                </p>
+                <a
+                  href={`https://wa.me/${whatsappDigits}?text=${quoteText}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-primary"
+                >
+                  Consultar disponibilidade
+                </a>
+              </Card>
+            )}
+          </div>
+        </div>
+
+        <div className="pdp-fulfillment">
           <dl className="pdp-facts">
             <div>
               <dt>{isManipulated ? 'Preparo' : isUnaiVariant ? 'Conteúdo' : 'Envio'}</dt>
