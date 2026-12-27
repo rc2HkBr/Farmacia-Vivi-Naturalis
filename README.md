@@ -26,7 +26,7 @@ CLIENT=vivinaturalis npm run dev -- --port 5239
 Acesse:
 
 - Loja: `http://localhost:5239`
-- Vivi TV: `http://localhost:5239/tv`
+- Vídeos da farmácia: `http://localhost:5239/sobre#videos`
 - Universo Naturalis (blog): `http://localhost:5239/blog`
 - Painel: `http://localhost:5239/admin`
 
@@ -80,23 +80,15 @@ variável: o login e o 2FA voltam a ser obrigatórios.
 
 ### Home
 
-- Hero cinematográfico com a representante **Vivi**, moldura premium, animação suave de câmera e chamadas para:
-  - enviar receita;
-  - ver catálogo;
-  - falar no WhatsApp;
-  - assistir à Vivi TV.
-- Hero com **filme institucional** em autoplay mudo, loop, poster e `playsInline`, montado com a foto real da representante e a identidade da marca. Quando a farmácia enviar o vídeo autorizado de bastidores, basta substituir os arquivos.
-- Faixa de confiança, categorias, mais pedidos, Projeto Viver de Melhor Idade, prévia do blog, história da Vivi e faixa de receita.
+- Destaque do Shake Morosil e chamadas para o catálogo, envio de receita e WhatsApp.
+- Vídeo de bastidores com trilha na seção “Veja como a sua fórmula é feita”, com reprodução sob comando.
+- Faixa de confiança, categorias, mais pedidos, Projeto Viver de Melhor Idade, história da Vivi e faixa de receita.
 - Layout responsivo com prioridade mobile.
 
-### Vivi Naturalis TV (`/tv`)
+### Vídeos da farmácia (`/sobre#videos`)
 
-- Página no estilo plataforma de streaming, com palco escuro, moldura de TV e identidade própria.
-- Programa em destaque com player próprio (quando o MP4 autorizado é cadastrado) e fallback para o Instagram oficial.
-- Busca, categorias, cards de programas, compartilhamento nativo/clipboard.
-- Incorporação da publicação oficial mais recente do Instagram.
-- Lista de publicações oficiais com link para o post original.
-- Estrutura pronta para receber MP4/WebM, thumbnails e legendas (ver seção 5).
+- Gravações de bastidores e da comunidade na página Sobre, com controles de reprodução.
+- O endereço antigo `/tv` redireciona para a seção de vídeos.
 
 ### Universo Naturalis (`/blog`)
 
@@ -169,7 +161,6 @@ Herdada e adaptada da base white-label:
 
 - Dashboard, receitas/orçamentos, pedidos, produtos e estoque, importação CSV, NF-e, integrações, PDV, curva ABC, bairros/frete, plantão, cupons/Q&A, auditoria e ajuda.
 - **Central de Pedidos** operacional: fila por etapa, KPIs, busca, filtros, avanço com um clique, WhatsApp, ficha de pesagem, endereço, ajustes e romaneio do motoboy.
-- **Conteúdo & Mídia:** visão editorial da Vivi TV e do blog, com status de publicação, contagem e atalhos. A edição em si entra na fase de CMS.
 - Tema próprio da Vivi Naturalis (verde, creme, coral, cantos arredondados).
 - Login + 2FA em produção; modo teste sem senha apenas com `ADMIN_OPEN_ACCESS=true`.
 
@@ -210,7 +201,6 @@ Herdada e adaptada da base white-label:
 - Preços, custos, estoque e prazos dos produtos.
 - Fotos de produto: **renders fotográficos de embalagens neutras com rótulo Vivi Naturalis** (não são fotos oficiais dos produtos).
 - Textos do blog (conteúdo editorial de demonstração).
-- Programas da Vivi TV marcados como “Em produção”.
 - Endereço completo, CNPJ, razão social, CRF, horário, domínio e e-mail.
 - Depoimentos (não foram inventados; a lista está vazia).
 

@@ -421,10 +421,9 @@ export function ViviHomePage({ onOpenCart }) {
                 src={processVideo.src}
                 poster={processVideo.poster}
                 frameClassName="vivi-owner__video"
-                preload="metadata"
-                autoPlay
-                loop
+                preload="none"
                 controls
+                startMuted={false}
                 soundToggle={false}
                 ariaLabel={processVideo.label}
               />
