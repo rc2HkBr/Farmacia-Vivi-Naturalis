@@ -736,3 +736,25 @@ export async function importRc2Prescription({ ref, origin, name, phone, patientN
   });
   return { protocol: created.protocol, duplicate: false };
 }
+
+/** Entradas do site para a fila de atendimento. Anexos e dados clínicos ficam no painel da Vivi. */
+export async function listPrescriptionsForRc2(after) {
+  const limit = 50;
+  const cutoff = new Date(Date.now() - 7 * 86400000).toISOString();
+  const rows = hasDatabaseUrl()
+    ? await query(
+        `SELECT id, protocol, customer_name, customer_phone, city, created_at
+           FROM prescriptions
+          WHERE id > $1 AND ($1 > 0 OR created_at >= $2)
+            AND status = 'recebida' AND COALESCE(notes, '') NOT LIKE '[RC2 %'
+          ORDER BY id ASC LIMIT $3`,
+        [after, cutoff, limit],
+      )
+    : (getLocalStore().prescriptions || [])
+        .filter((p) => p.id > after && (after > 0 || p.created_at >= cutoff)
+          && p.status === 'recebida' && !p.notes?.startsWith('[RC2 '))
+        .sort((a, b) => a.id - b.id).slice(0, limit);
+  return rows.map(({ id, protocol, customer_name, customer_phone, city, created_at }) => ({
+    id: Number(id), protocol, name: customer_name, phone: customer_phone, city, createdAt: created_at,
+  }));
+}
