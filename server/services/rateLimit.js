@@ -1,12 +1,7 @@
 import { hasDatabaseUrl, query, getLocalStore } from '../db/client.js';
+import { getClientIp } from '../utils/clientIp.js';
 
-export function getClientIp(req) {
-  const fwd = req.headers?.['x-forwarded-for'] || req.headers?.['x-real-ip'] || '';
-  if (typeof fwd === 'string' && fwd.trim()) {
-    return fwd.split(',')[0].trim();
-  }
-  return req.socket?.remoteAddress || '127.0.0.1';
-}
+export { getClientIp };
 
 /**
  * Rate limiter distribuído (Postgres / Upstash / Memória em dev).
