@@ -4926,3 +4926,42 @@ html[data-client='vivinaturalis'] .vivi-care__copy > p.vivi-care__note {
     height: 96px;
   }
 }
+
+/* Página de produto no modo escuro */
+html[data-client='vivinaturalis'][data-theme='dark'] :is(.pdp, .pdp-extra, .mobile-sticky-cta) {
+  --bg-elevated: #202b25;
+  --border-subtle: #38463c;
+  --text-primary: #f4eee4;
+  --text-secondary: #bbc7bb;
+  --vb-solid: #b9d5bf;
+  --vb-solid-hover: #d0e6d3;
+  --vb-solid-ink: #14291d;
+  --vb-line: #64776a;
+  --vb-ink: #e9efe6;
+  --vb-field: #17211c;
+  --vb-focus: #edaa98;
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .pdp .colatto-gallery-main,
+html[data-client='vivinaturalis'][data-theme='dark'] .pdp .colatto-gallery-thumbs > button {
+  background: radial-gradient(ellipse at 50% 42%, #c5c6b6, #898f7e);
+  border-color: #657060;
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .pdp .colatto-gallery-thumbs > button.is-active {
+  border-color: #d0e6d3;
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .pdp .colatto-product-meta .rx-badge:not(.rx-badge--danger) {
+  color: #d5e6d7;
+  background: #2c4034;
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .pdp .colatto-price {
+  color: #f4eee4;
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .pdp .colatto-product-sections .accordion {
+  border-color: var(--border-subtle);
+  background: var(--bg-elevated);
+}
