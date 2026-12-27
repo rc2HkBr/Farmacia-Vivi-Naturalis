@@ -4802,7 +4802,7 @@ html[data-client='vivinaturalis'] .vivi-hero__rt strong {
   font-weight: 600;
 }
 
-/* Categorias com foto de produto */
+/* Categorias com ícone */
 html[data-client='vivinaturalis'] .vivi-cat {
   flex-direction: row;
   align-items: center;
@@ -4818,18 +4818,13 @@ html[data-client='vivinaturalis'] .vivi-cat__photo {
   height: 72px;
   overflow: hidden;
   border-radius: 12px;
-  background: #fff;
+  background: rgba(184, 68, 55, 0.08);
   color: #b84437;
 }
 
-html[data-client='vivinaturalis'] .vivi-cat__photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-html[data-client='vivinaturalis'] .vivi-cat__photo.is-scene img {
-  object-fit: cover;
+html[data-client='vivinaturalis'][data-theme='dark'] .vivi-cat__photo {
+  background: rgba(255, 255, 255, 0.07);
+  color: #e8917f;
 }
 
 html[data-client='vivinaturalis'] .vivi-cat strong {
@@ -4964,4 +4959,31 @@ html[data-client='vivinaturalis'][data-theme='dark'] .pdp .colatto-price {
 html[data-client='vivinaturalis'][data-theme='dark'] .pdp .colatto-product-sections .accordion {
   border-color: var(--border-subtle);
   background: var(--bg-elevated);
+}
+
+/* Categorias em colunas: a lista inteira cabe na tela sem rolar */
+html[data-client='vivinaturalis'] .categories-popover {
+  min-width: min(30rem, calc(100vw - 2rem));
+}
+
+html[data-client='vivinaturalis'] .categories-popover [role='menu'] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 0.35rem;
+}
+
+html[data-client='vivinaturalis'] .mobile-nav-details__body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 0.75rem;
+}
+
+@media (min-width: 720px) {
+  html[data-client='vivinaturalis'] .mobile-nav-details__body {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+html[data-client='vivinaturalis'] .mobile-nav-panel {
+  overscroll-behavior: contain;
 }

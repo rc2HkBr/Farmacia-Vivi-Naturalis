@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@heroui/react';
+import { Bath, Droplet, Dumbbell, Flame, FlaskConical, Hexagon, Leaf, Moon, Pill, Scissors, ShieldPlus, Sparkles } from 'lucide-react';
 import { apiClient } from '../api/client.js';
 import { cartStore } from '../store/cart.js';
 import { navigate } from '../router.js';
@@ -19,12 +20,21 @@ const IconCheck = () => (
   </svg>
 );
 
-const IconFlask = () => (
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3" />
-    <path d="M7.5 15h9" />
-  </svg>
-);
+// um ícone por categoria; categoria nova cai no frasco
+const CATEGORY_ICONS = {
+  suplementos: Pill,
+  manipulacao: FlaskConical,
+  emagrecimento: Flame,
+  dermocosmeticos: Sparkles,
+  'queda-capilar': Scissors,
+  'imunidade-vitaminas': ShieldPlus,
+  'saude-esportiva': Dumbbell,
+  'sono-ansiedade': Moon,
+  'chas-ervas': Leaf,
+  'mel-propolis': Hexagon,
+  'oleos-aromas': Droplet,
+  'higiene-banho': Bath,
+};
 
 function Reveal({ children, className = '' }) {
   const ref = useRef(null);
@@ -142,19 +152,11 @@ export function ViviHomePage({ onOpenCart }) {
     return merged;
   }, [data]);
   const showcase = useMemo(() => showcaseAll.slice(0, 8), [showcaseAll]);
-  // cada categoria mostra um produto de verdade dela, sem repetir a mesma foto
-  const categoryPhotos = useMemo(() => {
-    const photos = new Map();
-    const used = new Set();
-    const products = Object.values(data?.sections || {}).flat();
-    products.forEach((product) => {
-      const photo = product?.images?.[0]?.url_thumb;
-      if (!photo || photos.has(product.category_slug) || used.has(photo)) return;
-      photos.set(product.category_slug, photo);
-      used.add(photo);
-    });
-    return photos;
-  }, [data]);
+  // categorias que têm produto na home, para nenhuma vazia ocupar vaga
+  const stockedCategories = useMemo(
+    () => new Set(Object.values(data?.sections || {}).flat().map((product) => product?.category_slug)),
+    [data],
+  );
   const streetLine = `${brand.address.street}, ${brand.address.number}, ${brand.address.district}`;
   const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     `${streetLine}, ${brand.address.city} - ${brand.address.uf}`,
@@ -335,22 +337,21 @@ export function ViviHomePage({ onOpenCart }) {
           </Link>
         </div>
         <div className="vivi-cat-grid">
-          {/* só entra quem tem foto: categoria vazia não ocupa vaga na home */}
+          {/* categoria vazia não ocupa vaga na home */}
           {categories
-            .filter((c) => categoryPhotos.has(c.slug) || brand.copy.categoryPhotos?.[c.slug])
+            .filter((c) => stockedCategories.has(c.slug) || brand.copy.homeCategories?.includes(c.slug))
             .slice(0, 8)
             .map((category) => {
-            const ownPhoto = brand.copy.categoryPhotos?.[category.slug];
-            const photo = categoryPhotos.get(category.slug) || ownPhoto;
-            return (
-              <Link key={category.id} href={`/categoria/${category.slug}`} className="vivi-cat">
-                <span className={`vivi-cat__photo${photo && photo === ownPhoto ? ' is-scene' : ''}`}>
-                  {photo ? <img src={photo} alt="" width="160" height="160" loading="lazy" /> : <IconFlask />}
-                </span>
-                <strong>{category.name}</strong>
-              </Link>
-            );
-          })}
+              const Icon = CATEGORY_ICONS[category.slug] || FlaskConical;
+              return (
+                <Link key={category.id} href={`/categoria/${category.slug}`} className="vivi-cat">
+                  <span className="vivi-cat__photo">
+                    <Icon size={30} strokeWidth={1.6} aria-hidden="true" />
+                  </span>
+                  <strong>{category.name}</strong>
+                </Link>
+              );
+            })}
         </div>
       </Reveal>
 

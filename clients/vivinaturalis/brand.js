@@ -331,10 +331,8 @@ export default {
         duration: 12000,
       },
     ],
-    // categorias sem foto de produto usam uma foto da própria farmácia
-    categoryPhotos: {
-      manipulacao: '/assets/media/dicas-manipulacao.jpg',
-    },
+    // aparecem na home mesmo sem produto cadastrado
+    homeCategories: ['manipulacao'],
     qualityDelivery: {
       eyebrow: 'Cuidado em cada etapa',
       title: 'Da conferência da receita à sua casa.',

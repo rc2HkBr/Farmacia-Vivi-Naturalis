@@ -182,7 +182,7 @@ export function StoreHeader({ currentPath = '/', cartCount = 0, settings = {}, o
                   <Dropdown.Trigger className="nav-dropdown-trigger">
                     Categorias <span aria-hidden="true" style={{ fontSize: '0.6rem' }}>▾</span>
                   </Dropdown.Trigger>
-                  <Dropdown.Popover>
+                  <Dropdown.Popover className="categories-popover">
                     <Dropdown.Menu onAction={(key) => navigate(String(key))}>
                       {(brand.menuCategories || CATEGORY_MENU_LINKS).map((cat) => (
                         <Dropdown.Item key={cat.href} id={cat.href} textValue={cat.label}>
