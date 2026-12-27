@@ -1110,7 +1110,7 @@ export function AdminApp() {
           <span aria-hidden="true">{adminMenuOpen ? '×' : '☰'}</span>
           Menu
         </button>
-        <div style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.68)', marginBottom: '1rem' }}>
+        <div className="admin-account-label" style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.68)', marginBottom: '1rem' }}>
           {admin.email}
         </div>
         <div id="admin-nav-scroll" className={`admin-nav-scroll ${adminMenuOpen ? 'is-open' : ''}`}>
@@ -1145,6 +1145,7 @@ export function AdminApp() {
                           key={t.id}
                           type="button"
                           className={`admin-nav-btn ${currentTab === t.id ? 'is-active' : ''}`}
+                          aria-current={currentTab === t.id ? 'page' : undefined}
                           data-tab={t.id}
                           onClick={() => {
                             // Limpa os dados da aba anterior na mesma ação, senão a nova aba
@@ -1176,12 +1177,12 @@ export function AdminApp() {
           }}
         >
           <ThemeToggleButton id="theme-toggle-admin" variant="admin" />
-          <a href="/" className="admin-nav-btn" style={{ textAlign: 'center', border: '1px solid rgba(255,255,255,0.2)' }}>
-            Ver Loja
+          <a href={brand.slug === 'vivinaturalis' ? brand.baseUrl : '/'} className="admin-nav-btn admin-store-link">
+            Ir para loja
           </a>
           {admin.open_access ? null : (
             <>
-              <button type="button" id="adm-revoke-all" className="admin-nav-btn" style={{ color: '#FCA5A5' }} onClick={handleRevokeAll}>
+              <button type="button" id="adm-revoke-all" className="admin-nav-btn admin-revoke-btn" onClick={handleRevokeAll}>
                 Encerrar todas sessões
               </button>
               <button type="button" id="adm-logout" className="admin-nav-btn" onClick={handleLogout}>

@@ -2435,3 +2435,122 @@
   transform: translateY(-2px);
   box-shadow: 0 24px 44px -32px rgba(30, 58, 44, 0.45);
 }
+
+/* A identidade da operação da Vivi acompanha o RC2 Farma. */
+.admin-shell--vivinaturalis {
+  --ad-bg: #f3f5f5;
+  --ad-surface: #fff;
+  --ad-surface-2: #f4f7f5;
+  --ad-line: #e0e7e3;
+  --ad-ink: #162723;
+  --ad-ink-2: #214d40;
+  --ad-muted: #55655f;
+  --ad-side: #fff;
+  --ad-side-2: #f3f5f5;
+  --ad-accent: #19644f;
+  --ad-accent-soft: #e6f1eb;
+  --ad-electric: #19644f;
+  --ad-shadow: 0 1px 2px rgb(29 50 41 / 0.06);
+  --font-body: system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-body);
+  background: var(--ad-bg);
+}
+
+.admin-shell--vivinaturalis .admin-sidebar {
+  border-color: var(--ad-line);
+  color: var(--ad-ink);
+}
+
+.admin-shell--vivinaturalis .admin-sidebar > .brand-wordmark {
+  color: var(--ad-ink) !important;
+  font-family: var(--font-body);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+
+.admin-shell--vivinaturalis .admin-sidebar :is(.admin-nav-group__title, .admin-account-label) {
+  color: var(--ad-muted) !important;
+}
+
+.admin-shell--vivinaturalis .admin-sidebar :is(.admin-nav-btn, .admin-mobile-menu-toggle) {
+  color: var(--ad-muted);
+}
+
+.admin-shell--vivinaturalis .admin-sidebar :is(.admin-nav-btn:hover, .admin-nav-btn.is-active) {
+  background: var(--ad-accent-soft);
+  color: #164d3e;
+  box-shadow: none;
+}
+
+.admin-shell--vivinaturalis .admin-nav-btn.is-active::before,
+.admin-shell--vivinaturalis .admin-panel h2::before,
+.admin-shell--vivinaturalis .kpi-card::before {
+  content: none;
+}
+
+.admin-store-link { justify-content: center; }
+.admin-revoke-btn { color: #fca5a5; }
+.admin-shell--vivinaturalis .admin-sidebar .admin-store-link {
+  color: var(--ad-accent);
+  border: 1px solid var(--ad-line);
+  background: var(--ad-surface-2);
+}
+.admin-shell--vivinaturalis .admin-sidebar .admin-revoke-btn { color: var(--ad-danger); }
+
+.admin-shell--vivinaturalis .admin-main :is(h1, .display-heading) {
+  color: var(--ad-ink);
+  font-family: var(--font-body);
+  letter-spacing: -0.035em;
+  font-weight: 650;
+}
+.admin-shell--vivinaturalis .admin-main > h1 {
+  padding: 0;
+  background: transparent;
+  color: var(--ad-ink) !important;
+  box-shadow: none;
+}
+
+.admin-shell--vivinaturalis .admin-main :is(.kpi-card, .admin-order-card, .rx-admin-card) {
+  border-radius: 1rem;
+  box-shadow: var(--ad-shadow);
+}
+.admin-shell--vivinaturalis .admin-main .button--primary {
+  background: var(--ad-accent) !important;
+  color: #fff !important;
+  box-shadow: var(--ad-shadow);
+}
+.admin-shell--vivinaturalis .admin-main .button--primary:hover:not(:disabled) {
+  background: #155442 !important;
+}
+.admin-shell--vivinaturalis :is(.admin-input, .admin-select, .admin-textarea):focus {
+  border-color: var(--ad-accent);
+  box-shadow: 0 0 0 3px rgb(25 100 79 / 0.14);
+}
+.admin-shell--vivinaturalis .admin-table tbody tr:hover { background: var(--ad-surface-2); }
+.admin-shell--vivinaturalis .admin-test-badge { color: #743728; }
+
+.admin-login-wrap--vivinaturalis {
+  --ad-bg: #f3f5f5;
+  --ad-ink: #162723;
+  --ad-surface: #fff;
+  --ad-line: #e0e7e3;
+  --text-secondary: #55655f;
+  --accent-primary: #19644f;
+  background: var(--ad-bg);
+}
+.admin-login-wrap--vivinaturalis .admin-login-card {
+  border: 1px solid var(--ad-line);
+  border-radius: 1.25rem;
+  background: var(--ad-surface);
+  color: var(--ad-ink);
+  box-shadow: 0 12px 30px rgb(29 50 41 / 0.08);
+}
+.admin-login-wrap--vivinaturalis :is(h1, .brand-wordmark) {
+  font-family: system-ui, -apple-system, sans-serif;
+  color: var(--ad-ink);
+}
+@media (max-width: 1023px) {
+  .admin-shell--vivinaturalis .admin-sidebar { padding: 0.7rem 1rem; }
+  .admin-shell--vivinaturalis .admin-main { padding-top: 1.15rem; }
+}
