@@ -4987,3 +4987,14 @@ html[data-client='vivinaturalis'] .mobile-nav-details__body {
 html[data-client='vivinaturalis'] .mobile-nav-panel {
   overscroll-behavior: contain;
 }
+
+/* No computador as categorias do catálogo quebram linha; no celular seguem deslizando */
+@media (min-width: 768px) {
+  html[data-client='vivinaturalis'] .choice-chips.catalog-cat-rail {
+    flex-wrap: wrap;
+    overflow: visible;
+    padding-right: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
