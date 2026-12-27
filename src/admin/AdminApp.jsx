@@ -107,7 +107,8 @@ function AdminSelect({ name, label, defaultSelectedKey, children }) {
 const ADMIN_TABS = [
   { id: 'dashboard', label: 'Dashboard', group: 'Operação', icon: LayoutDashboard },
   { id: 'prescriptions', label: 'Receitas & Orçamentos', group: 'Operação', icon: ClipboardList },
-  { id: 'orders', label: 'Pedidos & Logística', group: 'Operação', icon: ShoppingCart },
+  { id: 'orders', label: brand.slug === 'vivinaturalis' ? 'Pedidos' : 'Pedidos & Logística', group: 'Operação', icon: ShoppingCart },
+  ...(brand.slug === 'vivinaturalis' ? [{ id: 'logistics', label: 'Logística & Entregas', group: 'Operação', icon: Truck }] : []),
   { id: 'pdv', label: 'PDV (Caixa)', group: 'Operação', icon: Wallet },
   { id: 'products', label: 'Produtos & Estoque', group: 'Catálogo', icon: Boxes },
   { id: 'import', label: 'Importação CSV / Sync', group: 'Catálogo', icon: Upload },
@@ -499,6 +500,7 @@ export function AdminApp() {
       const endpointMap = {
         dashboard: '/api/admin/dashboard',
         orders: '/api/admin/orders',
+        logistics: '/api/admin/orders',
         products: '/api/admin/products',
         shipping: '/api/admin/settings',
         duty: '/api/admin/duty',
@@ -692,7 +694,7 @@ export function AdminApp() {
       }),
     });
     showToast('Pedido atualizado!', { variant: 'success' });
-    loadTabData('orders');
+    loadTabData(currentTab);
   };
 
   const handleConfirmInPersonPayment = async (orderId, version) => {
@@ -706,7 +708,7 @@ export function AdminApp() {
       }),
     });
     showToast('Pagamento presencial confirmado!', { variant: 'success' });
-    loadTabData('orders');
+    loadTabData(currentTab);
   };
 
   const handleDeleteOrder = async (orderId) => {
@@ -715,7 +717,7 @@ export function AdminApp() {
       body: JSON.stringify({ action: 'delete_order', order_id: orderId }),
     });
     showToast('Pedido removido e estoque estornado.', { variant: 'success' });
-    loadTabData('orders');
+    loadTabData(currentTab);
   };
 
   const handleAdvanceOrder = async (order) => {
@@ -1062,9 +1064,25 @@ export function AdminApp() {
     }
   }
 
+  const isLogistics = currentTab === 'logistics';
+  const isOrderBoard = currentTab === 'orders' || isLogistics;
+  const logisticsGroups = ['prontos', 'entrega', 'concluidos'];
+  const orderFilters = isLogistics ? ORDER_FILTERS.filter((f) => !f.id || logisticsGroups.includes(f.id)) : ORDER_FILTERS;
+  function openAdminTab(tab, filter = '') {
+    setOrderStageFilter(filter);
+    setOrderSearch('');
+    if (tab !== currentTab) {
+      setTabData(null);
+      setTabError('');
+      setCurrentTab(tab);
+    }
+    setOpenNavGroups((current) => ({ ...current, [ADMIN_TABS.find((entry) => entry.id === tab).group]: true }));
+    setAdminMenuOpen(false);
+  }
+
   const ordersForBoard =
-    currentTab === 'orders' && tabData?.orders
-      ? [...tabData.orders].sort((a, b) => {
+    isOrderBoard && tabData?.orders
+      ? tabData.orders.filter((order) => !isLogistics || logisticsGroups.includes(orderGroup(order.order_status))).sort((a, b) => {
           const pa = ORDER_PRIORITY[a.order_status] ?? 9;
           const pb = ORDER_PRIORITY[b.order_status] ?? 9;
           if (pa !== pb) return pa - pb;
@@ -1084,7 +1102,7 @@ export function AdminApp() {
   const visibleOrders = ordersForBoard.filter((o) => {
     if (orderStageFilter && orderGroup(o.order_status) !== orderStageFilter) return false;
     if (!orderSearchTerm) return true;
-    return [o.order_number, o.customer_name, o.customer_phone, o.shipping_neighborhood, o.shipping_city]
+    return [o.order_number, o.prescription_protocol, o.customer_name, o.customer_phone, o.shipping_neighborhood, o.shipping_city]
       .filter(Boolean)
       .join(' ')
       .toLowerCase()
@@ -1147,14 +1165,7 @@ export function AdminApp() {
                           className={`admin-nav-btn ${currentTab === t.id ? 'is-active' : ''}`}
                           aria-current={currentTab === t.id ? 'page' : undefined}
                           data-tab={t.id}
-                          onClick={() => {
-                            // Limpa os dados da aba anterior na mesma ação, senão a nova aba
-                            // renderiza com dados de outra aba e a tela quebra.
-                            setTabData(null);
-                            setTabError('');
-                            setCurrentTab(t.id);
-                            setAdminMenuOpen(false);
-                          }}
+                          onClick={() => openAdminTab(t.id)}
                         >
                           {Icon ? <Icon size={16} strokeWidth={1.8} aria-hidden="true" /> : null}
                           <span>{t.label}</span>
@@ -1306,6 +1317,26 @@ export function AdminApp() {
               </Card>
             </div>
 
+            {brand.slug === 'vivinaturalis' && (
+              <section className="admin-panel admin-operational-queue" aria-labelledby="admin-queue-title">
+                <h2 id="admin-queue-title">Acompanhar operação</h2>
+                <div className="admin-queue-grid">
+                  {[
+                    { label: 'Receitas para analisar', count: tabData.alerts.pending_prescriptions_count, tab: 'prescriptions', filter: '' },
+                    { label: 'Pedidos em produção', count: tabData.alerts.in_manipulation_count, tab: 'orders', filter: 'producao' },
+                    { label: 'Pedidos prontos', count: tabData.metrics.status_breakdown?.pronto_para_retirada, tab: 'logistics', filter: 'prontos' },
+                    { label: 'Estoque baixo ou esgotado', count: tabData.alerts.low_stock_count, tab: 'products', filter: '' },
+                  ].map(({ label, count, tab, filter }) => (
+                    <button key={label} type="button" onClick={() => openAdminTab(tab, filter)}>
+                      <strong>{count ?? 0}</strong>
+                      <span>{label}</span>
+                      <span aria-hidden="true">›</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: '1rem' }}>
               <Card className="admin-panel rounded-none shadow-none">
                 <h2 className="display-heading" style={{ fontSize: '1.35rem', marginBottom: '0.6rem' }}>
@@ -1417,25 +1448,25 @@ export function AdminApp() {
         ) : null}
 
         {/* ORDERS */}
-        {currentTab === 'orders' && tabData ? (
+        {isOrderBoard && tabData ? (
           <>
             <div className="admin-orders-head">
               <div>
                 <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '0.15rem' }}>
-                  Central de Pedidos
+                  {isLogistics ? 'Logística & Entregas' : 'Central de Pedidos'}
                 </h1>
                 <p className="admin-orders-sub">
-                  Fila organizada por etapa. Avance com um clique e fale com o cliente na hora.
+                  {isLogistics ? 'Acompanhe pedidos prontos, em rota e entregues.' : 'Acompanhe cada pedido da entrada até a expedição.'}
                 </p>
               </div>
               <div className="admin-orders-kpis">
                 <div className="admin-orders-kpi">
-                  <span>Na fila</span>
-                  <strong>{orderStageCounts.fila}</strong>
+                  <span>{isLogistics ? 'Em entrega' : 'Na fila'}</span>
+                  <strong>{isLogistics ? orderStageCounts.entrega : orderStageCounts.fila}</strong>
                 </div>
                 <div className="admin-orders-kpi">
-                  <span>Em produção</span>
-                  <strong>{orderStageCounts.producao}</strong>
+                  <span>{isLogistics ? 'Entregues' : 'Em produção'}</span>
+                  <strong>{isLogistics ? ordersForBoard.filter((order) => order.order_status === 'entregue').length : orderStageCounts.producao}</strong>
                 </div>
                 <div className="admin-orders-kpi">
                   <span>Prontos</span>
@@ -1502,13 +1533,13 @@ export function AdminApp() {
               <input
                 type="search"
                 className="admin-input admin-orders-search"
-                placeholder="Buscar pedido, cliente, telefone ou bairro"
+                placeholder="Pedido, protocolo RX, cliente ou bairro"
                 value={orderSearch}
                 onChange={(e) => setOrderSearch(e.target.value)}
                 aria-label="Buscar pedidos"
               />
               <div className="admin-orders-filters" role="group" aria-label="Filtrar por etapa">
-                {ORDER_FILTERS.map((filter) => {
+                {orderFilters.map((filter) => {
                   const count = filter.id
                     ? ordersForBoard.filter((o) => orderGroup(o.order_status) === filter.id).length
                     : ordersForBoard.length;
@@ -1517,6 +1548,7 @@ export function AdminApp() {
                       key={filter.id || 'all'}
                       type="button"
                       className={`admin-order-filter${orderStageFilter === filter.id ? ' is-active' : ''}`}
+                      aria-pressed={orderStageFilter === filter.id}
                       onClick={() => setOrderStageFilter(filter.id)}
                     >
                       {filter.label}
