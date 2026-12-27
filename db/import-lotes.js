@@ -160,6 +160,11 @@ export async function importLote(tx, lote) {
     hidden += rows.length;
   }
 
+  // Categoria retirada da loja: fica oculta no painel e pode ser reativada por lá.
+  for (const slug of lote.hide?.categories ?? []) {
+    await tx('UPDATE categories SET active = FALSE WHERE slug = $1', [slug]);
+  }
+
   // Estoque inicial: só mexe no que ainda está zerado, para não desfazer ajuste do painel.
   let stocked = 0;
   for (const sku of lote.stock?.skus ?? []) {

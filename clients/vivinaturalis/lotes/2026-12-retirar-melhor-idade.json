@@ -1,0 +1,7 @@
+{
+  "id": "2026-12-retirar-melhor-idade",
+  "note": "A loja pediu para retirar a categoria, que nao tinha produtos.",
+  "hide": {
+    "categories": ["viver-de-melhor-idade"]
+  }
+}

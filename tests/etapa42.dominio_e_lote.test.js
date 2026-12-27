@@ -237,6 +237,20 @@ test('Lote — estoque inicial só entra onde ainda está zerado', async () => {
   assert.deepEqual(update.params, [2, 'VN-001']);
 });
 
+test('Lote — retira a categoria sem produtos, no banco e na loja local', async () => {
+  const lote = readLotes('vivinaturalis').find((l) => l.id === '2026-12-retirar-melhor-idade');
+  const hidden = [];
+  const tx = async (sql, params) => {
+    if (sql.startsWith('UPDATE categories SET active = FALSE')) hidden.push(params[0]);
+    return [];
+  };
+  await importLote(tx, lote);
+  assert.deepEqual(hidden, ['viver-de-melhor-idade']);
+
+  const store = applyLotesToStore({ ...createCatalog(), store_settings: {} }, readLotes('vivinaturalis'));
+  assert.equal(store.categories.find((c) => c.slug === 'viver-de-melhor-idade').active, false);
+});
+
 test('Loja local — aplica os lotes e mostra só produto com foto real', () => {
   const store = applyLotesToStore({ ...createCatalog(), store_settings: {} }, readLotes('vivinaturalis'));
   const live = store.products.filter((p) => p.active);

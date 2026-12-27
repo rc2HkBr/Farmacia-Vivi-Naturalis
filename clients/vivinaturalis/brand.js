@@ -75,7 +75,6 @@ export default {
     { href: '/categoria/queda-capilar', label: 'Saúde Capilar' },
     { href: '/categoria/imunidade-vitaminas', label: 'Imunidade & Vitaminas' },
     { href: '/categoria/suplementos', label: 'Suplementos' },
-    { href: '/categoria/viver-de-melhor-idade', label: 'Viver de Melhor Idade' },
     { href: '/categoria/sono-ansiedade', label: 'Sono & Bem-estar' },
     { href: '/categoria/chas-ervas', label: 'Chás & Ervas' },
     { href: '/categoria/mel-propolis', label: 'Mel & Própolis' },
@@ -335,7 +334,6 @@ export default {
     // categorias sem foto de produto usam uma foto da própria farmácia
     categoryPhotos: {
       manipulacao: '/assets/media/dicas-manipulacao.jpg',
-      'viver-de-melhor-idade': '/assets/media/dicas-melhor-idade.jpg',
     },
     qualityDelivery: {
       eyebrow: 'Cuidado em cada etapa',

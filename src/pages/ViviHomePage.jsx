@@ -335,7 +335,11 @@ export function ViviHomePage({ onOpenCart }) {
           </Link>
         </div>
         <div className="vivi-cat-grid">
-          {categories.slice(0, 8).map((category) => {
+          {/* só entra quem tem foto: categoria vazia não ocupa vaga na home */}
+          {categories
+            .filter((c) => categoryPhotos.has(c.slug) || brand.copy.categoryPhotos?.[c.slug])
+            .slice(0, 8)
+            .map((category) => {
             const ownPhoto = brand.copy.categoryPhotos?.[category.slug];
             const photo = categoryPhotos.get(category.slug) || ownPhoto;
             return (

@@ -85,6 +85,7 @@ export function applyLotesToStore(store, lotes) {
     }
     for (const category of store.categories) {
       if (lote.release?.categories?.includes(category.slug)) category.active = true;
+      if (lote.hide?.categories?.includes(category.slug)) category.active = false;
     }
     for (const product of store.products) {
       if (lote.hide?.products?.includes(product.slug)) product.active = false;
