@@ -257,10 +257,10 @@ export function ViviAboutPage() {
       <section className="container vivi-about-community" aria-labelledby="vivi-about-community-title">
         <div className="vivi-about-community__media">
           <img
-            src="/assets/video/thumbs/oficial-04.jpg"
-            alt="Homenagem recebida na Câmara de Unaí"
-            width="720"
-            height="900"
+            src="/assets/media/vivi-fundadora.jpg"
+            alt="Dra. Viviane em frente à sede do Projeto Viver de Melhor Idade"
+            width="360"
+            height="640"
             loading="lazy"
           />
           <span className="vivi-about-community__tag">Comunidade</span>
