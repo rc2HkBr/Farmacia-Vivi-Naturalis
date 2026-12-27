@@ -257,7 +257,7 @@ export default {
         bullets: ['Saciedade', 'Controle da vontade de comer', 'Colágeno em peptídeos'],
         video: '/assets/promo/morosil.mp4',
         poster: '/assets/promo/morosil-poster.jpg',
-        autoPlay: false,
+        autoPlay: true,
         imageAlt: 'Cliente mostrando o pote do Shake Morosil da Vivi Naturalis',
         badge: 'Mais pedido',
         ctaLabel: 'Conhecer o Shake Morosil',
