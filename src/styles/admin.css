@@ -2554,3 +2554,29 @@
   .admin-shell--vivinaturalis .admin-sidebar { padding: 0.7rem 1rem; }
   .admin-shell--vivinaturalis .admin-main { padding-top: 1.15rem; }
 }
+
+.admin-operational-queue > h2 { margin-bottom: 0.75rem; }
+.admin-queue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.65rem;
+}
+.admin-queue-grid > button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.8rem;
+  border: 1px solid var(--ad-line);
+  border-radius: 0.75rem;
+  background: var(--ad-surface-2);
+  color: var(--ad-ink);
+  text-align: left;
+  font-weight: 600;
+}
+.admin-queue-grid > button:hover { background: var(--ad-accent-soft); }
+.admin-queue-grid > button strong {
+  color: var(--ad-accent);
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
