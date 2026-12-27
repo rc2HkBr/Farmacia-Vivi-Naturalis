@@ -276,6 +276,8 @@ export default {
         bullets: ['Saciedade', 'Controle do apetite', 'Energia e disposição'],
         video: '/assets/promo/progo-reel.mp4',
         poster: '/assets/promo/progo-reel-poster.jpg',
+        autoPlay: true,
+        soundToggle: false,
         imageAlt: 'Mulher apresentando o pote do ProGo',
         badge: 'Lançamento',
         ctaLabel: 'Conhecer o ProGo',

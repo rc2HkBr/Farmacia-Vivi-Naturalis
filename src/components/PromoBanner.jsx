@@ -36,6 +36,7 @@ function PromoMedia({ promo }) {
         autoPlay={autoPlay}
         loop
         controls={!autoPlay}
+        soundToggle={promo.soundToggle !== false}
         preload="none"
         ariaLabel={promo.imageAlt || promo.title}
       />
