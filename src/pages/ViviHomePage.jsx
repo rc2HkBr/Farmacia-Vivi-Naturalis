@@ -355,44 +355,42 @@ export function ViviHomePage({ onOpenCart }) {
         </div>
       </Reveal>
 
-      {/* QUEM RESPONDE PELA FÓRMULA — dados reais de brand.js */}
-      <Reveal className="container vivi-care">
-        <figure className="vivi-care__photo">
+      <Reveal className="container">
+        <section className="vivi-care" aria-labelledby="vivi-care-title">
+          <div className="vivi-care__copy">
+            <h2 className="section-title" id="vivi-care-title">Quem responde pela sua fórmula</h2>
+            <div className="vivi-care__professional">
+              <ShieldPlus size={22} aria-hidden="true" />
+              <div>
+                <span>Farmacêutica responsável</span>
+                <strong>{brand.pharmacist.name}</strong>
+                <span>{brand.pharmacist.crf}</span>
+              </div>
+            </div>
+            <p>
+              Antes do preparo, a equipe confere a dose, os ativos e a compatibilidade da receita.
+              Sua fórmula sai identificada com lote e validade.
+            </p>
+            <Link className="btn btn-outline" href="/sobre">Conhecer a farmácia</Link>
+          </div>
+
           <img
-            src="/assets/media/dicas-conferencia.jpg"
-            alt="Manipulação com luvas e jaleco no laboratório da Vivi Naturalis"
+            className="vivi-care__photo"
+            src="/assets/media/dicas-manipulacao.jpg"
+            alt="Preparo de gomas no laboratório da Vivi Naturalis"
             width="720"
-            height="624"
+            height="540"
             loading="lazy"
           />
-        </figure>
-        <div className="vivi-care__copy">
-          <h2 className="section-title">Quem responde pela sua fórmula</h2>
-          <p>
-            Cada receita passa por conferência farmacêutica antes do preparo: dose, ativos e
-            compatibilidade. A fórmula sai identificada com lote e validade, e o acompanhamento
-            continua pelo WhatsApp até a entrega.
-          </p>
+
           <dl className="vivi-care__facts">
-            <div>
-              <dt>Farmacêutica responsável</dt>
-              <dd>
-                {brand.pharmacist.name}, {brand.pharmacist.crf}
-              </dd>
-            </div>
             <div>
               <dt>Onde estamos</dt>
               <dd>
                 {streetLine}, {brand.address.city}-{brand.address.uf}
                 {brand.address.reference ? `, ${brand.address.reference}` : ''}.{' '}
-                <a href={mapHref} target="_blank" rel="noopener noreferrer">
-                  Ver no mapa
-                </a>
+                <a href={mapHref} target="_blank" rel="noopener noreferrer">Ver no mapa</a>
               </dd>
-            </div>
-            <div>
-              <dt>CNPJ</dt>
-              <dd>{brand.cnpj}</dd>
             </div>
             <div>
               <dt>Atendimento</dt>
@@ -402,14 +400,12 @@ export function ViviHomePage({ onOpenCart }) {
                 </a>
               </dd>
             </div>
+            <div>
+              <dt>CNPJ</dt>
+              <dd>{brand.cnpj}</dd>
+            </div>
           </dl>
-          <p className="vivi-care__note">
-            A Vivi também mantém o projeto Viver de Melhor Idade, de cuidado para a melhor idade.
-          </p>
-          <Button variant="outline" onPress={() => navigate('/sobre')}>
-            Conhecer a farmácia
-          </Button>
-        </div>
+        </section>
       </Reveal>
 
       {/* ATENDIMENTO DA VIVI — vídeo em ponto estratégico de confiança */}
