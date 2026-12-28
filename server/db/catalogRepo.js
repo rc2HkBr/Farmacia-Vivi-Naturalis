@@ -223,11 +223,11 @@ export async function getHomeData() {
   let banners;
   if (!hasDatabaseUrl()) {
     const store = getLocalStore();
-    categories = store.categories.filter((c) => c.active).sort((a, b) => a.sort_order - b.sort_order);
+    categories = store.categories.filter((c) => c.active).sort((a, b) => a.sort_order - b.sort_order || a.id - b.id);
     banners = store.banners.filter((b) => b.active).sort((a, b) => a.sort_order - b.sort_order);
   } else {
     [categories, banners] = await Promise.all([
-      query('SELECT id, name, slug, description, image_url, sort_order FROM categories WHERE active = TRUE ORDER BY sort_order ASC'),
+      query('SELECT id, name, slug, description, image_url, sort_order FROM categories WHERE active = TRUE ORDER BY sort_order ASC, id ASC'),
       query('SELECT id, title, subtitle, cta_label, cta_href, image_desktop_url, image_mobile_url FROM banners WHERE active = TRUE ORDER BY sort_order ASC'),
     ]);
   }
@@ -290,11 +290,12 @@ export async function listPublicProducts(filters = {}) {
   const [allProducts, categories] = await Promise.all([
     getAllPublicProducts(),
     !hasDatabaseUrl()
-      ? Promise.resolve(getLocalStore().categories.filter((c) => c.active))
-      : query('SELECT id, name, slug, description, sort_order FROM categories WHERE active = TRUE ORDER BY sort_order ASC'),
+      ? Promise.resolve(getLocalStore().categories.filter((c) => c.active).sort((a, b) => a.sort_order - b.sort_order || a.id - b.id))
+      : query('SELECT id, name, slug, description, sort_order FROM categories WHERE active = TRUE ORDER BY sort_order ASC, id ASC'),
   ]);
 
-  const items = applyCatalogFilters(allProducts, filters);
+  const categoryAvailable = !filters.category || categories.some((category) => category.slug === filters.category);
+  const items = categoryAvailable ? applyCatalogFilters(allProducts, filters) : [];
 
   // Opções disponíveis de filtro para a UI
   const facetColorsMap = new Map();

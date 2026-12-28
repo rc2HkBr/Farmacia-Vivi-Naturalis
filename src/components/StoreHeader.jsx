@@ -60,13 +60,26 @@ const IconRx = () => (
   </svg>
 );
 
-export function StoreHeader({ currentPath = '/', cartCount = 0, settings = {}, onOpenCart }) {
+export function StoreHeader({ currentPath = '/', cartCount = 0, settings = {}, catalogCategories = [], onOpenCart }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [suggestions, setSuggestions] = useState({ loaded: false, items: [], term: '' });
   const suggestionsRef = useRef(null);
   const searchInputRef = useRef(null);
+
+  const isVivi = brand.slug === 'vivinaturalis';
+  const closeMobileMenu = () => setMobileNavOpen(false);
+  const categoryLinks = isVivi
+    ? [
+        { href: '/catalogo', label: 'Todo o catálogo' },
+        ...catalogCategories.map((category) => ({
+          href: `/categoria/${encodeURIComponent(category.slug)}`,
+          label: category.name,
+        })),
+        { href: '/enviar-receita', label: 'Enviar receita para orçamento' },
+      ]
+    : brand.menuCategories || CATEGORY_MENU_LINKS;
 
   const dutyMessage = getDutyMessage(settings?.duty);
   const dutyBarActive = dutyMessage?.tone === 'active' || dutyMessage?.tone === 'today';
@@ -184,7 +197,7 @@ export function StoreHeader({ currentPath = '/', cartCount = 0, settings = {}, o
                   </Dropdown.Trigger>
                   <Dropdown.Popover className="categories-popover">
                     <Dropdown.Menu onAction={(key) => navigate(String(key))}>
-                      {(brand.menuCategories || CATEGORY_MENU_LINKS).map((cat) => (
+                      {categoryLinks.map((cat) => (
                         <Dropdown.Item key={cat.href} id={cat.href} textValue={cat.label}>
                           {cat.label}
                         </Dropdown.Item>
@@ -311,7 +324,55 @@ export function StoreHeader({ currentPath = '/', cartCount = 0, settings = {}, o
             </div>
           </div>
 
-          {mobileNavOpen ? (
+          {mobileNavOpen && isVivi ? (
+            <nav id="mobile-nav-panel" className="mobile-nav-panel vivi-mobile-menu" aria-label="Menu principal">
+              <div className="vivi-mobile-menu__shortcuts">
+                <a href="/catalogo" onClick={closeMobileMenu}>
+                  <span className="vivi-mobile-menu__icon"><IconBag /></span>
+                  Catálogo
+                </a>
+                <a href="/enviar-receita" onClick={closeMobileMenu}>
+                  <span className="vivi-mobile-menu__icon"><IconRx /></span>
+                  Enviar receita
+                </a>
+              </div>
+
+              {catalogCategories.length > 0 && (
+                <details className="vivi-mobile-menu__categories">
+                  <summary>
+                    Categorias
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                      <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </summary>
+                  <ul>
+                    {catalogCategories.map(({ name, slug }) => {
+                      const href = `/categoria/${encodeURIComponent(slug)}`;
+                      return (
+                        <li key={slug}>
+                          <a href={href} aria-current={currentPath === href ? 'page' : undefined} onClick={closeMobileMenu}>
+                            {name}
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </details>
+              )}
+
+              <div className="vivi-mobile-menu__links">
+                <a href="/rastrear" onClick={closeMobileMenu}>Rastrear pedido</a>
+                <a href="/perfil" onClick={closeMobileMenu}>Minha conta</a>
+                <a href="/blog" onClick={closeMobileMenu}>Dicas</a>
+                <a href="/sobre" onClick={closeMobileMenu}>Sobre a farmácia</a>
+                <a href="/trocas" onClick={closeMobileMenu}>Trocas e devoluções</a>
+              </div>
+
+              <div className="mobile-nav-appearance">
+                <ThemeToggleButton id="theme-toggle-mobile" variant="panel" />
+              </div>
+            </nav>
+          ) : mobileNavOpen ? (
             <nav id="mobile-nav-panel" className="mobile-nav-panel" aria-label="Menu principal">
               <div className="mobile-nav-appearance">
                 <ThemeToggleButton id="theme-toggle-mobile" variant="panel" />
@@ -331,7 +392,7 @@ export function StoreHeader({ currentPath = '/', cartCount = 0, settings = {}, o
                   <span aria-hidden="true">▾</span>
                 </summary>
                 <div className="mobile-nav-details__body">
-                  {(brand.menuCategories || CATEGORY_MENU_LINKS).map((cat) => (
+                  {categoryLinks.map((cat) => (
                     <a key={cat.href} className="mobile-nav-sub-link" href={cat.href} onClick={() => setMobileNavOpen(false)}>
                       {cat.label}
                     </a>

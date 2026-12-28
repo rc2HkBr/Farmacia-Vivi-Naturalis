@@ -570,7 +570,7 @@ export async function listAdminProducts() {
     query('SELECT * FROM products ORDER BY id DESC'),
     query('SELECT * FROM product_variants ORDER BY id ASC'),
     query('SELECT * FROM product_images ORDER BY sort_order ASC'),
-    query('SELECT * FROM categories ORDER BY sort_order ASC'),
+    query('SELECT * FROM categories ORDER BY sort_order ASC, id ASC'),
     query('SELECT * FROM suppliers ORDER BY id ASC'),
     query('SELECT * FROM raw_materials ORDER BY id ASC').catch(() => []),
   ]);
@@ -604,17 +604,22 @@ export async function saveAdminCategory(payload, admin) {
   const slug = slugify(payload.slug || name);
   if (!slug) throw new Error('Slug da categoria inválido.');
   const description = String(payload.description || '').trim();
-  const imageUrl = String(payload.image_url || '').trim();
-  const sortOrder = Math.max(0, Number(payload.sort_order || 0));
+  const imageUrl = payload.image_url == null ? null : String(payload.image_url).trim();
+  const sortOrder = Number(payload.sort_order ?? 0);
+  if (!Number.isSafeInteger(sortOrder) || sortOrder < 0 || sortOrder > 2147483647) {
+    throw new Error('Informe uma ordem inteira válida, maior ou igual a zero.');
+  }
   const active = payload.active !== undefined ? Boolean(payload.active) : true;
   const id = payload.id ? Number(payload.id) : null;
 
   if (!hasDatabaseUrl()) {
     const store = getLocalStore();
     if (!store.categories) store.categories = [];
-    const existing = id
-      ? store.categories.find((category) => Number(category.id) === id)
-      : store.categories.find((category) => category.slug === slug);
+    const existing = id ? store.categories.find((category) => Number(category.id) === id) : null;
+    if (id && !existing) throw new Error('Categoria não encontrada.');
+    if (store.categories.some((category) => category.slug === slug && Number(category.id) !== id)) {
+      throw new Error('Já existe uma categoria com esse slug.');
+    }
     const before = existing ? { ...existing } : null;
     const saved = existing || {
       id: Math.max(0, ...store.categories.map((category) => Number(category.id))) + 1,
@@ -623,7 +628,7 @@ export async function saveAdminCategory(payload, admin) {
       name,
       slug,
       description,
-      image_url: imageUrl,
+      image_url: imageUrl ?? existing?.image_url ?? '',
       sort_order: sortOrder,
       active,
     });
@@ -642,7 +647,7 @@ export async function saveAdminCategory(payload, admin) {
   if (id) {
     const [saved] = await query(
       `UPDATE categories SET
-         name = $1, slug = $2, description = $3, image_url = $4, sort_order = $5, active = $6
+         name = $1, slug = $2, description = $3, image_url = COALESCE($4, image_url), sort_order = $5, active = $6
        WHERE id = $7 RETURNING *`,
       [name, slug, description, imageUrl, sortOrder, active, id]
     );
@@ -654,14 +659,8 @@ export async function saveAdminCategory(payload, admin) {
   const [saved] = await query(
     `INSERT INTO categories (name, slug, description, image_url, sort_order, active)
      VALUES ($1, $2, $3, $4, $5, $6)
-     ON CONFLICT (slug) DO UPDATE SET
-       name = EXCLUDED.name,
-       description = EXCLUDED.description,
-       image_url = EXCLUDED.image_url,
-       sort_order = EXCLUDED.sort_order,
-       active = EXCLUDED.active
      RETURNING *`,
-    [name, slug, description, imageUrl, sortOrder, active]
+    [name, slug, description, imageUrl ?? '', sortOrder, active]
   );
   await logAudit({ admin, action: 'create_category', entityType: 'category', entityId: saved.id, afterData: saved });
   return saved;
@@ -1090,7 +1089,7 @@ export async function getAdminSettingsAndMarketing() {
     query('SELECT * FROM unai_neighborhoods ORDER BY id ASC'),
     query('SELECT * FROM coupons ORDER BY id DESC'),
     query('SELECT * FROM banners ORDER BY sort_order ASC'),
-    query('SELECT * FROM categories ORDER BY sort_order ASC'),
+    query('SELECT * FROM categories ORDER BY sort_order ASC, id ASC'),
     query('SELECT * FROM product_questions ORDER BY created_at DESC LIMIT 100'),
     query('SELECT * FROM product_reviews ORDER BY created_at DESC LIMIT 100'),
     query('SELECT * FROM return_requests ORDER BY created_at DESC LIMIT 100').catch(() => []),

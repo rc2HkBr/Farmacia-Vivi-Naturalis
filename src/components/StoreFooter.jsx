@@ -2,7 +2,17 @@ import React from 'react';
 import { brand, brandHelpers } from '../config/brand.js';
 import { getDutyMessage } from '../utils/duty.js';
 
-export function StoreFooter({ settings = {} }) {
+const FOOTER_CATEGORIES = [
+  { slug: 'suplementos', name: 'Suplementos' },
+  { slug: 'dermocosmeticos', name: 'Dermocosméticos' },
+  { slug: 'imunidade-vitaminas', name: 'Vitaminas' },
+  { slug: 'protocolos', name: 'Protocolos' },
+];
+
+export function StoreFooter({ settings = {}, catalogCategories = [] }) {
+  const footerCategories = brand.slug === 'vivinaturalis'
+    ? catalogCategories.filter(({ slug }) => FOOTER_CATEGORIES.some((category) => category.slug === slug))
+    : FOOTER_CATEGORIES;
   const storeName = settings.store_name || brand.name;
   const legalName = settings.legal_name || brand.legalName;
   const cnpj = settings.cnpj || brand.cnpj;
@@ -66,11 +76,10 @@ export function StoreFooter({ settings = {} }) {
             <div className="footer-col">
               <h3>Catálogo</h3>
               <ul>
-                <li><a href="/categoria/suplementos">Suplementos</a></li>
                 <li><a href="/catalogo?modalidade=pronta_entrega_unai">Pronta entrega {brand.address.city}</a></li>
-                <li><a href="/categoria/dermocosmeticos">Dermocosméticos</a></li>
-                <li><a href="/categoria/imunidade-vitaminas">Vitaminas</a></li>
-                <li><a href="/categoria/protocolos">Protocolos</a></li>
+                {footerCategories.map(({ slug, name }) => (
+                  <li key={slug}><a href={`/categoria/${encodeURIComponent(slug)}`}>{name}</a></li>
+                ))}
               </ul>
             </div>
 
