@@ -7,7 +7,7 @@ export default async function handler(req, res) {
   try {
     const data = await getHomeData();
     return sendJson(res, 200, data, {
-      'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=86400',
+      'Cache-Control': 'no-cache',
     });
   } catch (err) {
     console.error('[api/storefront/home]', err);

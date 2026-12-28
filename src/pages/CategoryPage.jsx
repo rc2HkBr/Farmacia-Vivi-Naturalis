@@ -207,6 +207,18 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
 
   const categories = data.categories || [];
   const activeCategory = categories.find((c) => c.slug === filters.categoria);
+  if (categorySlug && !categories.some((category) => category.slug === categorySlug)) {
+    return (
+      <div className="container catalog-hero">
+        <div className="catalog-hero__copy">
+          <h1 className="display-heading">Categoria indisponível</h1>
+          <p>Explore as categorias disponíveis no catálogo.</p>
+          <a href="/catalogo" className="btn btn-outline">Abrir catálogo</a>
+        </div>
+      </div>
+    );
+  }
+
   const title = activeCategory
     ? activeCategory.name
     : filters.modalidade === 'pronta_entrega_unai'

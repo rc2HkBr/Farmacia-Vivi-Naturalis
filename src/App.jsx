@@ -105,6 +105,7 @@ function BottomNavItem({ icon, label, active = false, badge = 0, ...props }) {
 export function App() {
   const [loc, setLoc] = useState(readLocationState);
   const [settings, setSettings] = useState({});
+  const [catalogCategories, setCatalogCategories] = useState([]);
   const [cartCount, setCartCount] = useState(() => cartStore.getTotalQuantity());
   const [cartOpen, setCartOpen] = useState(false);
 
@@ -133,10 +134,11 @@ export function App() {
     window.addEventListener('store:routechange', onRoute);
     window.addEventListener('store:cartchange', onCart);
 
-    apiClient
-      .getHome((fresh) => setSettings(fresh.settings || {}))
-      .then((res) => setSettings(res.settings || {}))
-      .catch(() => {});
+    const applyHome = (home) => {
+      setSettings(home.settings || {});
+      setCatalogCategories(home.categories || []);
+    };
+    apiClient.getHome(applyHome).then(applyHome).catch(() => {});
 
     apiClient
       .getProfile()
@@ -315,6 +317,7 @@ export function App() {
         currentPath={fullPath}
         cartCount={cartCount}
         settings={settings}
+        catalogCategories={catalogCategories}
         onOpenCart={() => setCartOpen(true)}
       />
       <main id="app-main" tabIndex={-1}>
@@ -322,7 +325,7 @@ export function App() {
           <Suspense fallback={<PageFallback />}>{pageNode}</Suspense>
         </PageTransition>
       </main>
-      <StoreFooter settings={settings} />
+      <StoreFooter settings={settings} catalogCategories={catalogCategories} />
       <CartDrawer isOpen={cartOpen} onOpenChange={setCartOpen} settings={settings} />
       <button
         type="button"
