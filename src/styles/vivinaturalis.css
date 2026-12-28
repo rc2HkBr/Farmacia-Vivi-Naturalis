@@ -4834,83 +4834,124 @@ html[data-client='vivinaturalis'] .vivi-cat strong {
 /* Quem responde pela fórmula */
 html[data-client='vivinaturalis'] .vivi-care {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(1.5rem, 4vw, 4rem);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(1.4rem, 3vw, 2.5rem);
   align-items: center;
-  padding-block: clamp(3.5rem, 6vw, 5.5rem);
-}
-
-html[data-client='vivinaturalis'] .vivi-care__photo {
-  margin: 0;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
+  margin-block: clamp(2rem, 5vw, 4.5rem);
+  padding: clamp(1.25rem, 4vw, 3.5rem);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
 }
 
-html[data-client='vivinaturalis'] .vivi-care__photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 35% 60%;
+.vivi-care__copy h2 {
+  max-width: 18ch;
+  margin: 0;
+  text-wrap: balance;
 }
 
-html[data-client='vivinaturalis'] .vivi-care__copy > p {
-  max-width: 58ch;
-  margin: 1rem 0 0;
+.vivi-care__professional {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 1.25rem;
+}
+
+.vivi-care__professional svg {
+  box-sizing: content-box;
+  flex: none;
+  padding: 0.65rem;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--accent-electric-text);
+}
+
+.vivi-care__professional strong,
+.vivi-care__professional span {
+  display: block;
+}
+
+.vivi-care__professional strong {
+  font-size: 1.12rem;
+  line-height: 1.4;
+}
+
+.vivi-care__professional span {
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+}
+
+.vivi-care__copy > p {
+  max-width: 45ch;
+  margin: 1.1rem 0 1.3rem;
   color: var(--text-secondary);
   line-height: 1.65;
 }
 
-html[data-client='vivinaturalis'] .vivi-care__facts {
-  margin: 1.6rem 0 0;
+.vivi-care__photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.vivi-care__facts {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 1rem 1.5rem;
+  margin: 0;
+  padding-top: 1.25rem;
   border-top: 1px solid var(--border-subtle);
 }
 
-html[data-client='vivinaturalis'] .vivi-care__facts > div {
-  display: grid;
-  grid-template-columns: 13rem minmax(0, 1fr);
-  gap: 1rem;
-  padding: 0.85rem 0;
-  border-bottom: 1px solid var(--border-subtle);
+.vivi-care__facts dt {
+  margin-bottom: 0.25rem;
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
 }
 
-html[data-client='vivinaturalis'] .vivi-care__facts dt {
-  color: var(--text-muted);
-  font-size: 0.85rem;
-}
-
-html[data-client='vivinaturalis'] .vivi-care__facts dd {
+.vivi-care__facts dd {
   margin: 0;
-  font-size: 0.95rem;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.55;
 }
 
-html[data-client='vivinaturalis'] .vivi-care__facts a {
+.vivi-care__facts a {
   color: var(--accent-electric-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-html[data-client='vivinaturalis'] .vivi-care__copy > p.vivi-care__note {
-  margin-bottom: 1.4rem;
-  font-size: 0.9rem;
-}
-
-@media (max-width: 1023px) {
+@media (max-width: 760px) {
   html[data-client='vivinaturalis'] .vivi-care {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  html[data-client='vivinaturalis'] .vivi-care__photo {
-    aspect-ratio: 16 / 10;
+  .vivi-care__photo {
+    aspect-ratio: 16 / 9;
+  }
+
+  .vivi-care__facts {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .vivi-care__facts > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 380px) {
+  .vivi-care__facts {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 700px) {
-  html[data-client='vivinaturalis'] .vivi-care__facts > div {
-    grid-template-columns: 1fr;
-    gap: 0.2rem;
-  }
-
   html[data-client='vivinaturalis'] .vivi-cat {
     flex-direction: column;
     align-items: stretch;

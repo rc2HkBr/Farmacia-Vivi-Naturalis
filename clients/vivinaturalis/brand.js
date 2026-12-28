@@ -99,14 +99,6 @@ export default {
       image: '/assets/media/vivi-hero.jpg',
       caption: 'Filme institucional Vivi Naturalis',
     },
-    tvMedia: {
-      film: '/assets/video/tv-vivi.mp4',
-      webm: '/assets/video/tv-vivi.webm',
-      poster: '/assets/video/tv-vivi.jpg',
-      mobileFilm: '/assets/video/hero-vivi.mp4',
-      mobileWebm: '/assets/video/hero-vivi.webm',
-      mobilePoster: '/assets/video/hero-vivi.jpg',
-    },
     metaTitle: 'Vivi Naturalis — Farmácia de Manipulação em Unaí-MG',
     metaDescription:
       'Vivi Naturalis, farmácia de manipulação em Unaí-MG. Fórmulas personalizadas, atendimento farmacêutico e a qualidade que você merece. Envie sua receita pelo WhatsApp.',
@@ -163,7 +155,7 @@ export default {
     ],
     // Vídeo editado dos bastidores (reel da manipulação das gomas de colágeno)
     processVideo: {
-      src: '/assets/video/fabricacao-gomas.mp4',
+      src: '/assets/video/bastidores-vivi-com-som.mp4',
       poster: '/assets/video/fabricacao-gomas.jpg',
       label: 'Bastidores: manipulação das gomas de colágeno na Vivi Naturalis',
       badge: 'Bastidores da manipulação',
