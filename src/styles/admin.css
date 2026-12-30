@@ -2555,28 +2555,141 @@
   .admin-shell--vivinaturalis .admin-main { padding-top: 1.15rem; }
 }
 
-.admin-operational-queue > h2 { margin-bottom: 0.75rem; }
+.admin-operational-queue { margin-bottom: 1.1rem; }
+.admin-operational-queue > h2 { margin-bottom: 0.9rem; }
 .admin-queue-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-  gap: 0.65rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.7rem;
 }
 .admin-queue-grid > button {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.7rem;
+  min-height: 5rem;
   padding: 0.8rem;
   border: 1px solid var(--ad-line);
-  border-radius: 0.75rem;
+  border-radius: 0.8rem;
   background: var(--ad-surface-2);
   color: var(--ad-ink);
   text-align: left;
-  font-weight: 600;
 }
-.admin-queue-grid > button:hover { background: var(--ad-accent-soft); }
-.admin-queue-grid > button strong {
+.admin-queue-grid > button:hover,
+.admin-queue-grid > button:focus-visible { background: var(--ad-accent-soft); }
+.admin-queue-grid > button:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: 2px; }
+.admin-queue-icon { color: var(--ad-accent); }
+.admin-queue-value { display: grid; line-height: 1.25; font-size: 0.83rem; font-weight: 650; }
+.admin-queue-value strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 600px) {
+  .admin-queue-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-queue-grid > button {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    gap: 0.4rem;
+    min-height: 6.25rem;
+  }
+  .admin-queue-icon { grid-column: 1 / -1; }
+}
+
+.admin-vivi-dashboard-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1.25rem;
+  margin-bottom: 1.35rem;
+  padding: clamp(1.3rem, 3vw, 2.4rem);
+  border-radius: 1rem;
+  background: radial-gradient(ellipse at 95% 0%, #245d49, transparent 70%), #123b30;
+  color: #f4faf6;
+}
+
+.admin-vivi-dashboard-header time {
+  display: block;
+  color: #c3e2d1;
+  font-size: 0.83rem;
+}
+
+.admin-vivi-dashboard-header time::first-letter {
+  text-transform: uppercase;
+}
+
+.admin-shell--vivinaturalis .admin-main .admin-vivi-dashboard-header h1 {
+  margin: 0.25rem 0 0;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.05;
+  color: inherit;
+}
+
+.admin-vivi-dashboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.admin-vivi-dashboard-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid #83ad9a;
+  border-radius: 0.65rem;
+  background: transparent;
+  color: #f4faf6;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.admin-vivi-dashboard-actions button:not(:disabled) { cursor: pointer; }
+.admin-vivi-dashboard-actions button:hover:not(:disabled) { background: #306452; }
+.admin-vivi-dashboard-actions button:disabled { opacity: 0.75; }
+.admin-vivi-dashboard-actions button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+
+.admin-vivi-dashboard-actions .admin-vivi-dashboard-action-main {
+  background: #e0f4e6;
+  color: #123b30;
+  border-color: #e0f4e6;
+}
+
+.admin-vivi-dashboard-actions .admin-vivi-dashboard-action-main:hover { background: #fff; }
+
+.admin-vivi-kpi-heading {
+  margin: 1.3rem 0 0.75rem;
+  font-size: 1.15rem;
+  font-weight: 650;
+  color: var(--ad-ink);
+}
+
+.admin-shell--vivinaturalis .admin-queue-grid > button {
+  cursor: pointer;
+  background: var(--ad-surface);
+}
+
+.admin-shell--vivinaturalis .admin-queue-grid > button:is(:hover, :focus-visible) {
+  background: var(--ad-accent-soft);
+}
+
+.admin-shell--vivinaturalis .admin-queue-icon {
+  box-sizing: content-box;
+  padding: 0.55rem;
+  border-radius: 0.65rem;
+  background: var(--ad-accent-soft);
+}
+
+.admin-shell--vivinaturalis .admin-queue-grid > button .admin-queue-arrow {
   color: var(--ad-accent);
-  font-size: 1.35rem;
-  font-variant-numeric: tabular-nums;
+}
+
+.admin-shell--vivinaturalis .admin-account-label {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .admin-vivi-dashboard-actions { width: 100%; }
+  .admin-vivi-dashboard-actions button { flex: 1; justify-content: center; }
+  .admin-shell--vivinaturalis .admin-queue-icon { grid-column: 1; }
+  .admin-shell--vivinaturalis .admin-queue-value { grid-column: 1 / -1; grid-row: 2; }
 }

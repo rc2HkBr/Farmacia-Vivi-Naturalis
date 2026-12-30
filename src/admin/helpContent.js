@@ -37,6 +37,15 @@ export const HELP_SECTIONS = {
     ],
     tips: ['O sistema confere a versão do pedido antes de salvar. Se aparecer "conflito de versão", recarregue a lista.'],
   },
+  logistics: {
+    title: 'Logística & Entregas',
+    what: 'Acompanhe pedidos prontos para retirada, em rota e concluídos.',
+    how: [
+      'Use os filtros de etapa ou busque pelo número do pedido, protocolo RX ou cliente.',
+      'Abra um pedido para conferir o endereço e registrar a etapa da entrega.',
+    ],
+    tips: ['Confira a forma de entrega antes de atualizar o pedido.'],
+  },
   content: {
     title: 'Conteúdo & Mídia',
     what: 'Lista dos vídeos da farmácia e dos artigos da página Dicas, com atalhos para as páginas.',
