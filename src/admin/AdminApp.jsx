@@ -4,12 +4,15 @@ import {
   BarChart3,
   Boxes,
   CalendarClock,
+  ArrowUpRight,
   ChevronDown,
   ClipboardList,
   HelpCircle,
   LayoutDashboard,
   Plug,
+  Plus,
   Receipt,
+  RefreshCw,
   ShieldCheck,
   ShoppingCart,
   Store,
@@ -454,6 +457,7 @@ export function AdminApp() {
   const [orderSearch, setOrderSearch] = useState('');
   const [orderActionId, setOrderActionId] = useState(null);
   const [productsView, setProductsView] = useState('produtos');
+  const [dashboardRefreshing, setDashboardRefreshing] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [adminMenuOpen, setAdminMenuOpen] = useState(false);
   const [openNavGroups, setOpenNavGroups] = useState({ Operação: true });
@@ -1110,6 +1114,7 @@ export function AdminApp() {
   });
 
   const stockSummary = tabData?.products ? summarizeProducts(tabData.products) : { units: 0, low: 0 };
+  const viviDashboard = brand.slug === 'vivinaturalis' && currentTab === 'dashboard';
 
   return (
     <div className={`admin-shell admin-shell--${brand.slug}`}>
@@ -1205,7 +1210,7 @@ export function AdminApp() {
       </aside>
 
       <main className="admin-main" id="admin-content">
-        {!admin.open_access ? (
+        {!admin.open_access && !viviDashboard ? (
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '0.75rem' }}>
             <span className="admin-env-label">Painel operacional</span>
           </div>
@@ -1289,24 +1294,80 @@ export function AdminApp() {
         {/* DASHBOARD */}
         {currentTab === 'dashboard' && tabData ? (
           <>
-            <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '1rem' }}>
-              Visão Geral {brand.name}
-            </h1>
+            {viviDashboard ? (
+              <header className="admin-vivi-dashboard-header">
+                <div>
+                  <time dateTime={new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' })}>
+                    {new Intl.DateTimeFormat('pt-BR', {
+                      dateStyle: 'full',
+                      timeZone: 'America/Sao_Paulo',
+                    }).format(new Date())}
+                  </time>
+                  <h1>Visão geral</h1>
+                </div>
+                <div className="admin-vivi-dashboard-actions">
+                  <button type="button" onClick={async () => {
+                    setDashboardRefreshing(true);
+                    try {
+                      await loadTabData('dashboard');
+                    } finally {
+                      setDashboardRefreshing(false);
+                    }
+                  }} disabled={dashboardRefreshing}>
+                    <RefreshCw size={17} aria-hidden="true" /> {dashboardRefreshing ? 'Atualizando…' : 'Atualizar'}
+                  </button>
+                  <button type="button" className="admin-vivi-dashboard-action-main" onClick={() => {
+                    setProductsView('cadastro');
+                    openAdminTab('products');
+                  }}>
+                    <Plus size={18} aria-hidden="true" /> Novo produto
+                  </button>
+                </div>
+              </header>
+            ) : (
+              <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '1rem' }}>
+                Visão Geral {brand.name}
+              </h1>
+            )}
+            {brand.slug === 'vivinaturalis' && (
+              <section className="admin-panel admin-operational-queue" aria-labelledby="admin-queue-title">
+                <h2 id="admin-queue-title">Fila operacional</h2>
+                <div className="admin-queue-grid">
+                  {[
+                    { Icon: ClipboardList, label: 'Receitas para analisar', count: tabData.alerts.pending_prescriptions_count, tab: 'prescriptions', filter: '' },
+                    { Icon: ShoppingCart, label: 'Pedidos em produção', count: tabData.alerts.in_manipulation_count, tab: 'orders', filter: 'producao' },
+                    { Icon: Truck, label: 'Pedidos prontos', count: tabData.metrics.status_breakdown?.pronto_para_retirada, tab: 'logistics', filter: 'prontos' },
+                    { Icon: Boxes, label: 'Estoque baixo ou esgotado', count: tabData.alerts.low_stock_count, tab: 'products', filter: '' },
+                  ].map(({ Icon, label, count, tab, filter }) => (
+                    <button key={label} type="button" onClick={() => openAdminTab(tab, filter)}>
+                      <Icon className="admin-queue-icon" size={20} aria-hidden="true" />
+                      <span className="admin-queue-value">
+                        <strong>{count ?? 0}</strong>
+                        <span>{label}</span>
+                      </span>
+                      <ArrowUpRight className="admin-queue-arrow" size={16} aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {viviDashboard ? <h2 className="admin-vivi-kpi-heading">Indicadores de vendas</h2> : null}
             <div className="kpi-grid">
               <Card className="kpi-card rounded-none shadow-none">
-                <div className="kpi-label">Vendas Hoje</div>
+                <div className="kpi-label">Vendas hoje</div>
                 <div className="kpi-value">{formatBRL(tabData.metrics.sales_today_cents)}</div>
               </Card>
               <Card className="kpi-card rounded-none shadow-none">
-                <div className="kpi-label">Vendas Mês</div>
+                <div className="kpi-label">Vendas no mês</div>
                 <div className="kpi-value">{formatBRL(tabData.metrics.sales_month_cents)}</div>
               </Card>
               <Card className="kpi-card rounded-none shadow-none">
-                <div className="kpi-label">Ticket Médio</div>
+                <div className="kpi-label">Ticket médio</div>
                 <div className="kpi-value">{formatBRL(tabData.metrics.ticket_avg_cents)}</div>
               </Card>
               <Card className="kpi-card rounded-none shadow-none">
-                <div className="kpi-label">Margem Bruta Est.</div>
+                <div className="kpi-label">Margem bruta estimada</div>
                 <div className="kpi-value" style={{ color: 'var(--color-success)' }}>
                   {formatBRL(tabData.metrics.gross_margin_cents)}
                 </div>
@@ -1316,26 +1377,6 @@ export function AdminApp() {
                 <div className="kpi-value">{tabData.metrics.cancellation_rate_pct}%</div>
               </Card>
             </div>
-
-            {brand.slug === 'vivinaturalis' && (
-              <section className="admin-panel admin-operational-queue" aria-labelledby="admin-queue-title">
-                <h2 id="admin-queue-title">Acompanhar operação</h2>
-                <div className="admin-queue-grid">
-                  {[
-                    { label: 'Receitas para analisar', count: tabData.alerts.pending_prescriptions_count, tab: 'prescriptions', filter: '' },
-                    { label: 'Pedidos em produção', count: tabData.alerts.in_manipulation_count, tab: 'orders', filter: 'producao' },
-                    { label: 'Pedidos prontos', count: tabData.metrics.status_breakdown?.pronto_para_retirada, tab: 'logistics', filter: 'prontos' },
-                    { label: 'Estoque baixo ou esgotado', count: tabData.alerts.low_stock_count, tab: 'products', filter: '' },
-                  ].map(({ label, count, tab, filter }) => (
-                    <button key={label} type="button" onClick={() => openAdminTab(tab, filter)}>
-                      <strong>{count ?? 0}</strong>
-                      <span>{label}</span>
-                      <span aria-hidden="true">›</span>
-                    </button>
-                  ))}
-                </div>
-              </section>
-            )}
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: '1rem' }}>
               <Card className="admin-panel rounded-none shadow-none">
