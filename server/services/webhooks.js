@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { hasDatabaseUrl, query, getLocalStore } from '../db/client.js';
-import { fetchMercadoPagoPaymentStatus, getWebhookSecret } from './mercadoPago.js';
+import { fetchMercadoPagoPaymentStatus, getWebhookSecret, hasMercadoPagoToken } from './mercadoPago.js';
 import { releaseReservedStock } from './orders.js';
 import { sendTransactionalEmail } from './email.js';
 
@@ -138,7 +138,7 @@ export async function processMercadoPagoWebhook({
  * Usado pela leitura de status do checkout, para não depender só do webhook.
  * Ignora pedidos sem pagamento real (sandbox) e não altera nada se o MP não confirmar.
  */
-export async function reconcilePendingMercadoPagoOrder(orderNumber) {
+export async function reconcilePendingMercadoPagoOrder(orderNumber, { onlyApproved = false } = {}) {
   const clean = String(orderNumber || '').trim().toUpperCase();
   if (!clean) return null;
 
@@ -160,8 +160,42 @@ export async function reconcilePendingMercadoPagoOrder(orderNumber) {
   const mpStatus = String(official?.status || '');
   if (!mpStatus) return null;
 
-  await applyPaymentTransition({ order, mpStatus, official });
-  return { order_number: clean, mp_status: mpStatus };
+  let approved = false;
+  if (mpStatus === 'approved' || !onlyApproved) approved = (await applyPaymentTransition({ order, mpStatus, official })) === 'approved';
+  return { order_number: clean, mp_status: mpStatus, approved };
+}
+
+/**
+ * Ronda da loja: pergunta ao Mercado Pago pelos pedidos pendentes, sem depender do aviso
+ * nem da página do cliente aberta. Só aprova: cancelar por prazo continua com expirePendingOrders,
+ * que devolve cupom e estoque.
+ */
+export async function reconcilePendingOrders() {
+  if (!(await hasMercadoPagoToken())) return { approved: [] };
+  const since = new Date(Date.now() - 30 * 86400000).toISOString();
+  const pending = hasDatabaseUrl()
+    ? await query(
+        `SELECT order_number FROM orders
+          WHERE payment_status = 'pending' AND payment_mode = 'online' AND order_status <> 'cancelado'
+            AND COALESCE(mp_payment_id, '') <> '' AND mp_payment_id NOT LIKE 'mp\\_sandbox\\_%' AND created_at >= $1
+          ORDER BY created_at DESC LIMIT 100`,
+        [since]
+      )
+    : (getLocalStore().orders || []).filter(
+        (o) => o.payment_status === 'pending' && o.payment_mode === 'online' && o.order_status !== 'cancelado'
+          && o.mp_payment_id && !String(o.mp_payment_id).startsWith('mp_sandbox_') && o.created_at >= since
+      );
+
+  const approved = [];
+  for (const { order_number: number } of pending) {
+    try {
+      const result = await reconcilePendingMercadoPagoOrder(number, { onlyApproved: true });
+      if (result?.approved) approved.push(number);
+    } catch (err) {
+      console.error(`[pagamentos] consulta do pedido ${number} falhou:`, err?.message || err);
+    }
+  }
+  return { approved };
 }
 
 async function applyPaymentTransition({ order, mpStatus, official = null }) {
@@ -232,10 +266,13 @@ async function applyPaymentTransition({ order, mpStatus, official = null }) {
         created_at: nowIso,
       });
     } else {
-      await query(
-        `UPDATE orders SET payment_status = 'approved', mp_status = 'approved', order_status = 'aprovado', paid_at = COALESCE(paid_at, NOW()), updated_at = NOW() WHERE id = $1`,
+      // Aviso, página do cliente e ronda podem chegar juntos: só o primeiro aprova e envia o e-mail.
+      const [changed] = await query(
+        `UPDATE orders SET payment_status = 'approved', mp_status = 'approved', order_status = 'aprovado', paid_at = COALESCE(paid_at, NOW()), updated_at = NOW()
+          WHERE id = $1 AND payment_status <> 'approved' AND order_status <> 'cancelado' RETURNING id`,
         [order.id]
       );
+      if (!changed) return;
       await query(
         `INSERT INTO order_status_history (order_id, from_status, to_status, note, actor)
          VALUES ($1, $2, 'aprovado', 'Pagamento confirmado via webhook Mercado Pago.', 'webhook:mercadopago')`,
@@ -244,7 +281,7 @@ async function applyPaymentTransition({ order, mpStatus, official = null }) {
     }
 
     await sendTransactionalEmail({ order: { ...order, order_status: 'aprovado' }, templateKey: 'payment_confirmed' });
-    return;
+    return 'approved';
   }
 
   if (mpStatus === 'refunded' || mpStatus === 'charged_back') {

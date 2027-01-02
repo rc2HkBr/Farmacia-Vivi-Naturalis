@@ -9,6 +9,8 @@ async function getAccessToken() {
   return process.env.MERCADOPAGO_ACCESS_TOKEN?.trim() || '';
 }
 
+export const hasMercadoPagoToken = async () => Boolean(await getAccessToken());
+
 /** Usado pelo webhook: assinatura do painel ou, na falta, a variável de ambiente. */
 export async function getWebhookSecret() {
   const fromPanel = (await readIntegrationSecret('mercadopago', 'webhook_secret')).trim();
@@ -250,6 +252,7 @@ export async function fetchMercadoPagoPaymentStatus(mpPaymentId) {
       Authorization: `Bearer ${token}`,
       Accept: 'application/json',
     },
+    signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) return null;
   return res.json();

@@ -12,11 +12,14 @@ import { pipeline } from 'node:stream/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { hasDatabaseUrl } from './db/client.js';
 import { expirePendingOrders } from './services/expiration.js';
+import { reconcilePendingOrders } from './services/webhooks.js';
 import { UPLOADS_ROUTE, getUploadsDir } from './services/storage.js';
 import { sendJson } from './utils/http.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CRON_INTERVAL_MS = 10 * 60 * 1000;
+/** De quanto em quanto tempo a loja pergunta ao Mercado Pago pelos pagamentos pendentes. */
+const PAYMENTS_INTERVAL_MS = 60 * 1000;
 
 const MIME = {
   '.avif': 'image/avif',
@@ -266,6 +269,22 @@ function startCron() {
   };
   setInterval(run, CRON_INTERVAL_MS).unref();
   run();
+
+  let checking = false;
+  const checkPayments = async () => {
+    if (checking) return;
+    checking = true;
+    try {
+      const { approved } = await reconcilePendingOrders();
+      if (approved.length) console.log(`[pagamentos] ${approved.length} pagamento(s) confirmado(s) na consulta da loja.`);
+    } catch (err) {
+      console.error('[pagamentos] falha na consulta:', err.message);
+    } finally {
+      checking = false;
+    }
+  };
+  setInterval(checkPayments, PAYMENTS_INTERVAL_MS).unref();
+  checkPayments();
 }
 
 async function start() {

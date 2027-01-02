@@ -1,6 +1,24 @@
 import { hasDatabaseUrl, query, getLocalStore } from '../db/client.js';
 import { releaseReservedStock } from './orders.js';
 import { sendTransactionalEmail } from './email.js';
+import { hasMercadoPagoToken } from './mercadoPago.js';
+import { reconcilePendingMercadoPagoOrder } from './webhooks.js';
+
+/** Sem resposta do Mercado Pago, o pedido vencido espera até este prazo antes de ser cancelado. */
+const MAX_WAIT_MS = 24 * 60 * 60 * 1000;
+
+/** Última pergunta ao Mercado Pago antes de cancelar: pedido pago não pode vencer. */
+async function canExpire(order, nowMs) {
+  const paymentId = String(order.mp_payment_id || '');
+  if (!paymentId || paymentId.startsWith('mp_sandbox_') || !(await hasMercadoPagoToken())) return true;
+  const result = await reconcilePendingMercadoPagoOrder(order.order_number, { onlyApproved: true }).catch(() => null);
+  if (result) {
+    if (result.mp_status !== 'approved') return true;
+    if (!result.approved) console.warn(`[pagamentos] pedido ${order.order_number} pago com divergência. Confira no Mercado Pago.`);
+    return false;
+  }
+  return nowMs - new Date(order.expires_at).getTime() > MAX_WAIT_MS;
+}
 
 export async function expirePendingOrders(nowDate = new Date()) {
   const nowIso = nowDate.toISOString();
@@ -14,6 +32,7 @@ export async function expirePendingOrders(nowDate = new Date()) {
     );
 
     for (const order of candidates) {
+      if (!(await canExpire(order, nowMs))) continue;
       const items = (store.order_items || []).filter((i) => i.order_id === order.id);
       if (order.stock_reserved) {
         await releaseReservedStock(items);
@@ -51,6 +70,7 @@ export async function expirePendingOrders(nowDate = new Date()) {
   );
 
   for (const order of candidates) {
+    if (!(await canExpire(order, nowMs))) continue;
     // Atualização atômica evita corrida com webhook chegando simultaneamente
     const updated = await query(
       `UPDATE orders
