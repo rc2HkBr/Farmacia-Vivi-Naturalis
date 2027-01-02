@@ -3211,3 +3211,27 @@
   font-size: 0.8rem;
   font-weight: 650;
 }
+
+/* Miniatura do produto na lista do catálogo */
+.admin-product-thumb {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border: 1px solid var(--ad-line);
+  border-radius: 10px;
+  background: #fff;
+  object-fit: contain;
+}
+.admin-product-thumb--empty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+}
+
+/* Filtro selecionado visível (antes ficava com texto claro sobre fundo branco) */
+.admin-shell--vivinaturalis .admin-main button.admin-filter-pill.is-active:not(.admin-nav-btn):not(.theme-switch-control) {
+  background: #0f5c41;
+  border-color: #0f5c41;
+  color: #fff;
+}

@@ -10,7 +10,7 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table';
-import { ArrowUpDown, ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { ArrowUpDown, ChevronLeft, ChevronRight, ImageOff, Search } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -120,12 +120,26 @@ export function ProductDataTable({ products = [], onToggle, onEdit }) {
       columnHelper.columns([
         columnHelper.accessor('name', {
           header: ({ column }) => <SortHeader column={column}>Produto</SortHeader>,
-          cell: ({ row }) => (
-            <div className="flex min-w-[190px] flex-col">
-              <span className="font-semibold">{row.original.name}</span>
-              <span className="text-xs text-muted-foreground">{row.original.slug}</span>
-            </div>
-          ),
+          cell: ({ row }) => {
+            const images = row.original.images || [];
+            const image = images.find((i) => i.view_type === 'frente') || images[0];
+            const src = image?.url_thumb || image?.url_card;
+            return (
+              <div className="flex min-w-[240px] items-center gap-3">
+                {src ? (
+                  <img className="admin-product-thumb" src={src} alt="" width="48" height="48" loading="lazy" />
+                ) : (
+                  <span className="admin-product-thumb admin-product-thumb--empty" role="img" aria-label="Sem foto">
+                    <ImageOff size={18} aria-hidden="true" />
+                  </span>
+                )}
+                <div className="flex flex-col">
+                  <span className="font-semibold">{row.original.name}</span>
+                  <span className="text-xs text-muted-foreground">{row.original.slug}</span>
+                </div>
+              </div>
+            );
+          },
         }),
         columnHelper.accessor('default_stock_mode', {
           header: 'Modalidade',
