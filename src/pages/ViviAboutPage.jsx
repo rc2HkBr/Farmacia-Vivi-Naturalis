@@ -243,10 +243,10 @@ export function ViviAboutPage() {
           <div className="vivi-about-hero__visual" aria-hidden="true">
             <div className="vivi-about-hero__photo">
               <img
-                src="/assets/media/vivi-fundadora.jpg"
+                src="/assets/media/fabricacao-cartelas.jpg"
                 alt=""
-                width="720"
-                height="900"
+                width="600"
+                height="635"
                 loading="eager"
               />
             </div>

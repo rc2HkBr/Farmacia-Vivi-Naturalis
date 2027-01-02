@@ -118,8 +118,12 @@ export function toggleTheme() {
 
 let mediaBound = false;
 
+// a Vivi abre sempre no claro, salvo a escolha de quem já alternou
+const DEFAULTS_TO_LIGHT = () =>
+  typeof document !== 'undefined' && document.documentElement.dataset.client === 'vivinaturalis';
+
 export function initTheme() {
-  const initial = getSavedTheme() || getSystemTheme();
+  const initial = getSavedTheme() || (DEFAULTS_TO_LIGHT() ? 'light' : getSystemTheme());
   applyTheme(initial, { persist: false });
   applyPalette(getSavedPalette() || 'botanico', { persist: false });
 
@@ -127,7 +131,7 @@ export function initTheme() {
     mediaBound = true;
     const mql = window.matchMedia('(prefers-color-scheme: dark)');
     mql.addEventListener?.('change', (e) => {
-      if (!getSavedTheme()) {
+      if (!getSavedTheme() && !DEFAULTS_TO_LIGHT()) {
         applyTheme(e.matches ? 'dark' : 'light', { persist: false });
       }
     });

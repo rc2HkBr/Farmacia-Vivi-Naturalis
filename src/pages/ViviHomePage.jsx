@@ -250,6 +250,7 @@ export function ViviHomePage({ onOpenCart }) {
           </div>
 
           <div className="vivi-hero__media">
+            <span className="vivi-dose">Você só paga se aprovar</span>
             <div className="vivi-hero__frame vivi-hero__frame--product">
               {brand.copy.showcase3d?.length ? (
                 <ViviShowcase3D

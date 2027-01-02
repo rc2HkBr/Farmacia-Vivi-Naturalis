@@ -1,3 +1,4 @@
+import '@fontsource-variable/archivo/wdth.css';
 import React, { Suspense, addTransitionType, lazy, startTransition, useEffect, useState } from 'react';
 import { Button } from '@heroui/react';
 import { apiClient } from './api/client.js';
