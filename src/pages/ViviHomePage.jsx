@@ -9,6 +9,7 @@ import { formatBRL, showToast } from '../utils/format.js';
 import { ProductCard } from '../components/ProductCard.jsx';
 import { FormulaMagistral } from '../components/FormulaMagistral.jsx';
 import { AnimatedAccordion } from '../components/AnimatedAccordion.jsx';
+import { MutedVideo } from '../components/MutedVideo.jsx';
 import { PromoBanner } from '../components/PromoBanner.jsx';
 import { Link } from '../components/Link.jsx';
 import { ViviShowcase3D } from '../components/vivi3d/ViviShowcase3D.jsx';
@@ -173,6 +174,7 @@ export function ViviHomePage({ onOpenCart }) {
   const whatsappHref = brandHelpers.whatsappLink(
     'Olá! Vim pelo site da Vivi Naturalis e gostaria de falar com a equipe.'
   );
+  const processVideo = brand.copy.processVideo;
 
   const quickAddToCart = (product, variant) => {
     if (!product || !variant) return;
@@ -353,6 +355,61 @@ export function ViviHomePage({ onOpenCart }) {
                 </Link>
               );
             })}
+        </div>
+      </Reveal>
+
+      {/* ATENDIMENTO DA VIVI — vídeo em ponto estratégico de confiança */}
+      <Reveal className="container vivi-owner">
+        <div className="vivi-owner__inner">
+          <div className="vivi-owner__media">
+            {processVideo ? (
+              <MutedVideo
+                src={processVideo.src}
+                poster={processVideo.poster}
+                frameClassName="vivi-owner__video"
+                preload="none"
+                controls
+                startMuted={false}
+                soundToggle={false}
+                ariaLabel={processVideo.label}
+              />
+            ) : (
+              <MutedVideo
+                src={heroMedia.video}
+                poster={heroMedia.poster || heroMedia.image}
+                frameClassName="vivi-owner__video"
+                preload="none"
+                controls
+                soundToggle={false}
+                ariaLabel="Vivi, representante da Vivi Naturalis"
+              />
+            )}
+            <span className="vivi-owner__badge">{processVideo?.badge || 'Atendimento da Vivi'}</span>
+          </div>
+          <div className="vivi-owner__copy">
+            <span className="eyebrow">{processVideo?.eyebrow || 'Quem cuida da sua fórmula'}</span>
+            <h2>{processVideo?.title || 'Atendimento de verdade, do orçamento à entrega.'}</h2>
+            <p>
+              {processVideo?.text ||
+                'A equipe de farmacêuticas da Vivi acompanha cada etapa, do primeiro contato à entrega. É esse cuidado que faz a diferença na sua fórmula — e o motivo para comprar com a gente.'}
+            </p>
+            <p className="vivi-owner__social">
+              <strong>{brand.instagramFollowers}</strong> pessoas acompanham a Vivi no Instagram.
+            </p>
+            <ul className="vivi-owner__list">
+              <li><IconCheck /> Conversa direta pelo WhatsApp</li>
+              <li><IconCheck /> Conferência farmacêutica antes de manipular</li>
+              <li><IconCheck /> Retirada na farmácia ou entrega em Unaí</li>
+            </ul>
+            <div className="vivi-owner__actions">
+              <Button variant="primary" onPress={() => navigate('/enviar-receita')}>
+                Enviar minha receita
+              </Button>
+              <Button variant="outline" onPress={() => navigate('/sobre#videos')}>
+                Ver mais vídeos
+              </Button>
+            </div>
+          </div>
         </div>
       </Reveal>
 
