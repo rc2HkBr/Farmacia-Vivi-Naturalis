@@ -233,7 +233,7 @@ async function applyPaymentTransition({ order, mpStatus, official = null }) {
       });
     } else {
       await query(
-        `UPDATE orders SET payment_status = 'approved', mp_status = 'approved', order_status = 'aprovado', updated_at = NOW() WHERE id = $1`,
+        `UPDATE orders SET payment_status = 'approved', mp_status = 'approved', order_status = 'aprovado', paid_at = COALESCE(paid_at, NOW()), updated_at = NOW() WHERE id = $1`,
         [order.id]
       );
       await query(
