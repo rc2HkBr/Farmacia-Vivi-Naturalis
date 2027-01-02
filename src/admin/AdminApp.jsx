@@ -1373,7 +1373,7 @@ export function AdminApp() {
                     { Icon: Truck, label: 'Pedidos prontos', count: tabData.metrics.status_breakdown?.pronto_para_retirada, tab: 'logistics', filter: 'prontos' },
                     { Icon: Boxes, label: 'Estoque baixo ou esgotado', count: tabData.alerts.low_stock_count, tab: 'products', filter: '' },
                   ].map(({ Icon, label, count, tab, filter }) => (
-                    <button key={label} type="button" onClick={() => openAdminTab(tab, filter)}>
+                    <button key={label} type="button" className={count > 0 ? 'has-count' : ''} onClick={() => openAdminTab(tab, filter)}>
                       <Icon className="admin-queue-icon" size={20} aria-hidden="true" />
                       <span className="admin-queue-value">
                         <strong>{count ?? 0}</strong>
@@ -1470,6 +1470,9 @@ export function AdminApp() {
                           ))}
                         </div>
                       </div>
+                      {total === 0 ? (
+                        <p className="admin-vivi-chart-empty">Nenhuma venda aprovada nos últimos {viviChartRange} dias. O gráfico aparece assim que entrar o primeiro pagamento.</p>
+                      ) : (
                       <div className="admin-vivi-chart-plot">
                         <div className="admin-vivi-yaxis" aria-hidden="true">
                           {ticks.map((v) => (
@@ -1490,51 +1493,45 @@ export function AdminApp() {
                           ))}
                         </div>
                       </div>
+                      )}
                     </>
                   );
                 })()}
               </section>
             ) : null}
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: '1rem' }}>
-              <Card className="admin-panel rounded-none shadow-none">
-                <h2 className="display-heading" style={{ fontSize: '1.35rem', marginBottom: '0.6rem' }}>
-                  {brandHelpers.cityUfDash} vs. outras localidades
-                </h2>
-                <p style={{ margin: '0.35rem 0' }}>
-                  <strong>{brandHelpers.cityUfDash}:</strong> {tabData.metrics.region_comparison.unai.count} pedidos aprovados (
-                  {formatBRL(tabData.metrics.region_comparison.unai.revenue_cents)})
-                </p>
-                <p style={{ margin: '0.35rem 0' }}>
-                  <strong>Brasil:</strong> {tabData.metrics.region_comparison.brasil.count} pedidos aprovados (
-                  {formatBRL(tabData.metrics.region_comparison.brasil.revenue_cents)})
-                </p>
+            <div className="admin-vivi-summary">
+              <Card className="admin-panel admin-vivi-card rounded-none shadow-none">
+                <h2>{brandHelpers.cityUfDash} vs. outras localidades</h2>
+                <ul className="admin-vivi-list">
+                  {[
+                    [brandHelpers.cityUfDash, tabData.metrics.region_comparison.unai],
+                    ['Brasil', tabData.metrics.region_comparison.brasil],
+                  ].map(([place, data]) => (
+                    <li key={place}>
+                      <span>{place}<small>{data.count} pedidos aprovados</small></span>
+                      <strong>{formatBRL(data.revenue_cents)}</strong>
+                    </li>
+                  ))}
+                </ul>
               </Card>
-              <Card className="admin-panel rounded-none shadow-none">
-                <h2 className="display-heading" style={{ fontSize: '1.35rem', marginBottom: '0.6rem' }}>
-                  Alertas Operacionais &amp; Bancada
-                </h2>
-                <p style={{ margin: '0.35rem 0' }}>
-                  • Receitas aguardando orçamento:{' '}
-                  <strong>{tabData.alerts.pending_prescriptions_count ?? 0}</strong>
-                </p>
-                <p style={{ margin: '0.35rem 0' }}>
-                  • Pedidos em bancada de manipulação:{' '}
-                  <strong>{tabData.alerts.in_manipulation_count ?? 0}</strong>
-                </p>
-                <p style={{ margin: '0.35rem 0' }}>
-                  • Pedidos pagos aguardando despacho: <strong>{tabData.alerts.awaiting_dispatch_count}</strong>
-                </p>
-                <p style={{ margin: '0.35rem 0' }}>
-                  • Insumos/frascos abaixo do mínimo:{' '}
-                  <strong>{tabData.alerts.low_raw_materials_count ?? 0}</strong>
-                </p>
-                <p style={{ margin: '0.35rem 0' }}>
-                  • Variações com estoque baixo / esgotado: <strong>{tabData.alerts.low_stock_count}</strong>
-                </p>
-                <p style={{ margin: '0.35rem 0' }}>
-                  • Trocas / ocorrências pendentes: <strong>{tabData.alerts.pending_returns_count}</strong>
-                </p>
+              <Card className="admin-panel admin-vivi-card rounded-none shadow-none">
+                <h2>Alertas operacionais e bancada</h2>
+                <ul className="admin-vivi-list">
+                  {[
+                    ['Receitas aguardando orçamento', tabData.alerts.pending_prescriptions_count],
+                    ['Pedidos em bancada de manipulação', tabData.alerts.in_manipulation_count],
+                    ['Pedidos pagos aguardando despacho', tabData.alerts.awaiting_dispatch_count],
+                    ['Insumos/frascos abaixo do mínimo', tabData.alerts.low_raw_materials_count],
+                    ['Variações com estoque baixo ou esgotado', tabData.alerts.low_stock_count],
+                    ['Trocas e ocorrências pendentes', tabData.alerts.pending_returns_count],
+                  ].map(([label, count]) => (
+                    <li key={label} className={count > 0 ? 'has-count' : ''}>
+                      <span>{label}</span>
+                      <strong>{count ?? 0}</strong>
+                    </li>
+                  ))}
+                </ul>
               </Card>
             </div>
 
