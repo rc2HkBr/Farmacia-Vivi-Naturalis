@@ -190,7 +190,7 @@ export function AdminAuthSkeleton() {
         <div className="ld-auth-card">
           <div className="ld-auth-head">
             <div className="brand-wordmark">
-              cloth<span>Store</span>
+              {brand.name}
             </div>
             <MatrixLoader variant="orbit" />
           </div>

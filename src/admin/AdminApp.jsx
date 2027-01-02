@@ -6,6 +6,7 @@ import {
   CalendarClock,
   ArrowUpRight,
   ChevronDown,
+  CalendarDays,
   ClipboardList,
   HelpCircle,
   LayoutDashboard,
@@ -15,6 +16,8 @@ import {
   RefreshCw,
   ShieldCheck,
   ShoppingCart,
+  TrendingUp,
+  XCircle,
   Store,
   Ticket,
   Truck,
@@ -1383,6 +1386,26 @@ export function AdminApp() {
             )}
 
             {viviDashboard ? <h2 className="admin-vivi-kpi-heading">Indicadores de vendas</h2> : null}
+            {viviDashboard ? (
+              <div className="kpi-grid admin-vivi-kpis">
+                {[
+                  { Icon: CalendarDays, tone: 'green', label: 'Vendas hoje', value: formatBRL(tabData.metrics.sales_today_cents) },
+                  { Icon: Wallet, tone: 'blue', label: 'Vendas no mês', value: formatBRL(tabData.metrics.sales_month_cents) },
+                  { Icon: Receipt, tone: 'violet', label: 'Ticket médio', value: formatBRL(tabData.metrics.ticket_avg_cents) },
+                  { Icon: TrendingUp, tone: 'gold', label: 'Margem bruta estimada', value: formatBRL(tabData.metrics.gross_margin_cents) },
+                  { Icon: XCircle, tone: 'red', label: 'Cancelamento', value: `${tabData.metrics.cancellation_rate_pct}%` },
+                ].map(({ Icon, tone, label, value }) => (
+                  <Card key={label} className="kpi-card admin-vivi-kpi rounded-xl shadow-none">
+                    <span className={`admin-vivi-kpi-icon admin-vivi-kpi-icon--${tone}`} aria-hidden="true">
+                      <Icon size={18} />
+                    </span>
+                    <div className="kpi-label">{label}</div>
+                    <div className="kpi-value">{value}</div>
+                  </Card>
+                ))}
+              </div>
+            ) : null}
+            {!viviDashboard ? (
             <div className="kpi-grid">
               <Card className="kpi-card rounded-none shadow-none">
                 <div className="kpi-label">Vendas hoje</div>
@@ -1407,6 +1430,31 @@ export function AdminApp() {
                 <div className="kpi-value">{tabData.metrics.cancellation_rate_pct}%</div>
               </Card>
             </div>
+            ) : null}
+            {viviDashboard ? (
+              <section className="admin-panel admin-vivi-chart" aria-labelledby="admin-vivi-chart-title">
+                <div className="admin-vivi-chart-head">
+                  <div>
+                    <h2 id="admin-vivi-chart-title">Vendas e entradas</h2>
+                    <p>Faturamento diário (últimos 14 dias)</p>
+                  </div>
+                </div>
+                {(() => {
+                  const days = tabData.metrics.daily_sales_14d || [];
+                  const max = Math.max(1, ...days.map((d) => d.cents));
+                  return (
+                    <div className="admin-vivi-bars" role="img" aria-label="Gráfico de faturamento diário dos últimos 14 dias">
+                      {days.map((d) => (
+                        <div className="admin-vivi-bar-col" key={d.date} title={`${d.date.slice(8)}/${d.date.slice(5, 7)}: ${formatBRL(d.cents)}`}>
+                          <div className="admin-vivi-bar" style={{ height: `${Math.max(2, (d.cents / max) * 100)}%` }} />
+                          <span>{d.date.slice(8)}/{d.date.slice(5, 7)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })()}
+              </section>
+            ) : null}
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: '1rem' }}>
               <Card className="admin-panel rounded-none shadow-none">

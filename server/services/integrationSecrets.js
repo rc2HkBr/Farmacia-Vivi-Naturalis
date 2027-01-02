@@ -4,6 +4,11 @@ import { logAudit } from './adminService.js';
 
 /** Chaves aceitas por provedor. Tudo é criptografado no banco e nunca volta ao painel em texto. */
 export const PROVIDER_KEYS = {
+  mercadopago: [
+    { key: 'access_token', label: 'Access Token (produção APP_USR- ou teste TEST-)', secret: true },
+    { key: 'public_key', label: 'Public Key (opcional)', secret: false },
+    { key: 'webhook_secret', label: 'Assinatura secreta do webhook', secret: true },
+  ],
   mercadolivre: [
     { key: 'app_id', label: 'App ID', secret: false },
     { key: 'client_secret', label: 'Chave secreta (Client Secret)', secret: true },

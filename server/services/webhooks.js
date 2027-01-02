@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { hasDatabaseUrl, query, getLocalStore } from '../db/client.js';
-import { fetchMercadoPagoPaymentStatus } from './mercadoPago.js';
+import { fetchMercadoPagoPaymentStatus, getWebhookSecret } from './mercadoPago.js';
 import { releaseReservedStock } from './orders.js';
 import { sendTransactionalEmail } from './email.js';
 
@@ -55,6 +55,7 @@ export async function processMercadoPagoWebhook({
     xSignature,
     xRequestId,
     dataId,
+    secret: await getWebhookSecret(),
   });
 
   if (!signatureValid) {

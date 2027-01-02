@@ -1,8 +1,59 @@
 import crypto from 'node:crypto';
 import { brand, brandHelpers } from '../config/brand.js';
+import { readIntegrationSecret } from './integrationSecrets.js';
 
-function getAccessToken() {
+/** Token do painel (Integrações) tem prioridade; a variável de ambiente do deploy é reserva. */
+async function getAccessToken() {
+  const fromPanel = (await readIntegrationSecret('mercadopago', 'access_token')).trim();
+  if (fromPanel) return fromPanel;
   return process.env.MERCADOPAGO_ACCESS_TOKEN?.trim() || '';
+}
+
+/** Usado pelo webhook: assinatura do painel ou, na falta, a variável de ambiente. */
+export async function getWebhookSecret() {
+  const fromPanel = (await readIntegrationSecret('mercadopago', 'webhook_secret')).trim();
+  if (fromPanel) return fromPanel;
+  return process.env.MERCADOPAGO_WEBHOOK_SECRET?.trim() || '';
+}
+
+/** Testa o token chamando a API do Mercado Pago. Não grava nada. */
+export async function testMercadoPagoConnection() {
+  const token = await getAccessToken();
+  if (!token) return { ok: false, error: 'Cole o Access Token antes de testar.' };
+  const res = await fetch('https://api.mercadopago.com/users/me', {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    return { ok: false, error: data?.message || 'Token recusado pelo Mercado Pago.' };
+  }
+  // Avisos que o teste simples não mostrava: a chave pode ser válida e mesmo assim
+  // não gerar Pix (ex.: credencial de um usuário de teste do Mercado Pago).
+  const warnings = [];
+  const tags = Array.isArray(data.tags) ? data.tags : [];
+  const isTestUser = tags.includes('test_user') || token.startsWith('TEST-');
+  if (isTestUser) {
+    warnings.push('Estas chaves são de uma conta de TESTE do Mercado Pago. Conta de teste não gera Pix de verdade: use as credenciais de produção da conta da farmácia.');
+  }
+  if (data.site_id && data.site_id !== 'MLB') {
+    warnings.push(`A conta é de outro país (${data.site_id}). O Pix só funciona em conta do Brasil.`);
+  }
+  const publicKey = (await readIntegrationSecret('mercadopago', 'public_key')).trim()
+    || process.env.MERCADOPAGO_PUBLIC_KEY?.trim() || process.env.VITE_MERCADOPAGO_PUBLIC_KEY?.trim() || '';
+  if (publicKey && publicKey.startsWith('TEST-') !== token.startsWith('TEST-')) {
+    warnings.push('A Public Key e o Access Token são de ambientes diferentes (um de teste e outro de produção). Cole os dois da mesma tela de credenciais.');
+  }
+  if (!isTestUser) {
+    warnings.push('Para receber Pix, a conta precisa ter uma chave Pix cadastrada no app do Mercado Pago (Seu negócio > Pix > Chaves).');
+  }
+  return {
+    ok: true,
+    nickname: data.nickname || '',
+    environment: isTestUser ? 'teste' : 'produção',
+    account_type: isTestUser ? 'usuário de teste' : 'conta real',
+    site_id: data.site_id || '',
+    warnings,
+  };
 }
 
 function getWebhookBaseUrl() {
@@ -35,7 +86,7 @@ export async function createMercadoPagoPayment({
   paymentMethodId = '',
   issuerId = '',
 }) {
-  const token = getAccessToken();
+  const token = await getAccessToken();
   const amount = Number((order.total_cents / 100).toFixed(2));
   const pixExpiresAt = new Date(Date.now() + 30 * 60 * 1000);
   const boletoExpiresAt = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
@@ -190,7 +241,7 @@ export async function createMercadoPagoPayment({
 }
 
 export async function fetchMercadoPagoPaymentStatus(mpPaymentId) {
-  const token = getAccessToken();
+  const token = await getAccessToken();
   if (!token) {
     return null;
   }
