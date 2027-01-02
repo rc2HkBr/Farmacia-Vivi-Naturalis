@@ -133,6 +133,37 @@ export async function processMercadoPagoWebhook({
   return { ok: true, idempotent: false, order_number: order.order_number, mp_status: mpStatus };
 }
 
+/**
+ * Consulta direta ao Mercado Pago para um pedido ainda pendente.
+ * Usado pela leitura de status do checkout, para não depender só do webhook.
+ * Ignora pedidos sem pagamento real (sandbox) e não altera nada se o MP não confirmar.
+ */
+export async function reconcilePendingMercadoPagoOrder(orderNumber) {
+  const clean = String(orderNumber || '').trim().toUpperCase();
+  if (!clean) return null;
+
+  let order = null;
+  if (!hasDatabaseUrl()) {
+    const store = getLocalStore();
+    order = (store.orders || []).find((o) => o.order_number === clean) || null;
+  } else {
+    const rows = await query('SELECT * FROM orders WHERE order_number = $1 LIMIT 1', [clean]);
+    order = rows[0] || null;
+  }
+
+  const mpPaymentId = String(order?.mp_payment_id || '');
+  if (!order || order.payment_status !== 'pending' || !mpPaymentId || mpPaymentId.startsWith('mp_sandbox_')) {
+    return null;
+  }
+
+  const official = await fetchMercadoPagoPaymentStatus(mpPaymentId);
+  const mpStatus = String(official?.status || '');
+  if (!mpStatus) return null;
+
+  await applyPaymentTransition({ order, mpStatus, official });
+  return { order_number: clean, mp_status: mpStatus };
+}
+
 async function applyPaymentTransition({ order, mpStatus, official = null }) {
   if (!mpStatus) return;
 

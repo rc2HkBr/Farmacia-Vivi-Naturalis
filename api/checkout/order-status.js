@@ -1,4 +1,5 @@
 import { getOrderStatusForPolling, cancelPendingOrderByCustomer } from '../../server/services/orders.js';
+import { reconcilePendingMercadoPagoOrder } from '../../server/services/webhooks.js';
 import { sendJson, methodNotAllowed, getQuery, readJsonBody } from '../../server/utils/http.js';
 
 export default async function handler(req, res) {
@@ -21,6 +22,11 @@ export default async function handler(req, res) {
   if (!pedido) return sendJson(res, 400, { error: 'Informe o número do pedido.' });
 
   try {
+    try {
+      await reconcilePendingMercadoPagoOrder(pedido);
+    } catch (err) {
+      console.error('[api/checkout/order-status] conciliação MP falhou', err?.message || err);
+    }
     const order = await getOrderStatusForPolling(pedido);
     if (!order) return sendJson(res, 404, { error: 'Pedido não encontrado.' });
     return sendJson(res, 200, { order });
