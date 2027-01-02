@@ -27,6 +27,14 @@ export const INSTAGRAM_POSTS = [
 /** Vídeos reais da farmácia exibidos em /sobre#videos. Só entra o que já existe. */
 export const PHARMACY_VIDEOS = [
   {
+    id: 'viviane-apresentacao',
+    title: 'Conheça a Dra. Viviane',
+    text: 'A farmacêutica responsável apresenta a Vivi Naturalis.',
+    duration: '43 s',
+    video: '/assets/video/viviane-apresentacao.mp4',
+    poster: '/assets/video/viviane-apresentacao.webp',
+  },
+  {
     id: 'gomas-de-colageno',
     title: 'Como as gomas de colágeno são feitas',
     text: 'Do preparo à selagem, na nossa farmácia.',

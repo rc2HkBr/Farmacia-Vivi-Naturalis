@@ -1230,10 +1230,9 @@ export function CheckoutPage({ settings = {} }) {
             </div>
           </Card>
 
-          {/* 3. Frete */}
+          {/* Modalidade da etapa de entrega */}
           <Card className="checkout-card rounded-none shadow-none" hidden={step !== 2}>
             <div className="checkout-step-head">
-              <span className="step-badge">3</span>
               <h2 className="display-heading ck-title-section">
                 Modalidade de Frete
               </h2>

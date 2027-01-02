@@ -37,6 +37,15 @@ export const HELP_SECTIONS = {
     ],
     tips: ['O sistema confere a versão do pedido antes de salvar. Se aparecer "conflito de versão", recarregue a lista.'],
   },
+  logistics: {
+    title: 'Logística & Entregas',
+    what: 'Acompanhe pedidos prontos para retirada, em rota e concluídos.',
+    how: [
+      'Use os filtros de etapa ou busque pelo número do pedido, protocolo RX ou cliente.',
+      'Abra um pedido para conferir o endereço e registrar a etapa da entrega.',
+    ],
+    tips: ['Confira a forma de entrega antes de atualizar o pedido.'],
+  },
   content: {
     title: 'Conteúdo & Mídia',
     what: 'Lista dos vídeos da farmácia e dos artigos da página Dicas, com atalhos para as páginas.',
@@ -53,7 +62,8 @@ export const HELP_SECTIONS = {
     title: 'Produtos, Fórmulas & Insumos',
     what: 'Cadastro de fórmulas padronizadas, apresentações, estoque e controle de matérias-primas/embalagens.',
     how: [
-      '"Novo Produto Rápido" cria uma fórmula ou dermocosmético com SKU, embalagem, apresentação, estoque, custo e preço.',
+      'Em "Novo Produto Rápido", preencha a descrição que aparecerá na página do produto.',
+      'Na lista de produtos, clique em "Editar" para atualizar a descrição de um item já cadastrado.',
       '"Aplicar modelo e NCM a todos" grava a linha e o NCM fiscal de cada produto da vitrine, sem mexer em preço ou estoque.',
       '"Matérias-Primas, Excipientes & Embalagens" controla lote, validade, fator de equivalência e estoque mínimo em g/mg/ml/un.',
     ],

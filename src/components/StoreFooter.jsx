@@ -2,7 +2,17 @@ import React from 'react';
 import { brand, brandHelpers } from '../config/brand.js';
 import { getDutyMessage } from '../utils/duty.js';
 
-export function StoreFooter({ settings = {} }) {
+const FOOTER_CATEGORIES = [
+  { slug: 'suplementos', name: 'Suplementos' },
+  { slug: 'dermocosmeticos', name: 'Dermocosméticos' },
+  { slug: 'imunidade-vitaminas', name: 'Vitaminas' },
+  { slug: 'protocolos', name: 'Protocolos' },
+];
+
+export function StoreFooter({ settings = {}, catalogCategories = [] }) {
+  const footerCategories = brand.slug === 'vivinaturalis'
+    ? catalogCategories.filter(({ slug }) => FOOTER_CATEGORIES.some((category) => category.slug === slug))
+    : FOOTER_CATEGORIES;
   const storeName = settings.store_name || brand.name;
   const legalName = settings.legal_name || brand.legalName;
   const cnpj = settings.cnpj || brand.cnpj;
@@ -15,6 +25,7 @@ export function StoreFooter({ settings = {} }) {
   const phoneSecondary = settings.phone_secondary || brand.phones[1];
   const pharmacist = settings.pharmacist_name || brand.pharmacist.name;
   const crf = settings.pharmacist_crf || brand.pharmacist.crf;
+  const presentation = settings.storefront_presentation || {};
   const isPlaceholder = (value, marker) => {
     const text = String(value || '').trim();
     if (!text) return true;
@@ -55,7 +66,7 @@ export function StoreFooter({ settings = {} }) {
                 )}
               </div>
               <p>{brand.copy.footerBlurb || `Fórmulas manipuladas, dermocosméticos e cuidado farmacêutico em ${brandHelpers.cityUfDash}.`}</p>
-              {showPharmacist ? (
+              {showPharmacist && brand.slug !== 'vivinaturalis' ? (
                 <p style={{ marginTop: '0.5rem' }}>
                   <strong>{pharmacist}</strong> · {crf}
                 </p>
@@ -66,11 +77,10 @@ export function StoreFooter({ settings = {} }) {
             <div className="footer-col">
               <h3>Catálogo</h3>
               <ul>
-                <li><a href="/categoria/suplementos">Suplementos</a></li>
                 <li><a href="/catalogo?modalidade=pronta_entrega_unai">Pronta entrega {brand.address.city}</a></li>
-                <li><a href="/categoria/dermocosmeticos">Dermocosméticos</a></li>
-                <li><a href="/categoria/imunidade-vitaminas">Vitaminas</a></li>
-                <li><a href="/categoria/protocolos">Protocolos</a></li>
+                {footerCategories.map(({ slug, name }) => (
+                  <li key={slug}><a href={`/categoria/${encodeURIComponent(slug)}`}>{name}</a></li>
+                ))}
               </ul>
             </div>
 
@@ -80,6 +90,7 @@ export function StoreFooter({ settings = {} }) {
                 <li><a href="/sobre">Sobre nós</a></li>
                 <li><a href="/enviar-receita">Enviar receita</a></li>
                 <li><a href="/rastrear">Acompanhar orçamento</a></li>
+                <li><a href="/perfil">Minha conta e pedidos</a></li>
                 <li><a href="/trocas">Trocas e devoluções</a></li>
                 <li><a href="/privacidade">Privacidade & LGPD</a></li>
                 <li><a href="/termos">Termos de uso</a></li>
@@ -103,11 +114,24 @@ export function StoreFooter({ settings = {} }) {
                 {dutyMessage && <li className="footer-duty">{dutyMessage.text}</li>}
                 {showEmail ? <li><a href={`mailto:${email}`}>{email}</a></li> : null}
                 <li>{hours}</li>
+                {brand.slug === 'vivinaturalis' && <li><a href="/contato">Endereço e localização</a></li>}
               </ul>
             </div>
           </div>
 
           <p className="footer-anvisa">{anvisaNotice}</p>
+          {brand.slug === 'vivinaturalis' ? (
+            <div className="footer-sanitary">
+              <strong>Identificação sanitária</strong>
+              {showPharmacist ? <span>{pharmacist} · {crf}</span> : null}
+              {presentation.anvisa_afe ? <span>AFE {presentation.anvisa_afe}</span> : null}
+              {presentation.anvisa_ae ? <span>AE {presentation.anvisa_ae}</span> : null}
+              {presentation.sanitary_license ? <span>Licença sanitária {presentation.sanitary_license}</span> : null}
+              <a href="https://consultas.anvisa.gov.br/#/empresas/empresas/" target="_blank" rel="noopener noreferrer">
+                Consultar empresas na Anvisa
+              </a>
+            </div>
+          ) : null}
 
           <div className="footer-bottom">
             <div className="studio-credit">

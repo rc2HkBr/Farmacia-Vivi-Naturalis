@@ -1,10 +1,11 @@
-import { hasDatabaseUrl, query, getLocalStore } from '../db/client.js';
+import { hasDatabaseUrl, query, getLocalStore, withTransaction } from '../db/client.js';
 import { sendTransactionalEmail } from './email.js';
 import { issueNfeForOrder } from './nfeProvider.js';
 import { releaseReservedStock } from './orders.js';
 import { expirePendingOrders } from './expiration.js';
 import { calculatePriceFromMargin, slugify, formatCentsToBRL, formatCashLine } from '../utils/formatters.js';
 import { brand } from '../config/brand.js';
+import { uploadMediaBuffer } from './storage.js';
 
 export function isInPersonOrder(order) {
   if (!order) return false;
@@ -570,7 +571,7 @@ export async function listAdminProducts() {
     query('SELECT * FROM products ORDER BY id DESC'),
     query('SELECT * FROM product_variants ORDER BY id ASC'),
     query('SELECT * FROM product_images ORDER BY sort_order ASC'),
-    query('SELECT * FROM categories ORDER BY sort_order ASC'),
+    query('SELECT * FROM categories ORDER BY sort_order ASC, id ASC'),
     query('SELECT * FROM suppliers ORDER BY id ASC'),
     query('SELECT * FROM raw_materials ORDER BY id ASC').catch(() => []),
   ]);
@@ -604,17 +605,22 @@ export async function saveAdminCategory(payload, admin) {
   const slug = slugify(payload.slug || name);
   if (!slug) throw new Error('Slug da categoria inválido.');
   const description = String(payload.description || '').trim();
-  const imageUrl = String(payload.image_url || '').trim();
-  const sortOrder = Math.max(0, Number(payload.sort_order || 0));
+  const imageUrl = payload.image_url == null ? null : String(payload.image_url).trim();
+  const sortOrder = Number(payload.sort_order ?? 0);
+  if (!Number.isSafeInteger(sortOrder) || sortOrder < 0 || sortOrder > 2147483647) {
+    throw new Error('Informe uma ordem inteira válida, maior ou igual a zero.');
+  }
   const active = payload.active !== undefined ? Boolean(payload.active) : true;
   const id = payload.id ? Number(payload.id) : null;
 
   if (!hasDatabaseUrl()) {
     const store = getLocalStore();
     if (!store.categories) store.categories = [];
-    const existing = id
-      ? store.categories.find((category) => Number(category.id) === id)
-      : store.categories.find((category) => category.slug === slug);
+    const existing = id ? store.categories.find((category) => Number(category.id) === id) : null;
+    if (id && !existing) throw new Error('Categoria não encontrada.');
+    if (store.categories.some((category) => category.slug === slug && Number(category.id) !== id)) {
+      throw new Error('Já existe uma categoria com esse slug.');
+    }
     const before = existing ? { ...existing } : null;
     const saved = existing || {
       id: Math.max(0, ...store.categories.map((category) => Number(category.id))) + 1,
@@ -623,7 +629,7 @@ export async function saveAdminCategory(payload, admin) {
       name,
       slug,
       description,
-      image_url: imageUrl,
+      image_url: imageUrl ?? existing?.image_url ?? '',
       sort_order: sortOrder,
       active,
     });
@@ -642,7 +648,7 @@ export async function saveAdminCategory(payload, admin) {
   if (id) {
     const [saved] = await query(
       `UPDATE categories SET
-         name = $1, slug = $2, description = $3, image_url = $4, sort_order = $5, active = $6
+         name = $1, slug = $2, description = $3, image_url = COALESCE($4, image_url), sort_order = $5, active = $6
        WHERE id = $7 RETURNING *`,
       [name, slug, description, imageUrl, sortOrder, active, id]
     );
@@ -654,14 +660,8 @@ export async function saveAdminCategory(payload, admin) {
   const [saved] = await query(
     `INSERT INTO categories (name, slug, description, image_url, sort_order, active)
      VALUES ($1, $2, $3, $4, $5, $6)
-     ON CONFLICT (slug) DO UPDATE SET
-       name = EXCLUDED.name,
-       description = EXCLUDED.description,
-       image_url = EXCLUDED.image_url,
-       sort_order = EXCLUDED.sort_order,
-       active = EXCLUDED.active
      RETURNING *`,
-    [name, slug, description, imageUrl, sortOrder, active]
+    [name, slug, description, imageUrl ?? '', sortOrder, active]
   );
   await logAudit({ admin, action: 'create_category', entityType: 'category', entityId: saved.id, afterData: saved });
   return saved;
@@ -867,6 +867,10 @@ export async function saveAdminProduct(payload, admin) {
   if (nameRequired && String(payload.name || '').trim().length < 2) {
     throw new Error('Nome do produto é obrigatório.');
   }
+  const description = typeof payload.description === 'string' ? payload.description.trim() : '';
+  if ((!isUpdate || payload.description !== undefined) && !description) {
+    throw new Error('Informe a descrição do produto.');
+  }
   const slug = slugify(payload.slug || payload.name);
 
   if (!hasDatabaseUrl()) {
@@ -874,12 +878,13 @@ export async function saveAdminProduct(payload, admin) {
     if (isUpdate) {
       const p = store.products.find((x) => Number(x.id) === Number(payload.id));
       if (!p) throw new Error('Produto não encontrado.');
-      const before = { name: p.name, active: p.active, default_stock_mode: p.default_stock_mode };
+      const before = { name: p.name, active: p.active, default_stock_mode: p.default_stock_mode, description: p.description };
       Object.assign(p, {
         name: payload.name ?? p.name,
         category_id: Number(payload.category_id || p.category_id),
         supplier_id: Number(payload.supplier_id || p.supplier_id),
-        description: payload.description ?? p.description,
+        description: description || p.description,
+        hide_packaging_art: payload.hide_packaging_art ?? p.hide_packaging_art,
         model: payload.model ?? p.model ?? '',
         ncm: payload.ncm ?? p.ncm ?? '',
         gender: payload.gender || p.gender,
@@ -907,7 +912,7 @@ export async function saveAdminProduct(payload, admin) {
           }
         }
       }
-      await logAudit({ admin, action: 'update_product', entityType: 'product', entityId: p.id, beforeData: before, afterData: { name: p.name, active: p.active } });
+      await logAudit({ admin, action: 'update_product', entityType: 'product', entityId: p.id, beforeData: before, afterData: { name: p.name, active: p.active, description: p.description } });
       return p;
     }
 
@@ -924,7 +929,7 @@ export async function saveAdminProduct(payload, admin) {
       supplier_id: Number(payload.supplier_id || 1),
       name: payload.name.trim(),
       slug,
-      description: payload.description || `Fórmula manipulada ${brand.name}.`,
+      description,
       short_description: payload.short_description || '',
       gender: payload.gender || 'unissex',
       tags: stockMode === 'pronta_entrega_unai' ? [`Manipulado em ${brand.address.city}`] : ['Lançamento'],
@@ -995,9 +1000,11 @@ export async function saveAdminProduct(payload, admin) {
         default_stock_mode = COALESCE($4, default_stock_mode),
         model = COALESCE($6, model),
         ncm = COALESCE($7, ncm),
+        description = COALESCE($8, description),
+        hide_packaging_art = COALESCE($9, hide_packaging_art),
         updated_at = NOW()
        WHERE id = $5 RETURNING *`,
-      [payload.name, payload.active, payload.featured, payload.default_stock_mode, payload.id, payload.model ?? null, payload.ncm ?? null]
+      [payload.name, payload.active, payload.featured, payload.default_stock_mode, payload.id, payload.model ?? null, payload.ncm ?? null, description || null, payload.hide_packaging_art ?? null]
     );
     if (Array.isArray(payload.variants)) {
       for (const v of payload.variants) {
@@ -1018,53 +1025,56 @@ export async function saveAdminProduct(payload, admin) {
     return updated;
   }
 
-  const [created] = await query(
-    `INSERT INTO products (category_id, supplier_id, name, slug, description, gender, fabric_composition, care_instructions, active_ingredients, pharmaceutical_form, dosage, posology, contraindications, manipulation_days, prescription_required, product_kind, weight_grams, height_cm, width_cm, length_cm, default_stock_mode, active, featured, is_new, model, ncm)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,10,6,6,$18,TRUE,$19,TRUE,$20,$21) RETURNING *`,
-    [
-      Number(payload.category_id || 1),
-      Number(payload.supplier_id || 1),
-      payload.name.trim(),
-      slug,
-      payload.description || `Fórmula manipulada ${brand.name}.`,
-      payload.gender || 'unissex',
-      payload.active_ingredients || payload.fabric_composition || 'Ativos selecionados',
-      payload.posology || payload.care_instructions || 'Conservar em local seco e fresco.',
-      payload.active_ingredients || payload.fabric_composition || 'Ativos selecionados',
-      payload.pharmaceutical_form || 'Cápsulas vegetais',
-      payload.dosage || 'Conforme prescrição',
-      payload.posology || payload.care_instructions || 'Conforme orientação profissional.',
-      payload.contraindications || '',
-      Number(payload.manipulation_days ?? 1),
-      Boolean(payload.prescription_required),
-      payload.product_kind || 'formula',
-      Number(payload.weight_grams || 180),
-      payload.default_stock_mode || 'pronta_entrega_unai',
-      Boolean(payload.featured),
-      String(payload.model || ''),
-      String(payload.ncm || ''),
-    ]
-  );
+  const created = await withTransaction(async (tx) => {
+    const [product] = await tx(
+      `INSERT INTO products (category_id, supplier_id, name, slug, description, gender, fabric_composition, care_instructions, active_ingredients, pharmaceutical_form, dosage, posology, contraindications, manipulation_days, prescription_required, product_kind, weight_grams, height_cm, width_cm, length_cm, default_stock_mode, active, featured, is_new, model, ncm)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,10,6,6,$18,TRUE,$19,TRUE,$20,$21) RETURNING *`,
+      [
+        Number(payload.category_id || 1),
+        Number(payload.supplier_id || 1),
+        payload.name.trim(),
+        slug,
+        description,
+        payload.gender || 'unissex',
+        payload.active_ingredients || payload.fabric_composition || 'Ativos selecionados',
+        payload.posology || payload.care_instructions || 'Conservar em local seco e fresco.',
+        payload.active_ingredients || payload.fabric_composition || 'Ativos selecionados',
+        payload.pharmaceutical_form || 'Cápsulas vegetais',
+        payload.dosage || 'Conforme prescrição',
+        payload.posology || payload.care_instructions || 'Conforme orientação profissional.',
+        payload.contraindications || '',
+        Number(payload.manipulation_days ?? 1),
+        Boolean(payload.prescription_required),
+        payload.product_kind || 'formula',
+        Number(payload.weight_grams || 180),
+        payload.default_stock_mode || 'pronta_entrega_unai',
+        Boolean(payload.featured),
+        String(payload.model || ''),
+        String(payload.ncm || ''),
+      ]
+    );
 
-  await query(
-    `INSERT INTO product_variants (product_id, sku, supplier_sku, color_name, color_hex, size, stock_mode, stock_qty, status, cost_cents, price_cents, lead_time_min_days, lead_time_max_days, ean)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'disponivel',$9,$10,$11,$12,$13)`,
-    [
-      created.id,
-      String(payload.sku || `FC-${created.id}-60`).toUpperCase(),
-      payload.supplier_sku || '',
-      payload.color_name || 'Frasco',
-      payload.color_hex || '#2F5D46',
-      payload.size || '60 cápsulas',
-      payload.default_stock_mode || 'pronta_entrega_unai',
-      Number(payload.stock_qty ?? 5),
-      Number(payload.cost_cents || 5000),
-      Number(payload.price_cents || 12990),
-      payload.default_stock_mode === 'dropshipping' ? 2 : 1,
-      payload.default_stock_mode === 'dropshipping' ? 5 : 2,
-      String(payload.ean || ''),
-    ]
-  );
+    await tx(
+      `INSERT INTO product_variants (product_id, sku, supplier_sku, color_name, color_hex, size, stock_mode, stock_qty, status, cost_cents, price_cents, lead_time_min_days, lead_time_max_days, ean)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'disponivel',$9,$10,$11,$12,$13)`,
+      [
+        product.id,
+        String(payload.sku || `FC-${product.id}-60`).toUpperCase(),
+        payload.supplier_sku || '',
+        payload.color_name || 'Frasco',
+        payload.color_hex || '#2F5D46',
+        payload.size || '60 cápsulas',
+        payload.default_stock_mode || 'pronta_entrega_unai',
+        Number(payload.stock_qty ?? 5),
+        Number(payload.cost_cents || 5000),
+        Number(payload.price_cents || 12990),
+        payload.default_stock_mode === 'dropshipping' ? 2 : 1,
+        payload.default_stock_mode === 'dropshipping' ? 5 : 2,
+        String(payload.ean || ''),
+      ]
+    );
+    return product;
+  });
 
   await logAudit({ admin, action: 'create_product', entityType: 'product', entityId: created.id, afterData: { name: created.name } });
   return created;
@@ -1090,7 +1100,7 @@ export async function getAdminSettingsAndMarketing() {
     query('SELECT * FROM unai_neighborhoods ORDER BY id ASC'),
     query('SELECT * FROM coupons ORDER BY id DESC'),
     query('SELECT * FROM banners ORDER BY sort_order ASC'),
-    query('SELECT * FROM categories ORDER BY sort_order ASC'),
+    query('SELECT * FROM categories ORDER BY sort_order ASC, id ASC'),
     query('SELECT * FROM product_questions ORDER BY created_at DESC LIMIT 100'),
     query('SELECT * FROM product_reviews ORDER BY created_at DESC LIMIT 100'),
     query('SELECT * FROM return_requests ORDER BY created_at DESC LIMIT 100').catch(() => []),
@@ -1110,6 +1120,49 @@ export async function getAdminSettingsAndMarketing() {
 
 export async function updateAdminSettingsAction(payload, admin) {
   const { action } = payload;
+
+  if (action === 'update_storefront_presentation') {
+    const patch = {
+      packaging_enabled: payload.packaging_enabled === true,
+      packaging_alt: String(payload.packaging_alt || '').trim().slice(0, 300),
+      packaging_description: String(payload.packaging_description || '').trim().slice(0, 4000),
+      anvisa_afe: String(payload.anvisa_afe || '').trim().slice(0, 100),
+      anvisa_ae: String(payload.anvisa_ae || '').trim().slice(0, 100),
+      sanitary_license: String(payload.sanitary_license || '').trim().slice(0, 200),
+    };
+    if (patch.packaging_enabled && (!patch.packaging_alt || !patch.packaging_description)) {
+      throw new Error('Informe o texto alternativo e a descrição da arte antes de publicar.');
+    }
+    const localStore = hasDatabaseUrl() ? null : getLocalStore();
+    const previous = localStore
+      ? localStore.store_settings.storefront_presentation
+      : (await query('SELECT storefront_presentation FROM store_settings WHERE id = 1'))[0]?.storefront_presentation;
+
+    if (payload.packaging_file) {
+      const image = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(payload.packaging_file);
+      if (!image) throw new Error('Envie uma imagem PNG, JPG ou WebP.');
+      const upload = await uploadMediaBuffer({
+        mimeType: image[1],
+        buffer: Buffer.from(image[2], 'base64'),
+        filename: 'embalagem-ilustrativa',
+        folder: 'institutional',
+      });
+      patch.packaging_image_url = upload.url;
+    } else if (patch.packaging_enabled && !previous?.packaging_image_url) {
+      throw new Error('Envie a arte da embalagem antes de publicar.');
+    }
+
+    if (localStore) {
+      localStore.store_settings.storefront_presentation = { ...previous, ...patch };
+    } else {
+      await query(
+        'UPDATE store_settings SET storefront_presentation = storefront_presentation || $1::jsonb, updated_at = NOW() WHERE id = 1',
+        [JSON.stringify(patch)]
+      );
+    }
+    await logAudit({ admin, action, entityType: 'settings', afterData: { packaging_enabled: patch.packaging_enabled } });
+    return getAdminSettingsAndMarketing();
+  }
 
   if (!hasDatabaseUrl()) {
     const store = getLocalStore();

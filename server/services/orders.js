@@ -144,9 +144,10 @@ export async function createOrderAndPayment(payload) {
   if (cleanPhone.length < 10 || cleanPhone.length > 11) throw new Error('Informe um celular/WhatsApp com DDD.');
   if (!validateCPF(cleanCpf)) throw new Error('CPF inválido. Verifique os dígitos.');
 
-  const cleanCep = onlyDigits(shipping.cep);
-  if (cleanCep.length !== 8) throw new Error('CEP de entrega inválido.');
-  if (!String(shipping.street || '').trim() || !String(shipping.number || '').trim() || !String(shipping.neighborhood || '').trim()) {
+  const pickup = shipping.method === 'unai_retirada';
+  const cleanCep = pickup ? onlyDigits(brand.address.cep) : onlyDigits(shipping.cep);
+  if (!pickup && cleanCep.length !== 8) throw new Error('CEP de entrega inválido.');
+  if (!pickup && (!String(shipping.street || '').trim() || !String(shipping.number || '').trim() || !String(shipping.neighborhood || '').trim())) {
     throw new Error('Preencha rua, número e bairro de entrega.');
   }
 
@@ -210,6 +211,7 @@ export async function createOrderAndPayment(payload) {
   // 2. Recálculo server-side do frete
   const quote = await calculateShippingQuote({
     cep: cleanCep,
+    pickupOnly: pickup,
     neighborhoodName: shipping.neighborhood,
     items: cartValidation.items,
     splitMixedShipping: Boolean(shipping.split_mixed_shipping),
@@ -217,9 +219,9 @@ export async function createOrderAndPayment(payload) {
 
   const selectedOption =
     quote.options.find((opt) => opt.code === shipping.method) ||
-    quote.options[0];
+    (!shipping.method ? quote.options[0] : undefined);
   if (!selectedOption) {
-    throw new Error('Modalidade de frete indisponível para este CEP.');
+    throw new Error(pickup ? 'Retirada na loja indisponível para estes itens.' : 'Modalidade de frete indisponível para este CEP.');
   }
   const shippingCents = Number(selectedOption.price_cents);
 
@@ -310,10 +312,6 @@ export async function createOrderAndPayment(payload) {
     }
   }
 
-  // Reserva atômica de estoque (dispensada quando é orçamento magistral avulso)
-  const reservedMeta = prescriptionRecord ? [] : await reserveVariantsAtomically(cartValidation.items);
-  const metaByVariant = new Map(reservedMeta.map((r) => [Number(r.variant_id), r]));
-
   const initialExpiresAt =
     paymentMethod === 'pix' || paymentMethod === 'credit_card' || paymentMethod === 'debit_card'
       ? new Date(Date.now() + 10 * 60 * 1000).toISOString()
@@ -332,12 +330,12 @@ export async function createOrderAndPayment(payload) {
     customer_cpf_last4: cleanCpf.slice(-4),
     marketing_opt_in: Boolean(customer.marketing_opt_in),
     shipping_cep: cleanCep,
-    shipping_street: String(shipping.street).trim(),
-    shipping_number: String(shipping.number).trim(),
+    shipping_street: pickup ? brand.address.street : String(shipping.street).trim(),
+    shipping_number: pickup ? brand.address.number : String(shipping.number).trim(),
     shipping_complement: String(shipping.complement || '').trim(),
-    shipping_neighborhood: String(shipping.neighborhood).trim(),
-    shipping_city: String(shipping.city || quote.city || (quote.is_unai ? brand.address.city : '')).trim(),
-    shipping_state: String(shipping.state || quote.uf || 'MG').trim().toUpperCase(),
+    shipping_neighborhood: pickup ? brand.address.district : String(shipping.neighborhood).trim(),
+    shipping_city: pickup ? brand.address.city : String(shipping.city || quote.city || (quote.is_unai ? brand.address.city : '')).trim(),
+    shipping_state: pickup ? brand.address.uf : String(shipping.state || quote.uf || 'MG').trim().toUpperCase(),
     shipping_reference: String(shipping.reference || '').trim(),
     is_unai: quote.is_unai,
     shipping_method: selectedOption.code,
@@ -360,6 +358,10 @@ export async function createOrderAndPayment(payload) {
     cash_change_cents: cashInfo.change_cents,
     expires_at: initialExpiresAt,
   };
+
+  // Reserva atômica de estoque (dispensada quando é orçamento magistral avulso)
+  const reservedMeta = prescriptionRecord ? [] : await reserveVariantsAtomically(cartValidation.items);
+  const metaByVariant = new Map(reservedMeta.map((r) => [Number(r.variant_id), r]));
 
   // 6. Cria cobrança no Mercado Pago (exceto pagamento presencial)
   let mpResult;

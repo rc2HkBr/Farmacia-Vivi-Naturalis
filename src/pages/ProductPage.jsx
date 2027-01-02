@@ -7,6 +7,7 @@ import { PageTransitionShared } from '../components/PageTransition.jsx';
 import { PackageViewer3D } from '../components/vivi3d/PackageViewer3D.jsx';
 import { packagingForProduct, tintFor } from '../components/vivi3d/catalogPackaging.js';
 import { ProductPageSkeleton } from '../components/PageLoaders.jsx';
+import { PackagingInformation } from '../components/PackagingInformation.jsx';
 import { ShimmeringText } from '@animate-ui/react/primitives/texts/shimmering';
 import { Shine } from '@animate-ui/react/primitives/effects/shine';
 import { apiClient } from '../api/client.js';
@@ -151,6 +152,8 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
     (isManipulated ? 'Manipulado' : product.product_kind === 'suplemento' ? 'Suplemento' : 'Produto pronto');
   const isUnaiVariant = selectedVariant?.stock_mode === 'pronta_entrega_unai';
   const prescriptionRequired = Boolean(product.prescription_required);
+  const summary = product.short_description?.trim();
+  const description = product.description?.trim() || summary;
 
   const handleSelectVariant = (vid) => setSelectedVariantId(Number(vid));
 
@@ -296,6 +299,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
             )}
           </PageTransitionShared>
 
+          <PackagingInformation product={product} presentation={settings.storefront_presentation} />
 
           {product.images.length > 1 || pack3d ? (
             <div className="colatto-gallery-thumbs">
@@ -343,7 +347,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
           </div>
 
           <h1>{product.name}</h1>
-          <p className="colatto-product-sub">{product.short_description || product.description}</p>
+          {summary && summary !== description ? <p className="colatto-product-sub">{summary}</p> : null}
 
           {product.reviews_count ? (
             <p className="pdp-rating">
@@ -578,23 +582,15 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
         </div>
 
         <div className="colatto-product-sections">
-          <Accordion variant="surface" defaultExpandedKeys={['desc']} className="rounded-sm">
-            <Accordion.Item id="desc">
-              <Accordion.Heading>
-                <Accordion.Trigger className="display-heading pdp-section-title">
-                  Sobre {isManipulated ? 'esta fórmula' : 'este produto'}
-                  <Accordion.Indicator />
-                </Accordion.Trigger>
-              </Accordion.Heading>
-              <AnimatedAccordionPanel>
-                <Accordion.Body>
-                  <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-                    {product.description}
-                  </p>
-                </Accordion.Body>
-              </AnimatedAccordionPanel>
-            </Accordion.Item>
-
+          {description ? (
+            <section className="pdp-description" aria-labelledby="pdp-description-title">
+              <h2 className="display-heading pdp-section-title" id="pdp-description-title">
+                Sobre {isManipulated ? 'esta fórmula' : 'este produto'}
+              </h2>
+              <p>{description}</p>
+            </section>
+          ) : null}
+          <Accordion variant="surface" className="rounded-sm">
             <Accordion.Item id="ativos">
               <Accordion.Heading>
                 <Accordion.Trigger className="display-heading pdp-section-title">

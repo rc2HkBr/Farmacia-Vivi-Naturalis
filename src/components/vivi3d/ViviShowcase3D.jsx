@@ -2,26 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from '../Link.jsx';
 import { formatBRL } from '../../utils/format.js';
 
-// O 3D é enfeite: espera a página terminar de carregar e não baixa em conexão econômica.
-function whenIdle(run) {
-  let handle;
-  const start = () => {
-    handle = window.requestIdleCallback ? window.requestIdleCallback(run, { timeout: 2500 }) : window.setTimeout(run, 600);
-  };
-  if (document.readyState === 'complete') start();
-  else window.addEventListener('load', start, { once: true });
-  return () => {
-    window.removeEventListener('load', start);
-    if (window.cancelIdleCallback) window.cancelIdleCallback(handle);
-    window.clearTimeout(handle);
-  };
-}
-
-function savingData() {
-  const connection = navigator.connection;
-  return Boolean(connection?.saveData) || /(^|-)2g$/.test(connection?.effectiveType || '');
-}
-
 function supportsWebGL() {
   try {
     const c = document.createElement('canvas');
@@ -33,18 +13,22 @@ function supportsWebGL() {
 
 /**
  * Mostruário 3D no hero: expositor giratório com as embalagens dos produtos
- * (brand.copy.showcase3d). Enquanto o Three.js carrega — ou se não houver
- * WebGL — mostra a imagem `fallback`.
+ * (brand.copy.showcase3d). A foto aparece primeiro e o 3D carrega sob demanda.
  */
 export function ViviShowcase3D({ items = [], products = [], fallback, accent = '#E87363' }) {
   const hostRef = useRef(null);
   const sceneRef = useRef(null);
-  const [ready, setReady] = useState(false);
+  const [mode, setMode] = useState('poster');
+  const ready = mode === 'ready';
   const [index, setIndex] = useState(0);
   const [hint, setHint] = useState(true);
 
   useEffect(() => {
-    if (!items.length || !hostRef.current || savingData() || !supportsWebGL()) return undefined;
+    if (mode !== 'loading' || !items.length || !hostRef.current) return undefined;
+    if (!supportsWebGL()) {
+      setMode('unavailable');
+      return undefined;
+    }
     let disposed = false;
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const load = () => (items[0].labelTexture
@@ -61,25 +45,24 @@ export function ViviShowcase3D({ items = [], products = [], fallback, accent = '
           onInteract: () => setHint(false),
         }),
       ));
-    const cancelIdle = whenIdle(() => {
-      if (disposed) return;
-      load().then((scene) => {
-        if (disposed) {
-          scene.dispose();
-          return;
-        }
-        sceneRef.current = scene;
-        setReady(true);
-      })
-      .catch(() => {});
+    load().then((scene) => {
+      if (disposed) {
+        scene.dispose();
+        return;
+      }
+      sceneRef.current = scene;
+      setMode('ready');
+    }).catch(() => {
+      if (!disposed) setMode('unavailable');
     });
-    return () => {
-      disposed = true;
-      cancelIdle();
-      sceneRef.current?.dispose();
-      sceneRef.current = null;
-    };
-  }, [items, accent]);
+
+    return () => { disposed = true; };
+  }, [items, accent, mode]);
+
+  useEffect(() => () => {
+    sceneRef.current?.dispose();
+    sceneRef.current = null;
+  }, []);
 
   const item = items[index] || {};
   const product = products.find((p) => p.slug === item.slug);
@@ -107,6 +90,18 @@ export function ViviShowcase3D({ items = [], products = [], fallback, accent = '
       />
 
       {item.badge && <span className="vivi3d__badge">{item.badge}</span>}
+
+      {!ready && mode !== 'unavailable' && (
+        <button
+          type="button"
+          className="vivi3d__launch"
+          disabled={mode === 'loading'}
+          onClick={() => setMode('loading')}
+        >
+          {mode === 'loading' ? 'Carregando 3D…' : 'Ver em 3D'}
+        </button>
+      )}
+      {mode === 'unavailable' && <span className="vivi3d__launch" role="status">3D indisponível</span>}
 
       {ready && hint && <span className="vivi3d__hint" aria-hidden="true">Arraste para girar</span>}
 

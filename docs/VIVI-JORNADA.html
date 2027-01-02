@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vivi Naturalis • Jornada da compra</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f4ed;color:#173d32;font:16px/1.5 system-ui,sans-serif}
+header,nav,.row{display:flex;align-items:center;flex-wrap:wrap;gap:12px;justify-content:space-between}
+header{background:#113e32;color:#fff;padding:16px max(4%,(100% - 1240px)/2)}
+header strong{font:italic 26px Georgia}
+main{width:min(1240px,92%);margin:28px auto}
+button,a{font:inherit;font-weight:600;color:inherit}
+button{cursor:pointer;background:white;border:1px solid #cedbd3;border-radius:12px;min-height:46px;padding:10px 15px}
+button:hover{border-color:#1b5948}
+button:focus-visible,a:focus-visible{outline:3px solid #b84932;outline-offset:3px}
+header button{background:transparent;border-color:#719086}
+nav{justify-content:start;margin:20px 0}
+nav button[aria-pressed=true],.primary{background:#18533f;color:white}
+h1,h2,h3,p{margin:0 0 12px}
+h1,h2{font:normal clamp(28px,3vw,40px)/1.12 Georgia}
+small{font-size:14px;color:#50675e}
+header small{color:#d3e9dc}
+.layout{display:grid;grid-template-columns:minmax(0,0.87fr) minmax(0,1.25fr);gap:24px;align-items:start}
+article,section{border:1px solid #e3e0d7;border-radius:22px;overflow:hidden;background:#fffefa}
+section{background:white}
+.pad{padding:clamp(16px,2vw,30px)}
+.tag{display:inline-block;font-size:13px;font-weight:650;border-radius:8px;background:#e3f1e9;padding:5px 10px}
+.label{font-size:13px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:#48645b}
+.product{display:flex;gap:16px;align-items:center;margin:20px 0}
+.product img{width:28%;aspect-ratio:1;object-fit:contain;background:#f3ede1;border-radius:16px}
+.notice{padding:16px;border-radius:14px;background:#f5ede1;margin:16px 0}
+.message{background:#edf5f1;border-radius:0 16px 16px;padding:15px;margin:18px 0}
+.bar{background:#e9efec;padding:16px 22px}
+section h2{font:650 23px/1.25 system-ui}
+section .bar{background:#143c37;color:#fff}
+section .bar .label{color:#c1ded5}
+.primary{width:100%}
+ol{padding:0;list-style:none}
+li{padding:10px 0;border-bottom:1px solid #e4e9e6}
+li small{display:block}
+details{margin:18px 0}
+summary{cursor:pointer;padding:10px 0}
+footer{margin-top:24px}
+@media(max-width:760px){.layout{grid-template-columns:1fr;gap:12px}main{margin:16px auto}nav{gap:6px}nav button{flex:1;padding:8px;font-size:14px}header strong{font-size:22px}header small{display:block}header{gap:6px}.pad{padding:16px}}
+</style>
+<header><div><strong>Vivi Naturalis</strong> &nbsp; <small>Simulação local · dados fictícios</small></div><button id="reset">Reiniciar caso</button></header>
+<main>
+<h1>Do primeiro contato à retirada</h1>
+<p>Escolha um caso. Avance com o botão verde para ver o que muda para a cliente e para a equipe.</p>
+<nav aria-label="Casos"></nav>
+<div id="stage" aria-live="polite"></div>
+<footer><a href="VIVI-PROTOTIPO.html">Explorar a loja e a fila de vendas</a> · <a href="/">Abrir loja local</a></footer>
+</main>
+<script>
+const cases = [
+  {
+    label:'Compra no site', id:'VN-204', origin:'Site', name:'Bia M.', product:'Aromatizador de capim-limão',
+    image:'aromatizador-de-ambiente-capim-limao', price:'R$ 39,90',
+    steps:[
+      ['Revisar compra','Retirada na farmácia · sem taxa','Aguardando a cliente','O pedido entra na fila quando a loja registra a compra.','cliente','Confirmar pedido'],
+      ['Pedido recebido','Aguardando confirmação do pagamento.','Nova compra','Localizar VN-204 na fila de pedidos do site.','vendas','Assumir atendimento'],
+      ['Pagamento em análise','Você pode acompanhar por aqui.','Com você · aguardando pagamento','A separação depende da confirmação do provedor.','sistema','Simular confirmação do pagamento'],
+      ['Pagamento confirmado','Avisaremos quando puder retirar.','Pago · separar item','Conferir produto e quantidade.','vendas','Iniciar separação'],
+      ['Em separação','Seu pedido está sendo preparado.','Conferir retirada','Confira o item separado e reserve no balcão.','vendas','Marcar como pronto'],
+      ['Pronto para retirada','Informe o número VN-204 no balcão.','Aguardando retirada','Confirme a identidade na retirada.','vendas','Confirmar retirada'],
+      ['Retirado','Compra concluída.','Concluído','Retirada registrada no histórico.']
+    ]
+  },
+  {
+    label:'WhatsApp', id:'AT-108', origin:'WhatsApp', name:'Ana S.', product:'Chá de camomila em sachê',
+    image:'cha-de-camomila-em-sache', price:'R$ 18,90',
+    steps:[
+      ['Conversa iniciada','“Tem chá de camomila para retirar hoje?”','Sem responsável · 12 min','Mensagem recebida. Ainda não há pedido.','vendas','Assumir e pausar automação'],
+      ['Aguardando resposta','“Tem chá de camomila para retirar hoje?”','Com você · resposta sugerida','“Olá, Ana! Temos uma unidade por R$ 18,90. Quer reservar para retirada?”','vendas','Simular envio da resposta'],
+      ['Mensagem recebida','“Olá, Ana! Temos uma unidade por R$ 18,90. Quer reservar para retirada?”','Esperando cliente','Retomar quando chegar a resposta.','cliente','Quero reservar'],
+      ['Reserva solicitada','“Sim, quero uma unidade.”','Confirmar cliente e disponibilidade','Conferir histórico, identidade e estoque antes de gerar o pedido.','vendas','Confirmar dados e criar VN-205'],
+      ['Pedido VN-205','Confira o resumo antes de pagar.','AT-108 vinculado a VN-205','Continuar na mesma conversa. O pagamento é confirmado pelo provedor.','sistema','Simular pagamento aprovado'],
+      ['Pagamento confirmado','Avisaremos quando puder retirar.','Pago · separar item','Separe e confira o produto.','vendas','Marcar como pronto'],
+      ['Retirada disponível','Informe VN-205 no balcão.','Aguardando retirada','Confirme a identidade na retirada.','vendas','Confirmar retirada'],
+      ['Retirado','Compra concluída.','Concluído','Uma conversa e um pedido vinculado.']
+    ]
+  },
+  {
+    label:'Receita', id:'RX-032', origin:'Site', name:'Luiza R.', product:'Orçamento de manipulação',
+    steps:[
+      ['Revisar envio','Foto fictícia selecionada. Confira seu contato.','Aguardando envio','O documento será restrito à equipe autorizada.','cliente','Enviar receita fictícia'],
+      ['Receita recebida','Acompanhe pelo protocolo RX-032.','Receita · sem responsável','O arquivo está protegido.','vendas','Assumir e encaminhar à farmacêutica'],
+      ['Em análise','A equipe está conferindo a receita.','Análise farmacêutica','Exemplo de arquivo ilegível. Solicite nova imagem pelo canal protegido.','farmácia','Solicitar nova foto'],
+      ['Precisamos de outra foto','Inclua as quatro bordas do documento.','Esperando cliente','Preservar o protocolo ao receber a nova versão.','cliente','Simular novo envio'],
+      ['Nova foto recebida','Protocolo RX-032 atualizado.','Conferir novo arquivo','A revisão técnica é exclusiva da farmacêutica.','farmácia','Simular análise concluída'],
+      ['Análise concluída','Aguarde o orçamento.','Revisar orçamento','Versão 1 · R$ 58,00 · validade de 24 horas · retirada em dois dias úteis após pagamento.','vendas','Disponibilizar orçamento'],
+      ['Orçamento disponível','R$ 58,00 · válido por 24 horas. Retirada em dois dias úteis após pagamento.','Esperando cliente','Aceite vinculado à versão 1.','cliente','Aceitar orçamento'],
+      ['Orçamento aceito','Aguardando pagamento.','Aceite registrado','Validar o pagamento antes da produção.','sistema','Simular confirmação do pagamento'],
+      ['Em preparação','Avisaremos quando estiver pronto.','Produção e conferência','A liberação depende da conferência técnica da farmácia.','farmácia','Simular conferência e liberação'],
+      ['Pronto para retirada','Apresente o protocolo RX-032.','Aguardando retirada','Confirmar a identidade e registrar a entrega.','vendas','Confirmar retirada'],
+      ['Retirado','Atendimento concluído.','Concluído','Histórico preservado no protocolo RX-032.']
+    ]
+  }
+];
+let active=0;
+const positions=cases.map(()=>0);
+const stage=document.querySelector('#stage');
+const nav=document.querySelector('nav');
+const roles={cliente:'Cliente',vendas:'Vendedora',farmácia:'Farmacêutica',sistema:'Integração de teste'};
+function render(){
+  const item=cases[active];
+  const index=positions[active];
+  const [title,copy,status,task,role,action]=item.steps[index];
+  nav.innerHTML=cases.map((c,i)=>`<button aria-pressed="${i===active}" data-case="${i}">${c.label}</button>`).join('');
+  const control=role?`<p class="label">${roles[role]}</p><button class="primary" id="advance">${action}</button>`:'';
+  const reference=index===0 && active!==1?'Rascunho':item.id;
+  stage.innerHTML=`<div class="layout">
+    <article><div class="bar row"><strong>Cliente</strong><span>${reference}</span></div>
+    <div class="pad"><h2>${title}</h2>
+    ${item.image?`<div class="product"><img src="../clients/vivinaturalis/public/assets/products/${item.image}.webp" alt=""><div>${item.product}<br><strong>${item.price}</strong></div></div>`:''}
+    <p class="notice">${copy}</p>${role==='cliente'?control:''}</div></article>
+    <section><div class="bar row"><strong>App Vivi · Atendimento</strong><span class="label">${item.origin}</span></div>
+    <div class="pad"><div class="row"><h2>${reference==='Rascunho'?'Fila de vendas':item.name+' · '+item.id}</h2><span class="tag">${status}</span></div>
+    <p class="message">${task}</p>${role!=='cliente'?control:''}
+    <details><summary>Histórico do caso (${index})</summary>
+    <ol>${item.steps.slice(0,index).map(step=>`<li>${step[5]}<small>${roles[step[4]]}</small></li>`).join('')}</ol></details>
+    </div></section></div>
+    <p><small>Etapa ${index+1} de ${item.steps.length} · Sem mensagens, documentos ou pagamentos reais.</small></p>`;
+}
+nav.onclick=e=>{
+  if(!e.target.matches('button'))return;
+  active=Number(e.target.dataset.case);
+  render();
+  nav.children[active].focus();
+};
+stage.onclick=e=>{
+  if(e.target.id!=='advance')return;
+  positions[active]++;
+  render();
+  (document.querySelector('#advance')||document.querySelector('#reset')).focus();
+};
+document.querySelector('#reset').onclick=()=>{positions[active]=0;render()};
+render();
+</script>
+</html>

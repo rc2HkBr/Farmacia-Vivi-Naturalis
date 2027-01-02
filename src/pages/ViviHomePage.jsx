@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@heroui/react';
-import { Bath, Droplet, Dumbbell, Flame, FlaskConical, Hexagon, Leaf, Moon, Pill, Scissors, ShieldPlus, Sparkles } from 'lucide-react';
+import { FileText, LayoutGrid } from 'lucide-react';
+import { Bath, Droplets, Dumbbell, Flame, FlaskConical, Hexagon, Leaf, Moon, PillBottle, Waves, ShieldPlus, Flower2 } from 'lucide-react';
 import { apiClient } from '../api/client.js';
 import { cartStore } from '../store/cart.js';
 import { navigate } from '../router.js';
@@ -8,7 +9,6 @@ import { formatBRL, showToast } from '../utils/format.js';
 import { ProductCard } from '../components/ProductCard.jsx';
 import { FormulaMagistral } from '../components/FormulaMagistral.jsx';
 import { AnimatedAccordion } from '../components/AnimatedAccordion.jsx';
-import { MutedVideo } from '../components/MutedVideo.jsx';
 import { PromoBanner } from '../components/PromoBanner.jsx';
 import { Link } from '../components/Link.jsx';
 import { ViviShowcase3D } from '../components/vivi3d/ViviShowcase3D.jsx';
@@ -22,17 +22,17 @@ const IconCheck = () => (
 
 // um ícone por categoria; categoria nova cai no frasco
 const CATEGORY_ICONS = {
-  suplementos: Pill,
+  suplementos: PillBottle,
   manipulacao: FlaskConical,
   emagrecimento: Flame,
-  dermocosmeticos: Sparkles,
-  'queda-capilar': Scissors,
+  dermocosmeticos: Flower2,
+  'queda-capilar': Waves,
   'imunidade-vitaminas': ShieldPlus,
   'saude-esportiva': Dumbbell,
   'sono-ansiedade': Moon,
   'chas-ervas': Leaf,
   'mel-propolis': Hexagon,
-  'oleos-aromas': Droplet,
+  'oleos-aromas': Droplets,
   'higiene-banho': Bath,
 };
 
@@ -157,14 +157,9 @@ export function ViviHomePage({ onOpenCart }) {
     () => new Set(Object.values(data?.sections || {}).flat().map((product) => product?.category_slug)),
     [data],
   );
-  const streetLine = `${brand.address.street}, ${brand.address.number}, ${brand.address.district}`;
-  const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    `${streetLine}, ${brand.address.city} - ${brand.address.uf}`,
-  )}`;
   const pixBps = Number(settings.pix_discount_bps ?? 0);
   const maxNoInterest = Math.min(3, Number(settings.max_installments ?? 3));
   const heroMedia = brand.copy.heroMedia || {};
-  const processVideo = brand.copy.processVideo;
   const heroProduct = showcase[0] || null;
   const heroProductLink = heroProduct
     ? `/produto/${encodeURIComponent(heroProduct.slug)}`
@@ -218,9 +213,8 @@ export function ViviHomePage({ onOpenCart }) {
               <em>{brand.copy.heroTitle.emphasis}</em>
             </h1>
             <p className="vivi-intro">
-              Compre suplementos de pronta entrega ou envie sua receita. A equipe farmacêutica
-              confere, monta o orçamento e responde no WhatsApp em até 1 dia útil — você só paga
-              depois de aprovar.
+              Encontre produtos de pronta entrega ou envie sua receita para receber um orçamento
+              pelo WhatsApp.
             </p>
             <div className="vivi-actions">
               <Button
@@ -229,7 +223,8 @@ export function ViviHomePage({ onOpenCart }) {
                 className="font-semibold"
                 onPress={() => navigate('/catalogo')}
               >
-                Comprar agora
+                <LayoutGrid size={18} aria-hidden="true" />
+                Ver catálogo
               </Button>
               <Button
                 variant="outline"
@@ -237,6 +232,7 @@ export function ViviHomePage({ onOpenCart }) {
                 className="font-semibold"
                 onPress={() => navigate('/enviar-receita')}
               >
+                <FileText size={18} aria-hidden="true" />
                 Enviar receita
               </Button>
               <a className="vivi-wa" href={whatsappHref} target="_blank" rel="noopener noreferrer">
@@ -339,132 +335,23 @@ export function ViviHomePage({ onOpenCart }) {
         <div className="vivi-cat-grid">
           {/* categoria vazia não ocupa vaga na home */}
           {categories
-            .filter((c) => stockedCategories.has(c.slug) || brand.copy.homeCategories?.includes(c.slug))
+            .filter((c) => !c.parent_slug && (
+              stockedCategories.has(c.slug) ||
+              categories.some((child) => child.parent_slug === c.slug && stockedCategories.has(child.slug)) ||
+              brand.copy.homeCategories?.includes(c.slug)
+            ))
             .slice(0, 8)
             .map((category) => {
               const Icon = CATEGORY_ICONS[category.slug] || FlaskConical;
               return (
                 <Link key={category.id} href={`/categoria/${category.slug}`} className="vivi-cat">
                   <span className="vivi-cat__photo">
-                    <Icon size={30} strokeWidth={1.6} aria-hidden="true" />
+                    <Icon size={32} strokeWidth={1.65} aria-hidden="true" />
                   </span>
                   <strong>{category.name}</strong>
                 </Link>
               );
             })}
-        </div>
-      </Reveal>
-
-      {/* QUEM RESPONDE PELA FÓRMULA — dados reais de brand.js */}
-      <Reveal className="container vivi-care">
-        <figure className="vivi-care__photo">
-          <img
-            src="/assets/media/dicas-conferencia.jpg"
-            alt="Manipulação com luvas e jaleco no laboratório da Vivi Naturalis"
-            width="720"
-            height="624"
-            loading="lazy"
-          />
-        </figure>
-        <div className="vivi-care__copy">
-          <h2 className="section-title">Quem responde pela sua fórmula</h2>
-          <p>
-            Cada receita passa por conferência farmacêutica antes do preparo: dose, ativos e
-            compatibilidade. A fórmula sai identificada com lote e validade, e o acompanhamento
-            continua pelo WhatsApp até a entrega.
-          </p>
-          <dl className="vivi-care__facts">
-            <div>
-              <dt>Farmacêutica responsável</dt>
-              <dd>
-                {brand.pharmacist.name}, {brand.pharmacist.crf}
-              </dd>
-            </div>
-            <div>
-              <dt>Onde estamos</dt>
-              <dd>
-                {streetLine}, {brand.address.city}-{brand.address.uf}
-                {brand.address.reference ? `, ${brand.address.reference}` : ''}.{' '}
-                <a href={mapHref} target="_blank" rel="noopener noreferrer">
-                  Ver no mapa
-                </a>
-              </dd>
-            </div>
-            <div>
-              <dt>CNPJ</dt>
-              <dd>{brand.cnpj}</dd>
-            </div>
-            <div>
-              <dt>Atendimento</dt>
-              <dd>
-                <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
-                  WhatsApp {brand.phones[0]}
-                </a>
-              </dd>
-            </div>
-          </dl>
-          <p className="vivi-care__note">
-            A Vivi também mantém o projeto Viver de Melhor Idade, de cuidado para a melhor idade.
-          </p>
-          <Button variant="outline" onPress={() => navigate('/sobre')}>
-            Conhecer a farmácia
-          </Button>
-        </div>
-      </Reveal>
-
-      {/* ATENDIMENTO DA VIVI — vídeo em ponto estratégico de confiança */}
-      <Reveal className="container vivi-owner">
-        <div className="vivi-owner__inner">
-          <div className="vivi-owner__media">
-            {processVideo ? (
-              <MutedVideo
-                src={processVideo.src}
-                poster={processVideo.poster}
-                frameClassName="vivi-owner__video"
-                preload="metadata"
-                autoPlay
-                loop
-                controls
-                soundToggle={false}
-                ariaLabel={processVideo.label}
-              />
-            ) : (
-              <MutedVideo
-                src={heroMedia.video}
-                poster={heroMedia.poster || heroMedia.image}
-                frameClassName="vivi-owner__video"
-                preload="none"
-                controls
-                soundToggle={false}
-                ariaLabel="Vivi, representante da Vivi Naturalis"
-              />
-            )}
-            <span className="vivi-owner__badge">{processVideo?.badge || 'Atendimento da Vivi'}</span>
-          </div>
-          <div className="vivi-owner__copy">
-            <span className="eyebrow">{processVideo?.eyebrow || 'Quem cuida da sua fórmula'}</span>
-            <h2>{processVideo?.title || 'Atendimento de verdade, do orçamento à entrega.'}</h2>
-            <p>
-              {processVideo?.text ||
-                'A equipe de farmacêuticas da Vivi acompanha cada etapa, do primeiro contato à entrega. É esse cuidado que faz a diferença na sua fórmula — e o motivo para comprar com a gente.'}
-            </p>
-            <p className="vivi-owner__social">
-              <strong>{brand.instagramFollowers}</strong> pessoas acompanham a Vivi no Instagram.
-            </p>
-            <ul className="vivi-owner__list">
-              <li><IconCheck /> Conversa direta pelo WhatsApp</li>
-              <li><IconCheck /> Conferência farmacêutica antes de manipular</li>
-              <li><IconCheck /> Retirada na farmácia ou entrega em Unaí</li>
-            </ul>
-            <div className="vivi-owner__actions">
-              <Button variant="primary" onPress={() => navigate('/enviar-receita')}>
-                Enviar minha receita
-              </Button>
-              <Button variant="outline" onPress={() => navigate('/sobre#videos')}>
-                Ver mais vídeos
-              </Button>
-            </div>
-          </div>
         </div>
       </Reveal>
 

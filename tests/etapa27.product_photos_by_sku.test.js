@@ -3,6 +3,21 @@ import assert from 'node:assert/strict';
 
 import { getLocalStore, resetLocalStore } from '../server/db/client.js';
 import { attachPhotosBySku, parsePhotoFilename } from '../server/services/productPhotos.js';
+import { previewProductPhotoBatch } from '../server/utils/productPhotoNames.js';
+
+test('Prévia — descarta SKU desconhecido e fotos que disputam a mesma posição', () => {
+  const product = {
+    id: 1,
+    variants: [{ sku: 'P-60', color_name: 'Frasco' }, { sku: 'P-90', color_name: 'Frasco' }],
+  };
+  const files = ['P-60.webp', 'P-90_frente.png', 'P-90_detalhe.jpg', 'OUTRO.webp']
+    .map((name) => ({ name, size: 1024 }));
+  const [first, duplicate, detail, unknown] = previewProductPhotoBatch(files, [product], 10240);
+  assert.equal(first.problem, '');
+  assert.match(duplicate.problem, /Já existe/);
+  assert.equal(detail.problem, '');
+  assert.match(unknown.problem, /SKU não cadastrado/);
+});
 
 test('nome do arquivo vira SKU + vista (padrão <SKU>_<vista>.ext)', () => {
   assert.deepEqual(parsePhotoFilename('PF-MET-60_costas.webp'), { sku: 'PF-MET-60', view: 'costas' });

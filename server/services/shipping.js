@@ -298,17 +298,18 @@ export async function calculateShippingQuote({
   neighborhoodName = '',
   items = [],
   splitMixedShipping = false,
+  pickupOnly = false,
 } = {}) {
   const cleanCep = onlyDigits(cep);
-  if (cleanCep.length !== 8) {
+  if (!pickupOnly && cleanCep.length !== 8) {
     throw new Error('Informe um CEP válido com 8 dígitos.');
   }
 
   const settings = await getPublicSettings();
   const pkg = consolidatePackage(items);
-  const address = await lookupViaCep(cleanCep);
-  const uf = address?.uf || inferStateFromCep(cleanCep);
-  const localUnai = isUnaiCep(cleanCep, settings);
+  const address = pickupOnly ? null : await lookupViaCep(cleanCep);
+  const uf = pickupOnly ? brand.address.uf : address?.uf || inferStateFromCep(cleanCep);
+  const localUnai = pickupOnly || isUnaiCep(cleanCep, settings);
 
   const freeThresholdUnai = Number(settings.free_shipping_unai_cents || 19900);
   const freeThresholdMgDf = Number(settings.free_shipping_mg_df_cents || 29900);
@@ -383,6 +384,15 @@ export async function calculateShippingQuote({
         deadline_label: `${pkg.dropMinDays + 2} a ${pkg.dropMaxDays + 4} dias úteis (preparo + entrega em ${brand.address.city})`,
       });
     }
+  }
+
+  if (pickupOnly) {
+    return {
+      is_unai: true,
+      uf,
+      city: brand.address.city,
+      options: options.filter((option) => option.code === 'unai_retirada'),
+    };
   }
 
   // Cotações Correios (sempre disponíveis para todo Brasil e também opção para dropshipping em Unaí)

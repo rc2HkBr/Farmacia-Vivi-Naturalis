@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-vitrine-z-categorias",
+  "categories": [
+    { "slug": "glp-1", "name": "GLP-1", "description": "", "sort_order": 10 },
+    { "slug": "homem", "name": "Homem", "description": "", "sort_order": 70 },
+    { "slug": "kids", "name": "Kids", "description": "", "sort_order": 90 }
+  ],
+  "category_updates": [
+    { "slug": "dermocosmeticos", "name": "Beleza", "sort_order": 20 },
+    { "slug": "suplementos", "name": "Bem-estar e Suplementação", "sort_order": 30 },
+    { "slug": "queda-capilar", "name": "Cabelos e Unhas", "sort_order": 40 },
+    { "slug": "emagrecimento", "name": "Controle de Peso", "sort_order": 50 },
+    { "slug": "saude-esportiva", "name": "Desempenho Físico", "sort_order": 60 },
+    { "slug": "oleos-aromas", "name": "Home e Spa", "sort_order": 80 },
+    { "slug": "florais-homeopatia", "name": "Saúde Integrativa", "sort_order": 100 },
+    { "slug": "chas-ervas", "parent_slug": "suplementos", "sort_order": 31 },
+    { "slug": "mel-propolis", "parent_slug": "suplementos", "sort_order": 32 },
+    { "slug": "imunidade-vitaminas", "parent_slug": "suplementos", "sort_order": 33 },
+    { "slug": "sono-ansiedade", "parent_slug": "suplementos", "sort_order": 34 },
+    { "slug": "higiene-banho", "parent_slug": "oleos-aromas", "sort_order": 81 },
+    { "slug": "manipulacao", "parent_slug": "florais-homeopatia", "sort_order": 101 },
+    { "slug": "protocolos", "parent_slug": "florais-homeopatia", "sort_order": 102 }
+  ]
+}

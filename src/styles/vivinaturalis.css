@@ -43,18 +43,18 @@ html[data-client='vivinaturalis'][data-theme='dark'] {
   /* Noite de botica: fundo quase neutro, texto marfim, botão creme e coral só
      no detalhe. O verde da marca aparece em um lugar por tela (capa e receita).
      As demais regras do tema escuro ficam juntas no fim do arquivo. */
-  --bg-primary: #141b18;
-  --bg-surface: #19211e;
-  --bg-elevated: #1f2925;
+  --bg-primary: #0c1916;
+  --bg-surface: #112520;
+  --bg-elevated: #18312b;
   --text-primary: #f1ece2;
-  --text-secondary: #c3c5bb;
-  --text-muted: #a1a69c;
+  --text-secondary: #cedbd1;
+  --text-muted: #adbfb5;
   --text-inverse: #17201c;
   --text-on-accent: #17201c;
   --border-subtle: rgba(241, 236, 226, 0.09);
   --border-strong: rgba(241, 236, 226, 0.24);
-  --header-bg: rgba(20, 27, 24, 0.92);
-  --accent-electric: #eba597;
+  --header-bg: rgba(12, 28, 24, 0.96);
+  --accent-electric: #f4b299;
   --accent-electric-text: #f0b3a6;
   --accent-primary: #f1ece2;
   --accent-primary-hover: #ffffff;
@@ -66,7 +66,7 @@ html[data-client='vivinaturalis'][data-theme='dark'] {
   --vivi-cream: #f6f2ea;
   --vivi-sand: #19211e;
   --vivi-night-green: #1b392e;
-  --vivi-tile: #ebe7de;
+  --vivi-tile: #deded1;
   --color-success: #93c9a8;
   --color-success-soft: rgba(147, 201, 168, 0.14);
   --color-warning: #e6c17c;
@@ -3201,8 +3201,8 @@ html[data-client='vivinaturalis'][data-theme='dark'] :is(.product-card-media, .c
 }
 
 html[data-client='vivinaturalis'][data-theme='dark'] .vivi3d {
-  --vivi3d-bg: #bccabb !important;
-  --vivi3d-glow: #eef0e7 !important;
+  --vivi3d-bg: #436958 !important;
+  --vivi3d-glow: #fff1d4 !important;
 }
 
 html[data-client='vivinaturalis'][data-theme='dark'] .product-card-media .product-card-badge {
@@ -4731,6 +4731,35 @@ html[data-client='vivinaturalis'] :is(.announcement-bar, .announcement-bar *) {
   color: var(--text-secondary);
 }
 
+.vivi-about-videos__featured {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+  align-items: center;
+  gap: 1.25rem 2rem;
+  max-width: 1000px;
+  margin-top: 2rem;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  background: var(--bg-elevated);
+}
+
+.vivi-about-videos__featured h3 {
+  margin: 0 0 1rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 4vw, 2.6rem);
+}
+
+.vivi-about-videos__featured iframe {
+  display: block;
+  width: 100%;
+  min-height: 480px;
+  aspect-ratio: 9 / 19;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+}
+
 .vivi-about-videos__list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -4771,6 +4800,11 @@ html[data-client='vivinaturalis'] :is(.announcement-bar, .announcement-bar *) {
 
 /* celular: passa de lado, com o próximo vídeo aparecendo na beirada */
 @media (max-width: 700px) {
+  .vivi-about-videos__featured {
+    grid-template-columns: minmax(0, 420px);
+    justify-content: center;
+  }
+
   .vivi-about-videos__list {
     grid-template-columns: none;
     grid-auto-columns: 74%;
@@ -4834,83 +4868,124 @@ html[data-client='vivinaturalis'] .vivi-cat strong {
 /* Quem responde pela fórmula */
 html[data-client='vivinaturalis'] .vivi-care {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(1.5rem, 4vw, 4rem);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(1.4rem, 3vw, 2.5rem);
   align-items: center;
-  padding-block: clamp(3.5rem, 6vw, 5.5rem);
-}
-
-html[data-client='vivinaturalis'] .vivi-care__photo {
-  margin: 0;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
+  margin-block: clamp(2rem, 5vw, 4.5rem);
+  padding: clamp(1.25rem, 4vw, 3.5rem);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
 }
 
-html[data-client='vivinaturalis'] .vivi-care__photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 35% 60%;
+.vivi-care__copy h2 {
+  max-width: 18ch;
+  margin: 0;
+  text-wrap: balance;
 }
 
-html[data-client='vivinaturalis'] .vivi-care__copy > p {
-  max-width: 58ch;
-  margin: 1rem 0 0;
+.vivi-care__professional {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 1.25rem;
+}
+
+.vivi-care__professional svg {
+  box-sizing: content-box;
+  flex: none;
+  padding: 0.65rem;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--accent-electric-text);
+}
+
+.vivi-care__professional strong,
+.vivi-care__professional span {
+  display: block;
+}
+
+.vivi-care__professional strong {
+  font-size: 1.12rem;
+  line-height: 1.4;
+}
+
+.vivi-care__professional span {
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+}
+
+.vivi-care__copy > p {
+  max-width: 45ch;
+  margin: 1.1rem 0 1.3rem;
   color: var(--text-secondary);
   line-height: 1.65;
 }
 
-html[data-client='vivinaturalis'] .vivi-care__facts {
-  margin: 1.6rem 0 0;
+.vivi-care__photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.vivi-care__facts {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 1rem 1.5rem;
+  margin: 0;
+  padding-top: 1.25rem;
   border-top: 1px solid var(--border-subtle);
 }
 
-html[data-client='vivinaturalis'] .vivi-care__facts > div {
-  display: grid;
-  grid-template-columns: 13rem minmax(0, 1fr);
-  gap: 1rem;
-  padding: 0.85rem 0;
-  border-bottom: 1px solid var(--border-subtle);
+.vivi-care__facts dt {
+  margin-bottom: 0.25rem;
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
 }
 
-html[data-client='vivinaturalis'] .vivi-care__facts dt {
-  color: var(--text-muted);
-  font-size: 0.85rem;
-}
-
-html[data-client='vivinaturalis'] .vivi-care__facts dd {
+.vivi-care__facts dd {
   margin: 0;
-  font-size: 0.95rem;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.55;
 }
 
-html[data-client='vivinaturalis'] .vivi-care__facts a {
+.vivi-care__facts a {
   color: var(--accent-electric-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-html[data-client='vivinaturalis'] .vivi-care__copy > p.vivi-care__note {
-  margin-bottom: 1.4rem;
-  font-size: 0.9rem;
-}
-
-@media (max-width: 1023px) {
+@media (max-width: 760px) {
   html[data-client='vivinaturalis'] .vivi-care {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  html[data-client='vivinaturalis'] .vivi-care__photo {
-    aspect-ratio: 16 / 10;
+  .vivi-care__photo {
+    aspect-ratio: 16 / 9;
+  }
+
+  .vivi-care__facts {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .vivi-care__facts > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 380px) {
+  .vivi-care__facts {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 700px) {
-  html[data-client='vivinaturalis'] .vivi-care__facts > div {
-    grid-template-columns: 1fr;
-    gap: 0.2rem;
-  }
-
   html[data-client='vivinaturalis'] .vivi-cat {
     flex-direction: column;
     align-items: stretch;
@@ -4997,4 +5072,752 @@ html[data-client='vivinaturalis'] .mobile-nav-panel {
     -webkit-mask-image: none;
     mask-image: none;
   }
+}
+
+/* Abertura da loja e acesso ao mostruário sob demanda */
+.vivi3d__launch {
+  position: absolute;
+  z-index: 4;
+  top: 0.75rem;
+  right: 0.75rem;
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 0.8rem;
+  border: 1px solid #fbf8f2;
+  border-radius: 999px;
+  background: #173b2d;
+  color: #fbf8f2;
+  font-size: 0.75rem;
+  font-weight: 750;
+}
+
+.vivi3d__launch:hover:not(:disabled) { background: #2f6b52; }
+.vivi3d__launch:focus-visible { outline: 2px solid #e87363; outline-offset: 3px; }
+
+@media (max-width: 767px) {
+  html[data-client='vivinaturalis'] .vivi-hero__media { order: 0; }
+  html[data-client='vivinaturalis'] .vivi-hero__frame { max-height: 54svh; }
+  html[data-client='vivinaturalis'] .vivi-hero .vivi-proof {
+    flex-wrap: wrap;
+    overflow: visible;
+    mask-image: none;
+  }
+}
+
+html[data-client='vivinaturalis'] .vivi-mobile-menu {
+  --mobile-menu-inset: max(var(--gutter), 1rem);
+  max-height: min(calc(100dvh - 11rem), 38rem);
+  padding: 1rem var(--mobile-menu-inset);
+  gap: 0.85rem;
+}
+
+html[data-client='vivinaturalis'] .vivi-mobile-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.75rem;
+  border: 0;
+  font: 600 0.9rem/1.35 var(--font-body);
+  letter-spacing: normal;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+
+.vivi-mobile-menu__shortcuts,
+.vivi-mobile-menu__links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem 0.6rem;
+}
+
+html[data-client='vivinaturalis'] .vivi-mobile-menu__shortcuts a {
+  min-height: 3.65rem;
+  gap: 0.5rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.95rem;
+  background: var(--bg-elevated);
+  box-shadow: 0 2px 4px rgb(20 58 44 / 7%);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+html[data-client='vivinaturalis'] .vivi-mobile-menu__shortcuts a:last-child {
+  border-color: transparent;
+  background: var(--vivi-green);
+  box-shadow: 0 2px 5px rgb(20 58 44 / 18%);
+  color: var(--vivi-cream);
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .vivi-mobile-menu__shortcuts a:last-child {
+  background: var(--vivi-cream);
+  color: var(--vivi-ink);
+}
+
+.vivi-mobile-menu__icon {
+  display: grid;
+  flex: 0 0 1.85rem;
+  width: 1.85rem;
+  height: 1.85rem;
+  place-items: center;
+  border-radius: 0.55rem;
+  background: var(--bg-surface);
+}
+
+.vivi-mobile-menu__shortcuts a:last-child .vivi-mobile-menu__icon {
+  background: rgb(255 255 255 / 15%);
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .vivi-mobile-menu__shortcuts a:last-child .vivi-mobile-menu__icon {
+  background: rgb(20 58 44 / 9%);
+}
+
+.vivi-mobile-menu__shortcuts svg,
+.vivi-mobile-menu__categories summary svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: 0 0 1.1rem;
+  stroke-width: 1.8;
+}
+
+.vivi-mobile-menu__categories {
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.9rem;
+  background: var(--bg-surface);
+}
+
+.vivi-mobile-menu__categories summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3rem;
+  padding: 0.45rem 0.75rem;
+  font: 700 0.95rem/1.35 var(--font-body);
+  cursor: pointer;
+  list-style: none;
+}
+
+.vivi-mobile-menu__categories summary::-webkit-details-marker {
+  display: none;
+}
+
+.vivi-mobile-menu__categories[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.vivi-mobile-menu__categories ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vivi-mobile-menu__categories li {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.vivi-mobile-menu__categories a[aria-current='page'] {
+  background: var(--bg-elevated);
+  color: var(--accent-primary);
+}
+
+.vivi-mobile-menu__links {
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.4rem;
+}
+
+html[data-client='vivinaturalis'] .vivi-mobile-menu__links a {
+  padding-inline: 0.65rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.7rem;
+  background: var(--bg-elevated);
+}
+
+html[data-client='vivinaturalis'] .vivi-mobile-menu :is(a, summary):focus-visible {
+  outline: 2px solid var(--accent-electric-text);
+  outline-offset: 2px;
+}
+
+.vivi-mobile-menu .mobile-nav-appearance {
+  margin: 0;
+}
+
+/* Vitrine e compra da Vivi */
+html[data-client='vivinaturalis'] {
+  --vivi-wash: color-mix(in srgb, var(--bg-elevated) 91%, #73ae92);
+  --vivi-depth: 0 12px 32px rgb(13 54 39 / 6%), 0 2px 5px rgb(13 54 39 / 3%);
+}
+
+html[data-client='vivinaturalis'] .vivi-home .vivi-hero {
+  background: radial-gradient(ellipse at 80% 35%, #33684e, transparent 56%), linear-gradient(118deg, #102f26, #1c4b3c);
+  color: #fffaf1;
+}
+
+html[data-client='vivinaturalis'] .vivi-hero .vivi-title {
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+  line-height: 1.05;
+}
+
+html[data-client='vivinaturalis'] .vivi-hero .vivi-intro {
+  max-width: 48ch;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+html[data-client='vivinaturalis'] .product-grid .product-card {
+  border-radius: 1.25rem;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  box-shadow: var(--vivi-depth);
+  overflow: hidden;
+}
+
+html[data-client='vivinaturalis'] .product-card .product-card-body {
+  padding: clamp(.75rem, 1.4vw, 1.25rem);
+  gap: .45rem;
+}
+
+html[data-client='vivinaturalis'] .product-card .product-card-footer {
+  margin-top: auto;
+  padding-top: .75rem;
+  border-top: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+html[data-client='vivinaturalis'] .product-card .product-price {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.025em;
+  font-size: clamp(1.05rem, 1.45vw, 1.35rem);
+}
+
+html[data-client='vivinaturalis'] .colatto-product-detail.pdp {
+  max-width: 1180px;
+  align-items: start;
+}
+
+html[data-client='vivinaturalis'] .pdp .colatto-product-info h1 {
+  font-size: clamp(2rem, 3.7vw, 3.45rem);
+  line-height: 1.08;
+  letter-spacing: -.032em;
+  text-wrap: balance;
+}
+
+html[data-client='vivinaturalis'] .pdp .colatto-product-sub {
+  max-width: 54ch;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+html[data-client='vivinaturalis'] .pdp .pdp-purchase {
+  background: var(--vivi-wash);
+  border: 1px solid color-mix(in srgb, var(--border-subtle), #649879 25%);
+  box-shadow: var(--vivi-depth);
+  border-radius: 1.4rem;
+}
+
+html[data-client='vivinaturalis'] .pdp .pdp-buy > :is(a, button) {
+  min-height: 3rem;
+  border-radius: 1rem;
+  white-space: normal;
+}
+
+html[data-client='vivinaturalis'] .pdp .pdp-facts dt {
+  font-weight: 600;
+}
+
+html[data-client='vivinaturalis'] .pdp .pdp-facts dd {
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+html[data-client='vivinaturalis'] .pdp .colatto-shipping-box {
+  background: var(--vivi-wash);
+  padding: 1rem;
+  border: 0;
+  border-radius: 1rem;
+}
+
+html[data-client='vivinaturalis'] .cart-item-row .cart-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+
+html[data-client='vivinaturalis'] #cart-whatsapp-form {
+  border-radius: 1.1rem;
+  background: var(--vivi-wash) !important;
+  max-height: 54dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html[data-client='vivinaturalis'] #cart-whatsapp-form .field-control {
+  min-height: 44px;
+  height: auto;
+  min-width: 0;
+  width: 100%;
+  padding: .65rem .8rem;
+  font-size: 1rem;
+  border-radius: .8rem;
+  background: var(--bg-elevated);
+}
+
+html[data-client='vivinaturalis'] #cart-whatsapp-form > div:first-child button {
+  width: 2rem;
+  height: 2rem;
+  color: inherit;
+}
+
+@media (max-width: 767px) {
+  html[data-client='vivinaturalis'] .pdp .pdp-facts > div {
+    grid-template-columns: minmax(5rem, 28%) minmax(0, 1fr);
+    gap: .6rem;
+    font-size: .9rem;
+  }
+
+  html[data-client='vivinaturalis'] .pdp .pdp-purchase {
+    margin-top: 1rem;
+    padding: 1rem;
+  }
+
+  html[data-client='vivinaturalis'] .pdp .pdp-buy {
+    margin-top: 1rem;
+    gap: .55rem;
+  }
+}
+
+/* Categorias da vitrine */
+html[data-client='vivinaturalis'] .vivi-categories .vivi-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(.65rem, 1.3vw, 1rem);
+}
+
+html[data-client='vivinaturalis'] .vivi-cat-grid .vivi-cat {
+  --tone: #277457;
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, var(--tone) 18%, var(--bg-elevated));
+  background: linear-gradient(120deg, color-mix(in srgb, var(--tone) 5%, var(--bg-elevated)), var(--bg-elevated));
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 14px rgb(22 55 41 / 4%);
+}
+
+html[data-client='vivinaturalis'] .vivi-cat:is([href$='/manipulacao'], [href$='/saude-esportiva']) { --tone: #38638b; }
+html[data-client='vivinaturalis'] .vivi-cat:is([href$='/emagrecimento'], [href$='/imunidade-vitaminas']) { --tone: #a95423; }
+html[data-client='vivinaturalis'] .vivi-cat[href$='/dermocosmeticos'] { --tone: #a24862; }
+html[data-client='vivinaturalis'] .vivi-cat[href$='/queda-capilar'] { --tone: #71508e; }
+
+html[data-client='vivinaturalis'] .vivi-cat-grid .vivi-cat__photo {
+  width: clamp(3.4rem, 4.8vw, 4.25rem);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tone) 12%, var(--bg-elevated));
+  color: var(--tone);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 10%, transparent);
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .vivi-cat-grid .vivi-cat__photo {
+  color: color-mix(in srgb, var(--tone), white 55%);
+  background: color-mix(in srgb, var(--tone) 28%, var(--bg-elevated));
+}
+
+html[data-client='vivinaturalis'] .vivi-cat-grid .vivi-cat strong {
+  font-size: clamp(1rem, 1.35vw, 1.15rem);
+  line-height: 1.18;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+html[data-client='vivinaturalis'] .vivi-cat-grid .vivi-cat:is(:hover, :focus-visible) {
+  border-color: var(--tone);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--tone) 12%, transparent);
+}
+
+@media (max-width: 1120px) {
+  html[data-client='vivinaturalis'] .vivi-cat-grid .vivi-cat {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    gap: .7rem;
+    padding: 1rem .5rem;
+  }
+}
+
+@media (max-width: 700px) {
+  html[data-client='vivinaturalis'] .vivi-categories .vivi-cat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Vitrine noturna */
+html[data-client='vivinaturalis'][data-theme='dark'] {
+  --vivi-depth: 0 14px 32px rgb(0 10 6 / 20%);
+  --vivi-rim: 1px solid rgb(235 208 166 / 18%);
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .vivi-home .vivi-hero {
+  background:
+    radial-gradient(ellipse at 78% 42%, #285643 0%, transparent 53%),
+    linear-gradient(120deg, #0b1c19, #11342c 66%, #102721);
+  border-bottom: var(--vivi-rim);
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .vivi-hero .vivi-kicker {
+  color: #e2c9a8;
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .vivi-hero__caption {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .vivi3d {
+  background: radial-gradient(ellipse at 50% 44%, #fff3d9 0%, #cccdb0 27%, #91a78e 50%, #426554 88%);
+  box-shadow: inset 0 0 0 1px rgb(249 226 188 / 28%);
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .vivi3d__card {
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: .25rem .6rem;
+  padding: .95rem 1rem;
+  background: rgb(11 32 27 / 91%);
+  color: var(--vivi-cream);
+  border: var(--vivi-rim);
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .vivi3d__card em {
+  grid-area: 1 / 2 / 3 / 3;
+  margin: 0;
+  font: 650 .85rem var(--font-body);
+  text-transform: none;
+  letter-spacing: 0;
+  color: #ffd1b7;
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .vivi3d__card em::after {
+  content: ' ↗';
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .vivi3d__badge {
+  background: #16372e;
+  color: #f3dcc0;
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .catalog-page {
+  background: radial-gradient(ellipse 80% 28rem at 20% 0%, #15352c, transparent);
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .product-grid .product-card {
+  border: var(--vivi-rim);
+  background: linear-gradient(155deg, #1a352e, #122721);
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .product-card .product-price {
+  color: #ffe0c7;
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .vivi-mobile-menu__shortcuts a:last-child {
+  background: #f5d8b8;
+  color: #10382b;
+}
+
+/* Ações da vitrine e do mostruário */
+html[data-client='vivinaturalis'] .vivi-hero .vivi-actions {
+  --vb-solid: #fff6e7;
+  --vb-solid-hover: #fffdf9;
+  --vb-solid-ink: #113c30;
+}
+
+html[data-client='vivinaturalis'] .promo-banner .promo-banner__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  padding: 0;
+  background: transparent;
+  color: #fff4de;
+  letter-spacing: .14em;
+}
+
+html[data-client='vivinaturalis'] .promo-banner__eyebrow::before {
+  content: '';
+  width: 1.6rem;
+  height: 2px;
+  background: var(--promo-ink);
+}
+
+html[data-client='vivinaturalis'] .promo-banner .promo-banner__bullets li {
+  padding: .15rem 0;
+  border: 0;
+  background: transparent;
+  margin-right: .65rem;
+  font-weight: 500;
+}
+
+html[data-client='vivinaturalis'] .promo-banner .promo-banner__actions .promo-banner__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.35rem;
+  height: auto;
+  padding: .4rem .45rem .4rem 1.25rem;
+  border: 1px solid #fff9ed !important;
+  border-radius: 999px;
+  background: #fff7e9 !important;
+  color: #133b30 !important;
+  font: 650 .95rem/1.25 var(--font-body);
+  text-decoration: none;
+  white-space: normal;
+  text-align: left;
+  box-shadow: 0 5px 14px rgb(0 0 0 / 14%) !important;
+}
+
+html[data-client='vivinaturalis'] .promo-banner .promo-banner__actions .promo-banner__cta:hover {
+  background: #fffdf8 !important;
+}
+
+html[data-client='vivinaturalis'] .promo-banner__cta-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  background: #194d3b;
+  color: #fff9ed;
+}
+
+html[data-client='vivinaturalis'] .promo-banner .promo-banner__secondary {
+  min-height: 3.35rem;
+  border-color: rgb(255 248 230 / 48%) !important;
+  color: #fffaf1 !important;
+}
+
+html[data-client='vivinaturalis'] .promo-banner .promo-banner__arrow {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  color: #fffaf1 !important;
+  background: rgb(255 250 240 / 9%) !important;
+  border-color: rgb(255 250 240 / 32%) !important;
+}
+
+html[data-client='vivinaturalis'] .promo-banner .promo-banner__arrow:hover {
+  background: rgb(255 250 240 / 22%) !important;
+}
+
+html[data-client='vivinaturalis'] .product-card .card-buy-btn {
+  display: inline-flex;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  margin-left: auto;
+}
+
+html[data-client='vivinaturalis'] .product-card .price-anchor-row {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 767px) {
+  html[data-client='vivinaturalis'] .promo-banner .promo-banner__card {
+    padding-bottom: 4.7rem;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-hero .vivi-actions .button {
+    padding-inline: .65rem;
+    gap: .4rem;
+  }
+}
+
+.promo-banner__cta-short {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  html[data-client='vivinaturalis'] .promo-banner__cta:has(.promo-banner__cta-short) .promo-banner__cta-label {
+    display: none;
+  }
+
+  html[data-client='vivinaturalis'] .promo-banner__cta-short {
+    display: inline;
+  }
+
+  html[data-client='vivinaturalis'] .promo-banner .promo-banner__read-more,
+  html[data-client='vivinaturalis'] .promo-banner .promo-banner__title em {
+    color: #fff1db;
+  }
+
+  html[data-client='vivinaturalis'] .promo-banner .promo-banner__actions .promo-banner__cta {
+    width: fit-content;
+    max-width: 100%;
+  }
+}
+
+.vivi-about-videos__featured .vivi-about-videos__process {
+  display: block;
+  width: min(100%, 18rem);
+  aspect-ratio: 9 / 16;
+  margin-inline: auto;
+  border-radius: 1rem;
+  background: #102c23;
+}
+
+.vivi-about-videos__featured p {
+  max-width: 42ch;
+  margin-block: 0 1rem;
+  color: var(--text-secondary);
+}
+
+.vivi-film-gallery__features {
+  display: grid;
+  gap: clamp(1rem, 3vw, 2rem);
+  margin-top: 1.5rem;
+}
+
+.vivi-film-gallery__feature {
+  display: grid;
+  align-items: center;
+  gap: clamp(1.25rem, 5vw, 4.5rem);
+  padding: clamp(1.25rem, 5vw, 4rem);
+  border-radius: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.vivi-film-gallery__feature--lab {
+  grid-template-columns: minmax(0, 1fr) minmax(0, .78fr);
+  color: #fff7ec;
+  background: radial-gradient(ellipse at 85% 26%, #416b55, #183e31 55%, #0d2921);
+}
+
+.vivi-film-gallery__feature--lab video {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  box-shadow: 0 20px 42px #061a1590;
+}
+
+.vivi-film-gallery__feature--lab .vivi-film-gallery__caption {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.vivi-film-gallery__feature--profile {
+  grid-template-columns: minmax(0, .46fr) minmax(0, 1fr);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.vivi-film-gallery__caption span { font-size: .85rem; font-weight: 650; }
+.vivi-film-gallery__caption h3 {
+  max-width: 16ch;
+  margin: .5rem 0 .85rem;
+  font: 600 clamp(2rem, 5vw, 4.25rem)/1.02 var(--font-display);
+}
+.vivi-film-gallery__caption p { margin: 0; max-width: 39ch; }
+
+.vivi-film-gallery video {
+  display: block;
+  width: min(100%, 17rem);
+  aspect-ratio: 9 / 16;
+  border-radius: 1.2rem;
+  background: #0c211b;
+}
+
+.vivi-film-gallery__steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 .75rem;
+  max-width: 28rem;
+  margin: 1.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vivi-film-gallery__steps li {
+  padding: .65rem 0;
+  border-top: 1px solid #f9e7cf45;
+  font-size: .875rem;
+}
+
+.vivi-film-gallery__anvisa {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .7rem .9rem;
+  border: 1px solid #fff7ec66;
+  border-radius: .7rem;
+  color: #fff7ec;
+  font-size: .875rem;
+}
+
+.vivi-film-gallery__more { margin-top: 1.25rem; }
+.vivi-film-gallery__more summary { cursor: pointer; padding: 1rem 0; font-weight: 650; }
+.vivi-film-gallery__more ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.vivi-film-gallery__more h3 { margin: .6rem 0 .2rem; }
+
+@media (max-width: 700px) {
+  .vivi-film-gallery__feature { grid-template-columns: minmax(0, 1fr); }
+  .vivi-film-gallery__feature--lab video { grid-column: 1; grid-row: 2; }
+  .vivi-film-gallery__feature--profile .vivi-film-gallery__caption { grid-row: 1; }
+  .vivi-film-gallery__feature video { width: min(100%, 16rem); justify-self: center; }
+}
+
+.vivi-about-care {
+  margin-block: clamp(1.75rem, 5vw, 4rem);
+}
+
+.vivi-contact {
+  padding-block: clamp(2rem, 6vw, 5rem);
+}
+.vivi-contact__layout {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  gap: clamp(1.5rem, 5vw, 4rem);
+  align-items: start;
+}
+.vivi-contact__details {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1.2rem, 3vw, 2rem);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1.25rem;
+  background: var(--bg-elevated);
+}
+.vivi-contact__details :is(h2,p,address) { margin: 0; font-style: normal; }
+.vivi-contact__facts { display: grid; gap: .8rem; margin: 0; }
+.vivi-contact__facts dt { font-size: .85rem; color: var(--text-secondary); }
+.vivi-contact__facts dd { margin: 0; font-weight: 600; }
+.vivi-contact__facts a { text-decoration: underline; text-underline-offset: .2em; }
+.vivi-contact__actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.vivi-contact__map { display: block; width: 100%; min-height: 22rem; border: 0; border-radius: 1.25rem; }
+@media (max-width: 700px) {
+  .vivi-contact__layout { grid-template-columns: minmax(0, 1fr); }
+  .vivi-contact__map { min-height: 17rem; }
+}
+
+.vivi-contact__care {
+  margin-top: clamp(1.5rem, 4vw, 3rem);
+}
+
+.vivi-contact__care > p {
+  max-width: 55ch;
+  line-height: 1.65;
+  color: var(--text-secondary);
 }

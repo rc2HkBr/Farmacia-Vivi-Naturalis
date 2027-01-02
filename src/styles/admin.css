@@ -1989,13 +1989,27 @@
 }
 
 .admin-field .admin-input,
-.admin-field .admin-select {
+.admin-field .admin-select,
+.admin-field .admin-textarea {
   min-height: 42px;
   border: 1.5px solid #e7dccb;
   border-radius: 10px;
   background: #fffdf8;
   color: #1e3a2c;
   padding: 0.5rem 0.65rem;
+}
+
+.admin-product-description {
+  grid-column: 1 / -1;
+}
+
+.admin-product-description textarea {
+  resize: vertical;
+}
+
+.admin-product-modal .admin-textarea:focus {
+  border-color: #2f6b52;
+  box-shadow: 0 0 0 3px rgba(232, 115, 99, 0.18);
 }
 
 .admin-variant-editor-wrap {
@@ -2434,4 +2448,281 @@
 .admin-shell--vivinaturalis .kpi-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 24px 44px -32px rgba(30, 58, 44, 0.45);
+}
+
+/* A identidade da operação da Vivi acompanha o RC2 Farma. */
+.admin-shell--vivinaturalis {
+  --ad-bg: #f3f5f5;
+  --ad-surface: #fff;
+  --ad-surface-2: #f4f7f5;
+  --ad-line: #e0e7e3;
+  --ad-ink: #162723;
+  --ad-ink-2: #214d40;
+  --ad-muted: #55655f;
+  --ad-side: #fff;
+  --ad-side-2: #f3f5f5;
+  --ad-accent: #19644f;
+  --ad-accent-soft: #e6f1eb;
+  --ad-electric: #19644f;
+  --ad-shadow: 0 1px 2px rgb(29 50 41 / 0.06);
+  --font-body: system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-body);
+  background: var(--ad-bg);
+}
+
+.admin-shell--vivinaturalis .admin-sidebar {
+  border-color: var(--ad-line);
+  color: var(--ad-ink);
+}
+
+.admin-shell--vivinaturalis .admin-sidebar > .brand-wordmark {
+  color: var(--ad-ink) !important;
+  font-family: var(--font-body);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+
+.admin-shell--vivinaturalis .admin-sidebar :is(.admin-nav-group__title, .admin-account-label) {
+  color: var(--ad-muted) !important;
+}
+
+.admin-shell--vivinaturalis .admin-sidebar :is(.admin-nav-btn, .admin-mobile-menu-toggle) {
+  color: var(--ad-muted);
+}
+
+.admin-shell--vivinaturalis .admin-sidebar :is(.admin-nav-btn:hover, .admin-nav-btn.is-active) {
+  background: var(--ad-accent-soft);
+  color: #164d3e;
+  box-shadow: none;
+}
+
+.admin-shell--vivinaturalis .admin-nav-btn.is-active::before,
+.admin-shell--vivinaturalis .admin-panel h2::before,
+.admin-shell--vivinaturalis .kpi-card::before {
+  content: none;
+}
+
+.admin-store-link { justify-content: center; }
+.admin-revoke-btn { color: #fca5a5; }
+.admin-shell--vivinaturalis .admin-sidebar .admin-store-link {
+  color: var(--ad-accent);
+  border: 1px solid var(--ad-line);
+  background: var(--ad-surface-2);
+}
+.admin-shell--vivinaturalis .admin-sidebar .admin-revoke-btn { color: var(--ad-danger); }
+
+.admin-shell--vivinaturalis .admin-main :is(h1, .display-heading) {
+  color: var(--ad-ink);
+  font-family: var(--font-body);
+  letter-spacing: -0.035em;
+  font-weight: 650;
+}
+.admin-shell--vivinaturalis .admin-main > h1 {
+  padding: 0;
+  background: transparent;
+  color: var(--ad-ink) !important;
+  box-shadow: none;
+}
+
+.admin-shell--vivinaturalis .admin-main :is(.kpi-card, .admin-order-card, .rx-admin-card) {
+  border-radius: 1rem;
+  box-shadow: var(--ad-shadow);
+}
+.admin-shell--vivinaturalis .admin-main .button--primary {
+  background: var(--ad-accent) !important;
+  color: #fff !important;
+  box-shadow: var(--ad-shadow);
+}
+.admin-shell--vivinaturalis .admin-main .button--primary:hover:not(:disabled) {
+  background: #155442 !important;
+}
+.admin-shell--vivinaturalis :is(.admin-input, .admin-select, .admin-textarea):focus {
+  border-color: var(--ad-accent);
+  box-shadow: 0 0 0 3px rgb(25 100 79 / 0.14);
+}
+.admin-shell--vivinaturalis .admin-table tbody tr:hover { background: var(--ad-surface-2); }
+.admin-shell--vivinaturalis .admin-test-badge { color: #743728; }
+
+.admin-login-wrap--vivinaturalis {
+  --ad-bg: #f3f5f5;
+  --ad-ink: #162723;
+  --ad-surface: #fff;
+  --ad-line: #e0e7e3;
+  --text-secondary: #55655f;
+  --accent-primary: #19644f;
+  background: var(--ad-bg);
+}
+.admin-login-wrap--vivinaturalis .admin-login-card {
+  border: 1px solid var(--ad-line);
+  border-radius: 1.25rem;
+  background: var(--ad-surface);
+  color: var(--ad-ink);
+  box-shadow: 0 12px 30px rgb(29 50 41 / 0.08);
+}
+.admin-login-wrap--vivinaturalis :is(h1, .brand-wordmark) {
+  font-family: system-ui, -apple-system, sans-serif;
+  color: var(--ad-ink);
+}
+@media (max-width: 1023px) {
+  .admin-shell--vivinaturalis .admin-sidebar { padding: 0.7rem 1rem; }
+  .admin-shell--vivinaturalis .admin-main { padding-top: 1.15rem; }
+}
+
+/* Atalhos da operação no início do dashboard */
+.admin-operational-queue { margin-bottom: 1.1rem; }
+.admin-operational-queue > h2 { margin-bottom: 0.9rem; }
+.admin-queue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.7rem;
+}
+.admin-queue-grid > button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 5rem;
+  padding: 0.8rem;
+  border: 1px solid var(--ad-line);
+  border-radius: 0.8rem;
+  background: var(--ad-surface-2);
+  color: var(--ad-ink);
+  text-align: left;
+}
+.admin-queue-grid > button:hover,
+.admin-queue-grid > button:focus-visible { background: var(--ad-accent-soft); }
+.admin-queue-grid > button:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: 2px; }
+.admin-queue-icon { color: var(--ad-accent); }
+.admin-queue-value { display: grid; line-height: 1.25; font-size: 0.83rem; font-weight: 650; }
+.admin-queue-value strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 600px) {
+  .admin-queue-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-queue-grid > button {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    gap: 0.4rem;
+    min-height: 6.25rem;
+  }
+  .admin-queue-icon { grid-column: 1 / -1; }
+}
+
+.admin-vivi-app {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.9rem 1.5rem;
+  margin-bottom: 1.1rem;
+}
+
+.admin-vivi-app h2 { font-size: 1.3rem; }
+.admin-vivi-app p {
+  max-width: 67ch;
+  margin: 0.4rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.admin-vivi-dashboard-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1.25rem;
+  margin-bottom: 1.35rem;
+  padding: clamp(1.3rem, 3vw, 2.4rem);
+  border-radius: 1rem;
+  background: radial-gradient(ellipse at 95% 0%, #245d49, transparent 70%), #123b30;
+  color: #f4faf6;
+}
+
+.admin-vivi-dashboard-header time {
+  display: block;
+  color: #c3e2d1;
+  font-size: 0.83rem;
+}
+
+.admin-vivi-dashboard-header time::first-letter {
+  text-transform: uppercase;
+}
+
+.admin-shell--vivinaturalis .admin-main .admin-vivi-dashboard-header h1 {
+  margin: 0.25rem 0 0;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.05;
+  color: inherit;
+}
+
+.admin-vivi-dashboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.admin-vivi-dashboard-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid #83ad9a;
+  border-radius: 0.65rem;
+  background: transparent;
+  color: #f4faf6;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.admin-vivi-dashboard-actions button:not(:disabled) { cursor: pointer; }
+.admin-vivi-dashboard-actions button:hover:not(:disabled) { background: #306452; }
+.admin-vivi-dashboard-actions button:disabled { opacity: 0.75; }
+.admin-vivi-dashboard-actions button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+
+.admin-vivi-dashboard-actions .admin-vivi-dashboard-action-main {
+  background: #e0f4e6;
+  color: #123b30;
+  border-color: #e0f4e6;
+}
+
+.admin-vivi-dashboard-actions .admin-vivi-dashboard-action-main:hover { background: #fff; }
+
+.admin-vivi-kpi-heading {
+  margin: 1.3rem 0 0.75rem;
+  font-size: 1.15rem;
+  font-weight: 650;
+  color: var(--ad-ink);
+}
+
+.admin-shell--vivinaturalis .admin-queue-grid > button {
+  cursor: pointer;
+  background: var(--ad-surface);
+}
+
+.admin-shell--vivinaturalis .admin-queue-grid > button:is(:hover, :focus-visible) {
+  background: var(--ad-accent-soft);
+}
+
+.admin-shell--vivinaturalis .admin-queue-icon {
+  box-sizing: content-box;
+  padding: 0.55rem;
+  border-radius: 0.65rem;
+  background: var(--ad-accent-soft);
+}
+
+.admin-shell--vivinaturalis .admin-queue-grid > button .admin-queue-arrow {
+  color: var(--ad-accent);
+}
+
+.admin-shell--vivinaturalis .admin-account-label {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .admin-vivi-dashboard-actions { width: 100%; }
+  .admin-vivi-dashboard-actions button { flex: 1; justify-content: center; }
+  .admin-shell--vivinaturalis .admin-queue-icon { grid-column: 1; }
+  .admin-shell--vivinaturalis .admin-queue-value { grid-column: 1 / -1; grid-row: 2; }
 }

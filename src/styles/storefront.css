@@ -2518,6 +2518,18 @@ html[data-theme="dark"] .product-card:hover .product-card-media {
 }
 
 /* Rodapé compacto: menos blocos e textos mais curtos */
+.footer-sanitary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 1rem 0;
+  font-size: 0.85rem;
+}
+
+.footer-sanitary a {
+  text-decoration: underline;
+}
+
 .footer-grid--compact {
   gap: 1.5rem 1.25rem;
 }
@@ -3775,4 +3787,37 @@ html[data-client='vivinaturalis'] .billing-preview {
 
 .mobile-nav-details__body a:last-child {
   border-bottom: 0;
+}
+
+#header-search-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .5rem;
+}
+
+.store-search-go {
+  min-height: 44px;
+  padding-inline: 1rem;
+  border-radius: 2rem;
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  font-weight: 650;
+}
+
+#search-suggestions {
+  max-height: min(55dvh, 28rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.cart-undo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .5rem .75rem;
+  background: var(--bg-surface);
+  border-radius: var(--radius-md);
+  font-size: .9rem;
 }

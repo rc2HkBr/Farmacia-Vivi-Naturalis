@@ -1,32 +1,7 @@
 import { hasDatabaseUrl, query, getLocalStore } from '../db/client.js';
 
-export const PHOTO_VIEWS = ['frente', 'costas', 'detalhe'];
-
-/**
- * Lê o nome do arquivo no padrão `<SKU>_<vista>.<ext>`.
- *   CS-CAM-BOX-TER-P_frente.webp  -> { sku: 'CS-CAM-BOX-TER-P', view: 'frente' }
- *   CS-CAM-BOX-TER-P.webp         -> { sku: 'CS-CAM-BOX-TER-P', view: 'frente' }
- * Retorna null se não houver SKU identificável.
- */
-export function parsePhotoFilename(filename) {
-  const base = String(filename || '')
-    .replace(/^.*[\\/]/, '')
-    .replace(/\.[a-z0-9]+$/i, '')
-    .trim();
-  if (!base) return null;
-
-  const idx = base.lastIndexOf('_');
-  const maybeView = idx > 0 ? base.slice(idx + 1).toLowerCase() : '';
-  let sku = base;
-  let view = 'frente';
-  if (PHOTO_VIEWS.includes(maybeView)) {
-    sku = base.slice(0, idx);
-    view = maybeView;
-  }
-  sku = sku.trim().toUpperCase();
-  if (!sku) return null;
-  return { sku, view };
-}
+import { parsePhotoFilename } from '../utils/productPhotoNames.js';
+export { PHOTO_VIEWS, parsePhotoFilename } from '../utils/productPhotoNames.js';
 
 async function findVariantBySku(sku) {
   if (!hasDatabaseUrl()) {
@@ -114,7 +89,7 @@ export async function attachPhotosBySku(items = []) {
         report.push({ filename: item.filename, sku: parsed.sku, status: 'sem_sku', message: `SKU ${parsed.sku} não cadastrado.` });
         continue;
       }
-      const altText = `${variant.name} — ${parsed.view === 'frente' ? 'vista frontal' : parsed.view === 'costas' ? 'vista traseira' : 'detalhe do tecido e costura'}`;
+      const altText = `${variant.name} — ${parsed.view === 'frente' ? 'vista frontal' : parsed.view === 'costas' ? 'vista traseira' : 'detalhe do produto'}`;
       const result = await upsertImage({
         productId: variant.product_id,
         colorName: variant.color_name,

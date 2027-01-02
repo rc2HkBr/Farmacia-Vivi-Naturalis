@@ -50,7 +50,12 @@ export default async function handler(req, res) {
       const saved = await saveAdminProduct(body, admin);
       return sendJson(res, 200, { ok: true, product: saved });
     } catch (err) {
-      return sendJson(res, 400, { error: err.message });
+      const duplicateMessage = err.code === '23505' && {
+        product_variants_sku_key: 'Este SKU já está cadastrado. Informe um SKU diferente.',
+        products_slug_key: 'Já existe um produto com esse endereço no catálogo.',
+        categories_slug_key: 'Já existe uma categoria com esse slug.',
+      }[err.constraint];
+      return sendJson(res, 400, { error: duplicateMessage || err.message });
     }
   }
 

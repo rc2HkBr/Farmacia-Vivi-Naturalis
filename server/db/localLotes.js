@@ -24,6 +24,11 @@ export function applyLotesToStore(store, lotes) {
       store.categories.push({ id: nextId(store.categories), ...c, active: false });
     }
 
+    for (const { slug, name, sort_order, parent_slug = null } of lote.category_updates ?? []) {
+      const category = store.categories.find((item) => item.slug === slug);
+      if (category) Object.assign(category, { name: name ?? category.name, sort_order, parent_slug });
+    }
+
     for (const item of lote.products ?? []) {
       if (store.products.some((x) => x.slug === item.slug)) continue;
       const p = buildLoteProduct(item, lote);
@@ -51,6 +56,13 @@ export function applyLotesToStore(store, lotes) {
         id: nextId(store.product_images), product_id: id, color_name: 'Unidade', view_type: 'frente',
         url_thumb: p.image_url, url_card: p.image_url, url_full: p.image_url, alt_text: p.name, sort_order: 1,
       });
+    }
+
+    for (const { slug, previous_description, description } of lote.descriptions ?? []) {
+      const product = store.products.find((p) => p.slug === slug);
+      if (product && (!product.description?.trim() || product.description === previous_description)) {
+        product.description = description;
+      }
     }
 
     for (const [column, { from, to }] of Object.entries(lote.settings ?? {})) {

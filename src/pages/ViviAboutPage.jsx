@@ -4,6 +4,8 @@ import { brand, brandHelpers } from '../config/brand.js';
 import { navigate } from '../router.js';
 import { PHARMACY_VIDEOS } from '../data/viviContent.js';
 
+const INSTITUTIONAL_REEL = 'https://www.instagram.com/reel/DaSfh4FxsCM/';
+
 const IconCheck = () => (
   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="m5 13 4 4L19 7" />
@@ -37,6 +39,60 @@ const IconSpark = () => (
   </svg>
 );
 
+const aboutFilms = [
+  {
+    id: 'processo-vivi',
+    title: 'Como as fórmulas ganham forma',
+    text: 'A Dra. Viviane explica o processo e mostra como a equipe prepara as fórmulas no laboratório.',
+    video: '/assets/video/como-produzimos.mp4',
+    poster: '/assets/video/como-produzimos.webp',
+    duration: '55 s',
+  },
+  ...PHARMACY_VIDEOS,
+];
+
+function FilmPlayer({ film, autoPlay = false }) {
+  const videoRef = useRef(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!autoPlay || !video || typeof IntersectionObserver === 'undefined') return undefined;
+    // toca sem som e só enquanto o vídeo aparece na tela
+    video.muted = true;
+    let pausedByUs = true;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          if (pausedByUs) video.play?.().catch(() => {});
+          pausedByUs = false;
+        } else if (!video.paused) {
+          pausedByUs = true;
+          video.pause();
+        }
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [autoPlay]);
+
+  return (
+    <video
+      ref={videoRef}
+      controls
+      playsInline
+      muted={autoPlay}
+      data-autoplay={autoPlay ? 'true' : undefined}
+      preload={autoPlay ? 'metadata' : 'none'}
+      poster={film.poster}
+      aria-label={film.title}
+    >
+      {film.webm && <source src={film.webm} type="video/webm" />}
+      <source src={film.video} type="video/mp4" />
+    </video>
+  );
+}
+
 function PharmacyVideos() {
   const sectionRef = useRef(null);
 
@@ -54,13 +110,6 @@ function PharmacyVideos() {
     };
   }, []);
 
-  // um vídeo de cada vez
-  const pauseOthers = (event) => {
-    sectionRef.current?.querySelectorAll('video').forEach((video) => {
-      if (video !== event.currentTarget) video.pause();
-    });
-  };
-
   return (
     <section
       id="videos"
@@ -71,35 +120,66 @@ function PharmacyVideos() {
       <div className="vivi-about-videos__head">
         <div>
           <h2 className="section-title" id="vivi-about-videos-title">
-            A farmácia em vídeo
+            Por dentro da Vivi Naturalis
           </h2>
-          <p>Bastidores, comunidade e conversas sobre saúde.</p>
+          <p>Conheça a equipe e veja o que acontece na bancada do laboratório.</p>
         </div>
         <a className="btn btn-outline" href={brand.instagramUrl} target="_blank" rel="noopener noreferrer">
           Mais no Instagram
         </a>
       </div>
-      <ul className="vivi-about-videos__list">
-        {PHARMACY_VIDEOS.map((item) => (
-          <li key={item.id}>
-            <video
-              controls
-              playsInline
-              preload="none"
-              poster={item.poster}
-              onPlay={pauseOthers}
-              aria-label={item.title}
-            >
-              {item.webm ? <source src={item.webm} type="video/webm" /> : null}
-              <source src={item.video} type="video/mp4" />
-            </video>
-            <h3>{item.title}</h3>
-            <p>
-              {item.text} <span>{item.duration}</span>
-            </p>
-          </li>
-        ))}
-      </ul>
+      <div className="vivi-film-gallery" onPlayCapture={(event) => {
+        // o autoplay (sem som) não pausa os outros; só um play feito pela pessoa pausa
+        if (event.target.dataset.autoplay) return;
+        for (const player of event.currentTarget.querySelectorAll('video')) {
+          if (player !== event.target) player.pause();
+        }
+      }}>
+        <div className="vivi-film-gallery__features">
+          {aboutFilms.slice(0, 2).map((film) => (
+            <article key={film.id} className={`vivi-film-gallery__feature vivi-film-gallery__feature--${film.id === 'processo-vivi' ? 'lab' : 'profile'}`}>
+              <FilmPlayer film={film} autoPlay />
+              <div className="vivi-film-gallery__caption">
+                <span>{film.id === 'processo-vivi' ? 'No laboratório' : 'Com a farmacêutica'} · {film.duration}</span>
+                <h3>{film.title}</h3>
+                <p>{film.text}</p>
+                {film.id === 'processo-vivi' && (
+                  <>
+                    <ol className="vivi-film-gallery__steps">
+                      <li>Pesagem</li>
+                      <li>Preparo</li>
+                      <li>Envase</li>
+                      <li>Encapsulamento</li>
+                    </ol>
+                    <a className="vivi-film-gallery__anvisa" href="https://www.gov.br/anvisa/pt-br/sistemas/consulta-de-drogarias-e-farmacias" target="_blank" rel="noopener noreferrer">
+                      <IconCheck /> Consulta oficial da Anvisa <span aria-hidden="true">↗</span>
+                    </a>
+                  </>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+        <details className="vivi-film-gallery__more" onToggle={(event) => {
+          if (!event.currentTarget.open) {
+            for (const player of event.currentTarget.querySelectorAll('video')) player.pause();
+          }
+        }}>
+          <summary>Mais vídeos da Vivi</summary>
+          <ul>
+            {aboutFilms.slice(2).map((film) => (
+              <li key={film.id}>
+                <FilmPlayer film={film} />
+                <h3>{film.title}</h3>
+                <p>{film.duration}</p>
+              </li>
+            ))}
+          </ul>
+          <a href={INSTITUTIONAL_REEL} target="_blank" rel="noopener noreferrer">
+            Ver o institucional no Instagram ↗
+          </a>
+        </details>
+      </div>
     </section>
   );
 }
@@ -180,6 +260,8 @@ export function ViviAboutPage() {
         </div>
       </section>
 
+      <PharmacyVideos />
+
       <section className="container vivi-about-story" aria-labelledby="vivi-about-story-title">
         <div className="vivi-about-story__copy">
           <span className="eyebrow">Nossa essência</span>
@@ -257,10 +339,10 @@ export function ViviAboutPage() {
       <section className="container vivi-about-community" aria-labelledby="vivi-about-community-title">
         <div className="vivi-about-community__media">
           <img
-            src="/assets/video/thumbs/oficial-04.jpg"
-            alt="Homenagem recebida na Câmara de Unaí"
-            width="720"
-            height="900"
+            src="/assets/media/vivi-fundadora.jpg"
+            alt="Dra. Viviane em frente à sede do Projeto Viver de Melhor Idade"
+            width="360"
+            height="640"
             loading="lazy"
           />
           <span className="vivi-about-community__tag">Comunidade</span>
@@ -288,7 +370,6 @@ export function ViviAboutPage() {
         </div>
       </section>
 
-      <PharmacyVideos />
 
       <section className="vivi-about-cta">
         <div className="container vivi-about-cta__inner">

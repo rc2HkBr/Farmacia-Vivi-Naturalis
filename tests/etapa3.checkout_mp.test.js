@@ -110,3 +110,30 @@ test('Etapa 3 — Recusa no cartão reverte o estoque reservado imediatamente', 
   // Estoque preservado integralmente após a recusa
   assert.equal(store.products[0].variants[0].stock_qty, initialQty);
 });
+
+test('Pedido rápido por WhatsApp aceita retirada sem CEP e exige CEP no motoboy', async () => {
+  const store = resetLocalStore();
+  const stockBefore = store.products[0].variants[0].stock_qty;
+  const payload = {
+    items: [{ variant_id: 101, quantity: 1 }],
+    customer: {
+      name: 'Cliente de teste',
+      cpf: '52998224725',
+      email: 'cliente@example.com',
+      phone: '38999991111',
+    },
+    payment: { method: 'whatsapp_arrange' },
+  };
+
+  await assert.rejects(() => createOrderAndPayment({
+    ...payload, shipping: { method: 'unai_motoboy' },
+  }), /CEP de entrega inválido/);
+  assert.equal(store.products[0].variants[0].stock_qty, stockBefore);
+
+  const order = await createOrderAndPayment({
+    ...payload, shipping: { method: 'unai_retirada' },
+  });
+  assert.equal(order.shipping_method, 'unai_retirada');
+  assert.equal(order.shipping_cents, 0);
+  assert.equal(store.products[0].variants[0].stock_qty, stockBefore - 1);
+});

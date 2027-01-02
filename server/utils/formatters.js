@@ -194,6 +194,9 @@ export function sanitizeProductForPublic(product, variants = [], images = []) {
 
   const hasUnaiStock = availableVariants.some((v) => v.stock_mode === 'pronta_entrega_unai');
   const hasDropshipping = activeVariants.some((v) => v.stock_mode === 'dropshipping');
+  const shortDescription = product.short_description?.trim() || '';
+  const description = product.description?.trim() || shortDescription ||
+    `${product.name} está no catálogo da farmácia. Nossa equipe pode informar os detalhes deste produto.`;
 
   const colorsMap = new Map();
   const sizesSet = new Set();
@@ -215,8 +218,8 @@ export function sanitizeProductForPublic(product, variants = [], images = []) {
     category_name: product.category_name,
     name: product.name,
     slug: product.slug,
-    description: product.description,
-    short_description: product.short_description || '',
+    description,
+    short_description: shortDescription,
     gender: product.gender,
     tags: Array.isArray(product.tags) ? product.tags : [],
     fabric_composition: product.active_ingredients || product.fabric_composition,
@@ -229,6 +232,7 @@ export function sanitizeProductForPublic(product, variants = [], images = []) {
     contraindications: product.contraindications || '',
     manipulation_days: Number(product.manipulation_days || 0),
     prescription_required: Boolean(product.prescription_required),
+    hide_packaging_art: Boolean(product.hide_packaging_art),
     product_kind: product.product_kind || 'formula',
     // Produto de revenda não pode ser anunciado como manipulado pela farmácia.
     is_manipulated:

@@ -4,6 +4,7 @@ import { calcPixCents, formatBRL, initAvatarGroupHover } from '../utils/format.j
 import { Link } from './Link.jsx';
 import { navigate } from '../router.js';
 import { PageTransitionShared } from './PageTransition.jsx';
+import { ChevronRight, ShoppingBag } from 'lucide-react';
 import { brand } from '../config/brand.js';
 
 /**
@@ -233,9 +234,7 @@ export function ProductCard({
                 aria-label={addsDirectly ? `Adicionar ${product.name} à sacola` : `Escolher ${product.name}`}
                 onPress={handleTouchBuy}
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
+                {addsDirectly ? <ShoppingBag size={18} aria-hidden="true" /> : <ChevronRight size={20} aria-hidden="true" />}
               </Button>
             ) : null}
           </div>

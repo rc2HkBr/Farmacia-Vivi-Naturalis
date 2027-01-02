@@ -4,12 +4,15 @@ import {
   BarChart3,
   Boxes,
   CalendarClock,
+  ArrowUpRight,
   ChevronDown,
   ClipboardList,
   HelpCircle,
   LayoutDashboard,
   Plug,
+  Plus,
   Receipt,
+  RefreshCw,
   ShieldCheck,
   ShoppingCart,
   Store,
@@ -19,6 +22,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { PhotoBulkUpload } from './PhotoBulkUpload.jsx';
+import { StorefrontPresentationForm } from './StorefrontPresentationForm.jsx';
 import { FiscalPanel } from './FiscalPanel.jsx';
 import { IntegrationsPanel } from './IntegrationsPanel.jsx';
 import { PdvPanel } from './erp/PdvPanel.jsx';
@@ -59,6 +63,17 @@ async function adminFetch(url, options = {}) {
   }
   return data;
 }
+
+const ADMIN_TAB_ENDPOINTS = {
+  dashboard: '/api/admin/dashboard',
+  orders: '/api/admin/orders',
+  logistics: '/api/admin/orders',
+  products: '/api/admin/products',
+  shipping: '/api/admin/settings',
+  duty: '/api/admin/duty',
+  marketing: '/api/admin/settings',
+  audit: '/api/admin/audit',
+};
 
 const ADMIN_FIELD_LABEL_STYLE = {
   display: 'flex',
@@ -107,7 +122,8 @@ function AdminSelect({ name, label, defaultSelectedKey, children }) {
 const ADMIN_TABS = [
   { id: 'dashboard', label: 'Dashboard', group: 'Operação', icon: LayoutDashboard },
   { id: 'prescriptions', label: 'Receitas & Orçamentos', group: 'Operação', icon: ClipboardList },
-  { id: 'orders', label: 'Pedidos & Logística', group: 'Operação', icon: ShoppingCart },
+  { id: 'orders', label: brand.slug === 'vivinaturalis' ? 'Pedidos' : 'Pedidos & Logística', group: 'Operação', icon: ShoppingCart },
+  ...(brand.slug === 'vivinaturalis' ? [{ id: 'logistics', label: 'Logística & Entregas', group: 'Operação', icon: Truck }] : []),
   { id: 'pdv', label: 'PDV (Caixa)', group: 'Operação', icon: Wallet },
   { id: 'products', label: 'Produtos & Estoque', group: 'Catálogo', icon: Boxes },
   { id: 'import', label: 'Importação CSV / Sync', group: 'Catálogo', icon: Upload },
@@ -447,13 +463,18 @@ export function AdminApp() {
   const [loginError, setLoginError] = useState('');
   const [showTotpField, setShowTotpField] = useState(false);
   const [currentTab, setCurrentTab] = useState('dashboard');
+  const activeTabRef = useRef('dashboard');
+  const tabRequestRef = useRef(null);
   const [tabData, setTabData] = useState(null);
   const [tabError, setTabError] = useState('');
   const [orderStageFilter, setOrderStageFilter] = useState('');
   const [orderSearch, setOrderSearch] = useState('');
   const [orderActionId, setOrderActionId] = useState(null);
   const [productsView, setProductsView] = useState('produtos');
+  const [dashboardRefreshing, setDashboardRefreshing] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
+  const [creatingProduct, setCreatingProduct] = useState(false);
+  const [createProductError, setCreateProductError] = useState('');
   const [adminMenuOpen, setAdminMenuOpen] = useState(false);
   const [openNavGroups, setOpenNavGroups] = useState({ Operação: true });
   const [categoryForm, setCategoryForm] = useState(EMPTY_CATEGORY_FORM);
@@ -491,25 +512,28 @@ export function AdminApp() {
     }
   }, [loginError, admin]);
 
-  const loadTabData = async (tab = currentTab) => {
-    setTabError('');
+  function clearAdminSession() {
+    tabRequestRef.current?.abort();
     setTabData(null);
-    if (tab === 'import' || tab === 'fiscal' || tab === 'integrations' || tab === 'pdv' || tab === 'abc' || tab === 'ajuda' || tab === 'prescriptions' || tab === 'content') return;
+    setTabError('');
+    setAdmin(null);
+  }
+
+  const loadTabData = async (tab = currentTab) => {
+    const endpoint = ADMIN_TAB_ENDPOINTS[tab];
+    if (!endpoint || tab !== activeTabRef.current) return;
+
+    tabRequestRef.current?.abort();
+    const request = new AbortController();
+    tabRequestRef.current = request;
+    setTabError('');
     try {
-      const endpointMap = {
-        dashboard: '/api/admin/dashboard',
-        orders: '/api/admin/orders',
-        products: '/api/admin/products',
-        shipping: '/api/admin/settings',
-        duty: '/api/admin/duty',
-        marketing: '/api/admin/settings',
-        audit: '/api/admin/audit',
-      };
-      const res = await adminFetch(endpointMap[tab]);
-      setTabData(res);
+      const res = await adminFetch(endpoint, { signal: request.signal });
+      if (!request.signal.aborted && tab === activeTabRef.current) setTabData(res);
     } catch (err) {
+      if (request.signal.aborted || tab !== activeTabRef.current) return;
       if (err.status === 401) {
-        setAdmin(null);
+        clearAdminSession();
         setLoginError('Sessão expirada. Faça login novamente.');
         return;
       }
@@ -519,6 +543,7 @@ export function AdminApp() {
 
   useEffect(() => {
     if (admin) loadTabData(currentTab);
+    return () => tabRequestRef.current?.abort();
   }, [admin, currentTab]);
 
   useEffect(() => {
@@ -639,13 +664,13 @@ export function AdminApp() {
 
   const handleLogout = async () => {
     await adminFetch('/api/admin/auth', { method: 'POST', body: JSON.stringify({ action: 'logout' }) });
-    setAdmin(null);
+    clearAdminSession();
     setLoginError('');
   };
 
   const handleRevokeAll = async () => {
     await adminFetch('/api/admin/auth', { method: 'POST', body: JSON.stringify({ action: 'revoke_all' }) });
-    setAdmin(null);
+    clearAdminSession();
     setLoginError('Todas as sessões administrativas foram encerradas.');
   };
 
@@ -692,7 +717,7 @@ export function AdminApp() {
       }),
     });
     showToast('Pedido atualizado!', { variant: 'success' });
-    loadTabData('orders');
+    loadTabData(currentTab);
   };
 
   const handleConfirmInPersonPayment = async (orderId, version) => {
@@ -706,7 +731,7 @@ export function AdminApp() {
       }),
     });
     showToast('Pagamento presencial confirmado!', { variant: 'success' });
-    loadTabData('orders');
+    loadTabData(currentTab);
   };
 
   const handleDeleteOrder = async (orderId) => {
@@ -715,7 +740,7 @@ export function AdminApp() {
       body: JSON.stringify({ action: 'delete_order', order_id: orderId }),
     });
     showToast('Pedido removido e estoque estornado.', { variant: 'success' });
-    loadTabData('orders');
+    loadTabData(currentTab);
   };
 
   const handleAdvanceOrder = async (order) => {
@@ -766,15 +791,24 @@ export function AdminApp() {
 
   const handleCreateProduct = async (e) => {
     e.preventDefault();
-    const formEl = e.target;
+    if (creatingProduct) return;
+    const formEl = e.currentTarget;
     const fd = new FormData(formEl);
-    await adminFetch('/api/admin/products', {
-      method: 'POST',
-      body: JSON.stringify(Object.fromEntries(fd.entries())),
-    });
-    showToast('Fórmula/produto cadastrado no catálogo!', { variant: 'success' });
-    formEl.reset();
-    loadTabData('products');
+    setCreatingProduct(true);
+    setCreateProductError('');
+    try {
+      await adminFetch('/api/admin/products', {
+        method: 'POST',
+        body: JSON.stringify(Object.fromEntries(fd.entries())),
+      });
+      showToast('Fórmula/produto cadastrado no catálogo!', { variant: 'success' });
+      formEl.reset();
+      await loadTabData('products');
+    } catch (err) {
+      setCreateProductError(err.message);
+    } finally {
+      setCreatingProduct(false);
+    }
   };
 
   const handleSaveRawMaterial = async (e) => {
@@ -1062,9 +1096,27 @@ export function AdminApp() {
     }
   }
 
+  const isLogistics = currentTab === 'logistics';
+  const isOrderBoard = currentTab === 'orders' || isLogistics;
+  const logisticsGroups = ['prontos', 'entrega', 'concluidos'];
+  const orderFilters = isLogistics ? ORDER_FILTERS.filter((f) => !f.id || logisticsGroups.includes(f.id)) : ORDER_FILTERS;
+  function openAdminTab(tab, filter = '') {
+    setOrderStageFilter(filter);
+    setOrderSearch('');
+    if (tab !== currentTab) {
+      activeTabRef.current = tab;
+      tabRequestRef.current?.abort();
+      setTabData(null);
+      setTabError('');
+      setCurrentTab(tab);
+    }
+    setOpenNavGroups((current) => ({ ...current, [ADMIN_TABS.find((entry) => entry.id === tab).group]: true }));
+    setAdminMenuOpen(false);
+  }
+
   const ordersForBoard =
-    currentTab === 'orders' && tabData?.orders
-      ? [...tabData.orders].sort((a, b) => {
+    isOrderBoard && tabData?.orders
+      ? tabData.orders.filter((order) => !isLogistics || logisticsGroups.includes(orderGroup(order.order_status))).sort((a, b) => {
           const pa = ORDER_PRIORITY[a.order_status] ?? 9;
           const pb = ORDER_PRIORITY[b.order_status] ?? 9;
           if (pa !== pb) return pa - pb;
@@ -1084,7 +1136,7 @@ export function AdminApp() {
   const visibleOrders = ordersForBoard.filter((o) => {
     if (orderStageFilter && orderGroup(o.order_status) !== orderStageFilter) return false;
     if (!orderSearchTerm) return true;
-    return [o.order_number, o.customer_name, o.customer_phone, o.shipping_neighborhood, o.shipping_city]
+    return [o.order_number, o.prescription_protocol, o.customer_name, o.customer_phone, o.shipping_neighborhood, o.shipping_city]
       .filter(Boolean)
       .join(' ')
       .toLowerCase()
@@ -1092,6 +1144,7 @@ export function AdminApp() {
   });
 
   const stockSummary = tabData?.products ? summarizeProducts(tabData.products) : { units: 0, low: 0 };
+  const viviDashboard = brand.slug === 'vivinaturalis' && currentTab === 'dashboard';
 
   return (
     <div className={`admin-shell admin-shell--${brand.slug}`}>
@@ -1110,7 +1163,7 @@ export function AdminApp() {
           <span aria-hidden="true">{adminMenuOpen ? '×' : '☰'}</span>
           Menu
         </button>
-        <div style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.68)', marginBottom: '1rem' }}>
+        <div className="admin-account-label" style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.68)', marginBottom: '1rem' }}>
           {admin.email}
         </div>
         <div id="admin-nav-scroll" className={`admin-nav-scroll ${adminMenuOpen ? 'is-open' : ''}`}>
@@ -1145,15 +1198,9 @@ export function AdminApp() {
                           key={t.id}
                           type="button"
                           className={`admin-nav-btn ${currentTab === t.id ? 'is-active' : ''}`}
+                          aria-current={currentTab === t.id ? 'page' : undefined}
                           data-tab={t.id}
-                          onClick={() => {
-                            // Limpa os dados da aba anterior na mesma ação, senão a nova aba
-                            // renderiza com dados de outra aba e a tela quebra.
-                            setTabData(null);
-                            setTabError('');
-                            setCurrentTab(t.id);
-                            setAdminMenuOpen(false);
-                          }}
+                          onClick={() => openAdminTab(t.id)}
                         >
                           {Icon ? <Icon size={16} strokeWidth={1.8} aria-hidden="true" /> : null}
                           <span>{t.label}</span>
@@ -1176,12 +1223,12 @@ export function AdminApp() {
           }}
         >
           <ThemeToggleButton id="theme-toggle-admin" variant="admin" />
-          <a href="/" className="admin-nav-btn" style={{ textAlign: 'center', border: '1px solid rgba(255,255,255,0.2)' }}>
-            Ver Loja
+          <a href={brand.slug === 'vivinaturalis' ? brand.baseUrl : '/'} className="admin-nav-btn admin-store-link">
+            Ir para loja
           </a>
           {admin.open_access ? null : (
             <>
-              <button type="button" id="adm-revoke-all" className="admin-nav-btn" style={{ color: '#FCA5A5' }} onClick={handleRevokeAll}>
+              <button type="button" id="adm-revoke-all" className="admin-nav-btn admin-revoke-btn" onClick={handleRevokeAll}>
                 Encerrar todas sessões
               </button>
               <button type="button" id="adm-logout" className="admin-nav-btn" onClick={handleLogout}>
@@ -1193,7 +1240,7 @@ export function AdminApp() {
       </aside>
 
       <main className="admin-main" id="admin-content">
-        {!admin.open_access ? (
+        {!admin.open_access && !viviDashboard ? (
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '0.75rem' }}>
             <span className="admin-env-label">Painel operacional</span>
           </div>
@@ -1270,31 +1317,87 @@ export function AdminApp() {
               <Alert.Description>Erro: {tabError}</Alert.Description>
             </Alert.Content>
           </Alert>
-        ) : currentTab !== 'import' && currentTab !== 'fiscal' && currentTab !== 'integrations' && currentTab !== 'pdv' && currentTab !== 'abc' && currentTab !== 'ajuda' && currentTab !== 'prescriptions' && currentTab !== 'content' && !tabData ? (
+        ) : ADMIN_TAB_ENDPOINTS[currentTab] && !tabData ? (
           <AdminModuleSkeleton />
         ) : null}
 
         {/* DASHBOARD */}
         {currentTab === 'dashboard' && tabData ? (
           <>
-            <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '1rem' }}>
-              Visão Geral {brand.name}
-            </h1>
+            {viviDashboard ? (
+              <header className="admin-vivi-dashboard-header">
+                <div>
+                  <time dateTime={new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' })}>
+                    {new Intl.DateTimeFormat('pt-BR', {
+                      dateStyle: 'full',
+                      timeZone: 'America/Sao_Paulo',
+                    }).format(new Date())}
+                  </time>
+                  <h1>Visão geral</h1>
+                </div>
+                <div className="admin-vivi-dashboard-actions">
+                  <button type="button" onClick={async () => {
+                    setDashboardRefreshing(true);
+                    try {
+                      await loadTabData('dashboard');
+                    } finally {
+                      setDashboardRefreshing(false);
+                    }
+                  }} disabled={dashboardRefreshing}>
+                    <RefreshCw size={17} aria-hidden="true" /> {dashboardRefreshing ? 'Atualizando…' : 'Atualizar'}
+                  </button>
+                  <button type="button" className="admin-vivi-dashboard-action-main" onClick={() => {
+                    setProductsView('cadastro');
+                    openAdminTab('products');
+                  }}>
+                    <Plus size={18} aria-hidden="true" /> Novo produto
+                  </button>
+                </div>
+              </header>
+            ) : (
+              <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '1rem' }}>
+                Visão Geral {brand.name}
+              </h1>
+            )}
+            {brand.slug === 'vivinaturalis' && (
+              <section className="admin-panel admin-operational-queue" aria-labelledby="admin-queue-title">
+                <h2 id="admin-queue-title">Fila operacional</h2>
+                <div className="admin-queue-grid">
+                  {[
+                    { Icon: ClipboardList, label: 'Receitas para analisar', count: tabData.alerts.pending_prescriptions_count, tab: 'prescriptions', filter: '' },
+                    { Icon: ShoppingCart, label: 'Pedidos em produção', count: tabData.alerts.in_manipulation_count, tab: 'orders', filter: 'producao' },
+                    { Icon: Truck, label: 'Pedidos prontos', count: tabData.metrics.status_breakdown?.pronto_para_retirada, tab: 'logistics', filter: 'prontos' },
+                    { Icon: Boxes, label: 'Estoque baixo ou esgotado', count: tabData.alerts.low_stock_count, tab: 'products', filter: '' },
+                  ].map(({ Icon, label, count, tab, filter }) => (
+                    <button key={label} type="button" onClick={() => openAdminTab(tab, filter)}>
+                      <Icon className="admin-queue-icon" size={20} aria-hidden="true" />
+                      <span className="admin-queue-value">
+                        <strong>{count ?? 0}</strong>
+                        <span>{label}</span>
+                      </span>
+                      <ArrowUpRight className="admin-queue-arrow" size={16} aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {viviDashboard ? <h2 className="admin-vivi-kpi-heading">Indicadores de vendas</h2> : null}
             <div className="kpi-grid">
               <Card className="kpi-card rounded-none shadow-none">
-                <div className="kpi-label">Vendas Hoje</div>
+                <div className="kpi-label">Vendas hoje</div>
                 <div className="kpi-value">{formatBRL(tabData.metrics.sales_today_cents)}</div>
               </Card>
               <Card className="kpi-card rounded-none shadow-none">
-                <div className="kpi-label">Vendas Mês</div>
+                <div className="kpi-label">Vendas no mês</div>
                 <div className="kpi-value">{formatBRL(tabData.metrics.sales_month_cents)}</div>
               </Card>
               <Card className="kpi-card rounded-none shadow-none">
-                <div className="kpi-label">Ticket Médio</div>
+                <div className="kpi-label">Ticket médio</div>
                 <div className="kpi-value">{formatBRL(tabData.metrics.ticket_avg_cents)}</div>
               </Card>
               <Card className="kpi-card rounded-none shadow-none">
-                <div className="kpi-label">Margem Bruta Est.</div>
+                <div className="kpi-label">Margem bruta estimada</div>
                 <div className="kpi-value" style={{ color: 'var(--color-success)' }}>
                   {formatBRL(tabData.metrics.gross_margin_cents)}
                 </div>
@@ -1416,25 +1519,25 @@ export function AdminApp() {
         ) : null}
 
         {/* ORDERS */}
-        {currentTab === 'orders' && tabData ? (
+        {isOrderBoard && tabData ? (
           <>
             <div className="admin-orders-head">
               <div>
                 <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '0.15rem' }}>
-                  Central de Pedidos
+                  {isLogistics ? 'Logística & Entregas' : 'Central de Pedidos'}
                 </h1>
                 <p className="admin-orders-sub">
-                  Fila organizada por etapa. Avance com um clique e fale com o cliente na hora.
+                  {isLogistics ? 'Acompanhe pedidos prontos, em rota e entregues.' : 'Acompanhe cada pedido da entrada até a expedição.'}
                 </p>
               </div>
               <div className="admin-orders-kpis">
                 <div className="admin-orders-kpi">
-                  <span>Na fila</span>
-                  <strong>{orderStageCounts.fila}</strong>
+                  <span>{isLogistics ? 'Em entrega' : 'Na fila'}</span>
+                  <strong>{isLogistics ? orderStageCounts.entrega : orderStageCounts.fila}</strong>
                 </div>
                 <div className="admin-orders-kpi">
-                  <span>Em produção</span>
-                  <strong>{orderStageCounts.producao}</strong>
+                  <span>{isLogistics ? 'Entregues' : 'Em produção'}</span>
+                  <strong>{isLogistics ? ordersForBoard.filter((order) => order.order_status === 'entregue').length : orderStageCounts.producao}</strong>
                 </div>
                 <div className="admin-orders-kpi">
                   <span>Prontos</span>
@@ -1501,13 +1604,13 @@ export function AdminApp() {
               <input
                 type="search"
                 className="admin-input admin-orders-search"
-                placeholder="Buscar pedido, cliente, telefone ou bairro"
+                placeholder="Pedido, protocolo RX, cliente ou bairro"
                 value={orderSearch}
                 onChange={(e) => setOrderSearch(e.target.value)}
                 aria-label="Buscar pedidos"
               />
               <div className="admin-orders-filters" role="group" aria-label="Filtrar por etapa">
-                {ORDER_FILTERS.map((filter) => {
+                {orderFilters.map((filter) => {
                   const count = filter.id
                     ? ordersForBoard.filter((o) => orderGroup(o.order_status) === filter.id).length
                     : ordersForBoard.length;
@@ -1516,6 +1619,7 @@ export function AdminApp() {
                       key={filter.id || 'all'}
                       type="button"
                       className={`admin-order-filter${orderStageFilter === filter.id ? ' is-active' : ''}`}
+                      aria-pressed={orderStageFilter === filter.id}
                       onClick={() => setOrderStageFilter(filter.id)}
                     >
                       {filter.label}
@@ -2096,12 +2200,13 @@ export function AdminApp() {
                   </Button>
                 </Card>
 
-                <PhotoBulkUpload />
+                <PhotoBulkUpload products={tabData.products || []} />
 
                 <Card className="admin-panel rounded-none shadow-none">
                   <h2 className="display-heading" style={{ fontSize: '1.3rem', marginBottom: '0.75rem' }}>
                     Novo Produto Rápido
                   </h2>
+                  {createProductError && <p role="alert" className="admin-form-error">{createProductError}</p>}
                   <form
                     id="adm-new-product"
                     onSubmit={handleCreateProduct}
@@ -2135,8 +2240,12 @@ export function AdminApp() {
                     <AdminTextField name="stock_qty" type="number" label="Estoque" required placeholder="Estoque" defaultValue={5} />
                     <AdminTextField name="cost_cents" type="number" label="Custo (centavos)" required placeholder="Custo em centavos" defaultValue={5000} />
                     <AdminTextField name="price_cents" type="number" label="Preço (centavos)" required placeholder="Preço venda centavos" defaultValue={12990} />
-                    <Button type="submit" variant="primary" className="self-end rounded-sm font-semibold">
-                      Cadastrar Produto
+                    <label className="admin-field admin-product-description">
+                      <span>Descrição do produto</span>
+                      <textarea className="admin-textarea" name="description" rows={4} required />
+                    </label>
+                    <Button type="submit" variant="primary" isDisabled={creatingProduct} className="self-end rounded-sm font-semibold">
+                      {creatingProduct ? 'Cadastrando…' : 'Cadastrar Produto'}
                     </Button>
                   </form>
                 </Card>
@@ -2219,6 +2328,7 @@ export function AdminApp() {
 
             {editingProduct ? (
               <ProductEditModal
+                key={editingProduct.id}
                 product={editingProduct}
                 onClose={() => setEditingProduct(null)}
                 onSave={handleSaveProduct}
@@ -2429,6 +2539,12 @@ export function AdminApp() {
                 </Button>
               </form>
             </Card>
+
+            <StorefrontPresentationForm
+              presentation={tabData.settings.storefront_presentation}
+              adminFetch={adminFetch}
+              showToast={showToast}
+            />
 
             <Card className="admin-panel rounded-none shadow-none">
               <h2 className="display-heading" style={{ fontSize: '1.35rem', marginBottom: '0.75rem' }}>

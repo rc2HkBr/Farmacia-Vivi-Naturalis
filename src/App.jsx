@@ -26,6 +26,7 @@ const ReturnsPage = lazyPage(() => import('./pages/ReturnsPage.jsx'), 'ReturnsPa
 const LegalPage = lazyPage(() => import('./pages/LegalPage.jsx'), 'LegalPage');
 const ProfilePage = lazyPage(() => import('./pages/ProfilePage.jsx'), 'ProfilePage');
 const PrescriptionPage = lazyPage(() => import('./pages/PrescriptionPage.jsx'), 'PrescriptionPage');
+const ContactPage = lazyPage(() => import('./pages/ContactPage.jsx'), 'ContactPage');
 const AboutPage = lazyPage(() => import('./pages/AboutPage.jsx'), 'AboutPage');
 const ViviAboutPage = lazyPage(() => import('./pages/ViviAboutPage.jsx'), 'ViviAboutPage');
 const ViviHomePage = lazyPage(() => import('./pages/ViviHomePage.jsx'), 'ViviHomePage');
@@ -105,6 +106,7 @@ function BottomNavItem({ icon, label, active = false, badge = 0, ...props }) {
 export function App() {
   const [loc, setLoc] = useState(readLocationState);
   const [settings, setSettings] = useState({});
+  const [catalogCategories, setCatalogCategories] = useState([]);
   const [cartCount, setCartCount] = useState(() => cartStore.getTotalQuantity());
   const [cartOpen, setCartOpen] = useState(false);
 
@@ -133,10 +135,11 @@ export function App() {
     window.addEventListener('store:routechange', onRoute);
     window.addEventListener('store:cartchange', onCart);
 
-    apiClient
-      .getHome((fresh) => setSettings(fresh.settings || {}))
-      .then((res) => setSettings(res.settings || {}))
-      .catch(() => {});
+    const applyHome = (home) => {
+      setSettings(home.settings || {});
+      setCatalogCategories(home.categories || []);
+    };
+    apiClient.getHome(applyHome).then(applyHome).catch(() => {});
 
     apiClient
       .getProfile()
@@ -183,6 +186,8 @@ export function App() {
           'Conteúdo editorial sobre manipulação, saúde, beleza e os bastidores da Vivi Naturalis.',
         settings,
       });
+    } else if (pathname === '/contato' && brand.slug === 'vivinaturalis') {
+      applySeo({ title: `Contato — ${brand.name}`, description: 'Endereço e canais de atendimento da Vivi Naturalis em Unaí.', settings });
     } else if (pathname === '/sobre') {
       applySeo({
         title: `Sobre nós — ${brand.name}`,
@@ -244,6 +249,8 @@ export function App() {
     pageNode = <DesignSystemPage />;
   } else if (pathname === '/perfil') {
     pageNode = <ProfilePage />;
+  } else if (pathname === '/contato' && brand.slug === 'vivinaturalis') {
+    pageNode = <ContactPage settings={settings} />;
   } else if (pathname === '/sobre') {
     pageNode = brand.slug === 'vivinaturalis' ? <ViviAboutPage /> : <AboutPage />;
   } else if (pathname === '/enviar-receita' || pathname === '/receita') {
@@ -315,6 +322,7 @@ export function App() {
         currentPath={fullPath}
         cartCount={cartCount}
         settings={settings}
+        catalogCategories={catalogCategories}
         onOpenCart={() => setCartOpen(true)}
       />
       <main id="app-main" tabIndex={-1}>
@@ -322,7 +330,7 @@ export function App() {
           <Suspense fallback={<PageFallback />}>{pageNode}</Suspense>
         </PageTransition>
       </main>
-      <StoreFooter settings={settings} />
+      <StoreFooter settings={settings} catalogCategories={catalogCategories} />
       <CartDrawer isOpen={cartOpen} onOpenChange={setCartOpen} settings={settings} />
       <button
         type="button"

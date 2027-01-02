@@ -3,8 +3,8 @@
  *
  * Cada lote roda uma única vez, em transação. Os produtos entram ocultos e sem
  * estoque: a equipe confere preço e estoque no painel e então ativa cada um.
- * Produto com slug já existente é ignorado, nunca sobrescrito. Configuração só
- * muda se ainda tiver o valor provisório; o que foi editado no painel fica.
+ * O cadastro ignora produtos com slug existente. Descrições e configurações
+ * provisórias só são atualizadas se o texto anterior ainda estiver em uso.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -35,7 +35,7 @@ export function buildLoteProduct(item, lote) {
     active: false,
     stock_qty: 0,
     prescription_required: Boolean(item.prescription_required),
-    description: `${item.name}${item.brand ? `, ${item.brand}` : ''}. Conteúdo: ${item.size}.`,
+    description: item.description?.trim() || `${item.name}${item.brand ? `, ${item.brand}` : ''}. Conteúdo: ${item.size}.`,
     composition: 'Consulte a composição no rótulo do produto.',
     usage: 'Siga as orientações do rótulo ou do profissional de saúde.',
     regulatory_note: manipulated
@@ -58,6 +58,14 @@ export async function importLote(tx, lote) {
       `INSERT INTO categories (name, slug, description, sort_order, active)
        VALUES ($1, $2, $3, $4, FALSE) ON CONFLICT (slug) DO NOTHING`,
       [c.name, c.slug, c.description, c.sort_order]
+    );
+  }
+
+  for (const { slug, name, sort_order, parent_slug } of lote.category_updates ?? []) {
+    await tx(
+      `UPDATE categories SET name = COALESCE($2, name), sort_order = $3, parent_slug = $4
+       WHERE slug = $1`,
+      [slug, name ?? null, sort_order, parent_slug ?? null]
     );
   }
 
@@ -93,6 +101,20 @@ export async function importLote(tx, lote) {
       [product.id, p.image_url, p.name]
     );
     created += 1;
+  }
+
+  let descriptions = 0;
+  if (lote.descriptions?.length) {
+    const rows = await tx(
+      `UPDATE products AS p
+       SET description = item.description, updated_at = NOW()
+       FROM jsonb_to_recordset($1::jsonb) AS item(slug text, previous_description text, description text)
+       WHERE p.slug = item.slug
+         AND (p.description = item.previous_description OR p.description ~ '^[[:space:]]*$')
+       RETURNING p.id`,
+      [JSON.stringify(lote.descriptions)]
+    );
+    descriptions = rows.length;
   }
 
   let settings = 0;
@@ -177,7 +199,7 @@ export async function importLote(tx, lote) {
   }
 
   await tx('INSERT INTO schema_migrations (version) VALUES ($1)', [version]);
-  return { products: created, settings, photos, released, hidden, stocked };
+  return { products: created, descriptions, settings, photos, released, hidden, stocked };
 }
 
 export async function importLotes(client = resolveClientSlug(process.env)) {
@@ -186,7 +208,7 @@ export async function importLotes(client = resolveClientSlug(process.env)) {
     console.log(
       result === null
         ? `Lote ${lote.id} já aplicado.`
-        : `Lote ${lote.id}: ${result.products} produto(s) oculto(s) cadastrado(s), ${result.settings} configuração(ões) e ${result.photos} foto(s) atualizada(s), ${result.released} produto(s) publicado(s), ${result.hidden} ocultado(s), ${result.stocked} com estoque inicial.`
+        : `Lote ${lote.id}: ${result.products} produto(s) oculto(s) cadastrado(s), ${result.descriptions} descrição(ões), ${result.settings} configuração(ões) e ${result.photos} foto(s) atualizada(s), ${result.released} produto(s) publicado(s), ${result.hidden} ocultado(s), ${result.stocked} com estoque inicial.`
     );
   }
 }

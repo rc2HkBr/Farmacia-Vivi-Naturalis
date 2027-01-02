@@ -12,7 +12,8 @@ import productOg from '../api/seo/product-og.js';
 import { createApp } from '../server/index.js';
 import { getLocalStore } from '../server/db/client.js';
 import { applyLotesToStore } from '../server/db/localLotes.js';
-import { saveAdminProduct } from '../server/services/adminService.js';
+import { saveAdminProduct, updateAdminSettingsAction } from '../server/services/adminService.js';
+import { getPublicSettings, listPublicProducts } from '../server/db/catalogRepo.js';
 import { sanitizeProductForPublic } from '../server/utils/formatters.js';
 import { buildLoteProduct, importLote, readLotes } from '../db/import-lotes.js';
 
@@ -85,6 +86,40 @@ test('Painel — ativar e desativar produto não exige reenviar o nome', async (
   await assert.rejects(saveAdminProduct({}, {}), /Nome do produto/);
 });
 
+test('Painel — arte em rascunho fica privada até a publicação e pode ser excluída por produto', async () => {
+  const store = getLocalStore();
+  const previous = store.store_settings.storefront_presentation;
+  const product = store.products[0];
+  const previousExclusion = product.hide_packaging_art;
+  const admin = { email: 'a@b.c' };
+  const settings = {
+    action: 'update_storefront_presentation',
+    packaging_alt: 'Frasco e fechamento.',
+    packaging_description: 'Descrição acessível do frasco.',
+    anvisa_afe: '  ',
+  };
+  try {
+    store.store_settings.storefront_presentation = {};
+    await assert.rejects(updateAdminSettingsAction({ ...settings, packaging_enabled: true }, admin), /Envie a arte/);
+    store.store_settings.storefront_presentation = { packaging_image_url: '/uploads/institutional/frasco.webp' };
+    await updateAdminSettingsAction(settings, admin);
+    assert.equal((await getPublicSettings()).storefront_presentation.packaging_image_url, undefined);
+
+    await updateAdminSettingsAction({ ...settings, packaging_enabled: true }, admin);
+    const { storefront_presentation: published } = await getPublicSettings();
+    assert.equal(published.packaging_image_url, '/uploads/institutional/frasco.webp');
+    assert.equal(published.packaging_alt, settings.packaging_alt);
+    assert.equal(published.anvisa_afe, '');
+
+    await saveAdminProduct({ id: product.id, hide_packaging_art: true }, admin);
+    await saveAdminProduct({ id: product.id, active: product.active }, admin);
+    assert.equal(sanitizeProductForPublic(product).hide_packaging_art, true);
+  } finally {
+    store.store_settings.storefront_presentation = previous;
+    product.hide_packaging_art = previousExclusion;
+  }
+});
+
 test('Lote — produtos entram ocultos, sem estoque e sem repetir slug', () => {
   const lote = readLotes('vivinaturalis').find((l) => l.id === '2026-12-fotos-loja');
   assert.equal(lote.products.length, 96);
@@ -119,11 +154,71 @@ test('Lote — só troca o valor provisório, sem passar por cima do painel', as
     return text.startsWith('UPDATE store_settings') ? [{ id: 1 }] : [];
   };
   const settings = { cnpj: { from: 'provisorio', to: 'real' } };
-  assert.deepEqual(await importLote(tx, { id: 't', settings }), { products: 0, settings: 1, photos: 0, released: 0, hidden: 0, stocked: 0 });
+  assert.deepEqual(await importLote(tx, { id: 't', settings }), { products: 0, descriptions: 0, settings: 1, photos: 0, released: 0, hidden: 0, stocked: 0 });
   const update = calls.find((c) => c.text.startsWith('UPDATE store_settings'));
   assert.match(update.text, /SET cnpj = \$1.* AND cnpj = \$2/s);
   assert.deepEqual(update.params, ['real', 'provisorio']);
   await assert.rejects(importLote(tx, { id: 't', settings: { 'id; DROP': { from: '', to: '' } } }));
+});
+
+test('Lote — descreve os 96 produtos do cadastro e preserva edições do painel', async () => {
+  const lotes = readLotes('vivinaturalis');
+  const source = lotes.find((l) => l.id === '2026-12-fotos-loja');
+  const updates = lotes.find((l) => l.id === '2026-12-textos-dos-produtos');
+  assert.equal(updates.descriptions.length, 96);
+  const expected = new Map(source.products.map((p) => [p.slug, buildLoteProduct(p, source).description]));
+  for (const { slug, previous_description, description } of updates.descriptions) {
+    assert.equal(previous_description, expected.get(slug), slug);
+    assert.notEqual(description, previous_description, slug);
+    assert.ok(description.trim(), slug);
+    expected.delete(slug);
+  }
+  assert.equal(expected.size, 0);
+
+  const store = applyLotesToStore({ ...createCatalog(), store_settings: {} }, [source]);
+  const [edited, blank] = updates.descriptions.map(({ slug }) => store.products.find((p) => p.slug === slug));
+  edited.description = 'Descrição revisada pela farmácia.';
+  blank.description = ' \n\t ';
+  applyLotesToStore(store, [updates]);
+  assert.equal(edited.description, 'Descrição revisada pela farmácia.');
+  assert.equal(blank.description, updates.descriptions[1].description);
+  for (const { slug, description } of updates.descriptions.slice(1)) {
+    assert.equal(store.products.find((p) => p.slug === slug).description, description, slug);
+  }
+
+  const calls = [];
+  const tx = async (sql, params) => {
+    calls.push({ sql, params });
+    return sql.startsWith('UPDATE products AS p') ? [{ id: 1 }] : [];
+  };
+  assert.equal((await importLote(tx, updates)).descriptions, 1);
+  const update = calls.find(({ sql }) => sql.startsWith('UPDATE products AS p'));
+  assert.match(update.sql, /WHERE p.slug = item.slug\s+AND \(p.description = item.previous_description OR p.description ~/);
+  assert.deepEqual(JSON.parse(update.params[0]), updates.descriptions);
+});
+
+test('Lote — nomes da referência preservam URLs e incluem os produtos das subcategorias', async () => {
+  const store = getLocalStore();
+  const previous = { products: store.products, categories: store.categories, product_images: store.product_images, store_settings: store.store_settings };
+  const catalog = applyLotesToStore({ ...createCatalog(), store_settings: {} }, readLotes('vivinaturalis'));
+  try {
+    store.products = catalog.products;
+    store.categories = catalog.categories;
+    store.product_images = catalog.product_images;
+    const { categories, items } = await listPublicProducts({ category: 'suplementos' });
+    assert.equal(categories.find((c) => c.slug === 'suplementos').name, 'Bem-estar e Suplementação');
+    assert.equal(categories.find((c) => c.slug === 'chas-ervas').parent_slug, 'suplementos');
+    assert.ok(items.some((p) => p.category_slug === 'chas-ervas'));
+    assert.ok(items.some((p) => p.category_slug === 'suplementos'));
+    assert.ok((await listPublicProducts({ category: 'chas-ervas' })).items.every((p) => p.category_slug === 'chas-ervas'));
+    assert.equal((await listPublicProducts()).total, 97);
+    for (const slug of ['glp-1', 'homem', 'kids']) {
+      assert.equal(store.categories.find((c) => c.slug === slug).active, false);
+      assert.ok(!categories.some((c) => c.slug === slug));
+    }
+  } finally {
+    Object.assign(store, previous);
+  }
 });
 
 test('Lote — toda foto de produto está dentro do próprio site', () => {
@@ -142,7 +237,7 @@ test('Lote — troca só o endereço antigo das fotos', async () => {
     return text.startsWith('UPDATE product_images') ? [{ id: 1 }, { id: 2 }] : [];
   };
   const photos = { from: 'https://antigo.test', to: '/assets/products' };
-  assert.deepEqual(await importLote(tx, { id: 'f', photos }), { products: 0, settings: 0, photos: 2, released: 0, hidden: 0, stocked: 0 });
+  assert.deepEqual(await importLote(tx, { id: 'f', photos }), { products: 0, descriptions: 0, settings: 0, photos: 2, released: 0, hidden: 0, stocked: 0 });
   const update = calls.find((c) => c.text.startsWith('UPDATE product_images'));
   assert.match(update.text, /WHERE starts_with\(url_full, \$1\)/);
   assert.deepEqual(update.params, ['https://antigo.test/', '/assets/products/']);
@@ -231,7 +326,7 @@ test('Lote — estoque inicial só entra onde ainda está zerado', async () => {
     return text.startsWith('UPDATE product_variants') ? [{ id: 1 }] : [];
   };
   const small = { id: 'e', stock: { min: 2, skus: ['VN-001', 'VN-002'] } };
-  assert.deepEqual(await importLote(tx, small), { products: 0, settings: 0, photos: 0, released: 0, hidden: 0, stocked: 2 });
+  assert.deepEqual(await importLote(tx, small), { products: 0, descriptions: 0, settings: 0, photos: 0, released: 0, hidden: 0, stocked: 2 });
   const update = calls.find((c) => c.text.startsWith('UPDATE product_variants'));
   assert.match(update.text, /AND stock_qty = 0/);
   assert.deepEqual(update.params, [2, 'VN-001']);
@@ -259,6 +354,7 @@ test('Loja local — aplica os lotes e mostra só produto com foto real', () => 
   assert.deepEqual(live.filter((p) => !p.variants.some((v) => v.stock_qty > 0)).map((p) => p.slug), []);
   assert.equal(new Set(store.products.map((p) => p.id)).size, store.products.length);
   for (const p of live) {
+    assert.ok(p.description.trim(), p.slug);
     const images = store.product_images.filter((i) => i.product_id === p.id);
     assert.ok(images.length, p.slug);
     for (const img of images) assert.doesNotMatch(img.url_full, /sem-foto/, p.slug);

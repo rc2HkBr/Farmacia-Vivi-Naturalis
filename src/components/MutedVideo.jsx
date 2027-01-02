@@ -32,7 +32,7 @@ function SpeakerIcon({ muted }) {
 }
 
 /**
- * Vídeo que começa mudo. Ao passar o mouse (ou focar pelo teclado) surge um
+ * Vídeo que começa mudo por padrão. Ao passar o mouse (ou focar pelo teclado) surge um
  * botão para ligar o som; no celular ele fica sempre visível.
  */
 export function MutedVideo({
@@ -44,12 +44,13 @@ export function MutedVideo({
   loop = false,
   controls = true,
   soundToggle = true,
+  startMuted = true,
   preload = 'metadata',
   ariaLabel,
   children,
 }) {
   const videoRef = useRef(null);
-  const [muted, setMuted] = useState(true);
+  const [muted, setMuted] = useState(startMuted);
   // a capa do vídeo só é baixada quando ele está chegando na tela
   const [near, setNear] = useState(() => typeof IntersectionObserver === 'undefined');
 
@@ -71,7 +72,8 @@ export function MutedVideo({
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return undefined;
-    video.muted = true;
+    video.muted = startMuted;
+    setMuted(startMuted);
     if (!autoPlay) return undefined;
     // só toca enquanto aparece na tela: fora dela gastava bateria e internet à toa
     let pausedByUs = true;
@@ -89,7 +91,7 @@ export function MutedVideo({
     );
     observer.observe(video);
     return () => observer.disconnect();
-  }, [src, autoPlay]);
+  }, [src, autoPlay, startMuted]);
 
   const toggleSound = () => {
     const video = videoRef.current;

@@ -101,6 +101,25 @@ o painel ficaria sem login. `BLOB_READ_WRITE_TOKEN` e `UPSTASH_*` são
 dispensáveis: as fotos vão para o volume e o rate limit usa o Postgres. O
 agendamento também é interno; `CRON_SECRET` só serve para chamar o job por fora.
 
+## Integração com o app da Vivi Naturalis
+
+No admin da loja, abra **Integrações → App Vivi Naturalis** para acessar o RC2 Farma.
+Configure o mesmo `RC2_IMPORT_TOKEN` como segredo de execução nos dois serviços.
+No RC2 Farma, configure também `RECEITAS_VIVI_URL=https://www.vivinaturalisunai.com/api/storefront/rc2-receita`
+na instalação da Vivi.
+
+O app consulta a fila persistente de novos protocolos e envia os anexos recebidos por lá.
+Uma mudança de status da receita não remove o evento da fila. O app confirma
+cada lote depois de gravar os atendimentos. Eventos sem confirmação são reenviados
+e o CRM deduplica pelo protocolo. Envios originados no CRM são deduplicados
+pela referência da mensagem e não retornam pela fila do site.
+A migração recupera as entradas do site dos sete dias anteriores à instalação,
+inclusive as que já mudaram de status.
+O servidor exige o token nas duas operações. As consultas da fila retornam
+somente protocolo, contato, cidade e horário. O acesso ao anexo fica no painel
+da farmácia. O serial da licença é informado no app após o login da farmácia.
+O serial e a credencial de integração são independentes.
+
 ## Depois do primeiro deploy
 
 1. Abra `/api/health`: deve mostrar `"mode":"postgres"` e `"database":"ok"`.

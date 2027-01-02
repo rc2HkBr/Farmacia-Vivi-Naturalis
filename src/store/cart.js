@@ -129,6 +129,10 @@ export const cartStore = {
     const current = this.getItems();
     if (!current.length) return { items: [], issues: [], subtotal_cents: 0, valid: true };
     const result = await apiClient.validateCart(current);
+    // Uma resposta antiga não pode desfazer uma edição feita durante a validação.
+    if (JSON.stringify(this.getItems()) !== JSON.stringify(current)) {
+      return this.syncWithServer();
+    }
     writeStorage(STORAGE_KEY, result.items);
     emitCartChanged();
     return result;

@@ -22,6 +22,7 @@ const EMPTY_NEW_VARIANT = {
 
 export function ProductEditModal({ product, onClose, onSave, onAddVariant, onToggleVariant }) {
   const [name, setName] = useState('');
+  const [description, setDescription] = useState(() => product?.description ?? '');
   const [mode, setMode] = useState('pronta_entrega_unai');
   const [variants, setVariants] = useState([]);
   const [saving, setSaving] = useState(false);
@@ -100,9 +101,13 @@ export function ProductEditModal({ product, onClose, onSave, onAddVariant, onTog
     setSaving(true);
     setError('');
     try {
+      const nextDescription = description.trim();
+      const descriptionChanged = nextDescription !== (product.description ?? '').trim();
       await onSave({
         id: Number(product.id),
         name: name.trim(),
+        ...(descriptionChanged ? { description: nextDescription } : {}),
+        hide_packaging_art: event.currentTarget.elements.namedItem('hide_packaging_art').checked,
         default_stock_mode: mode,
         variants: variants.map((variant) => ({
           id: Number(variant.id),
@@ -133,7 +138,7 @@ export function ProductEditModal({ product, onClose, onSave, onAddVariant, onTog
             <form onSubmit={handleSubmit} className="admin-product-form">
               <Modal.Header className="admin-product-modal__head">
                 <div>
-                  <span className="admin-product-modal__eyebrow">Estoque, custo e preço</span>
+                  <span className="admin-product-modal__eyebrow">Editar produto</span>
                   <Modal.Heading className="admin-product-modal__title">
                     {product?.name || 'Editar produto'}
                   </Modal.Heading>
@@ -169,6 +174,22 @@ export function ProductEditModal({ product, onClose, onSave, onAddVariant, onTog
                       <option value="pronta_entrega_unai">Pronta entrega {brand.address.city}</option>
                       <option value="dropshipping">Dropshipping fornecedor</option>
                     </select>
+                  </label>
+
+                  <label className="admin-field admin-product-description">
+                    <span>Descrição do produto</span>
+                    <textarea
+                      className="admin-textarea"
+                      name="description"
+                      value={description}
+                      onChange={(event) => setDescription(event.target.value)}
+                      rows={4}
+                      required={Boolean(product?.description?.trim())}
+                    />
+                  </label>
+                  <label>
+                    <input type="checkbox" name="hide_packaging_art" defaultChecked={Boolean(product?.hide_packaging_art)} />
+                    {' '}Ocultar arte da embalagem neste produto
                   </label>
                 </div>
 

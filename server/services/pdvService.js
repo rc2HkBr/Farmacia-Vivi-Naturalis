@@ -160,7 +160,7 @@ export async function recordSale({ items, discountCents = 0, payment, receivedCe
            status = CASE WHEN pv.stock_qty - $2 <= 0 THEN 'esgotado' ELSE pv.status END,
            updated_at = NOW()
          FROM products p
-         WHERE pv.id = $1 AND p.id = pv.product_id AND pv.active = TRUE AND pv.stock_qty >= $2
+         WHERE pv.id = $1 AND p.id = pv.product_id AND p.active = TRUE AND pv.active = TRUE AND pv.stock_qty >= $2
          RETURNING pv.id, pv.sku, pv.price_cents, pv.cost_cents, p.name AS product_name, pv.color_name, pv.size`,
         [variantId, qty]
       );

@@ -48,6 +48,7 @@ export function calcLocalKitDiscount(items) {
 
 export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
   const [items, setItems] = useState(() => cartStore.getItems());
+  const [removedItem, setRemovedItem] = useState(null);
   const [bumps, setBumps] = useState([]);
   const [issues, setIssues] = useState([]);
   const [waMode, setWaMode] = useState(false);
@@ -56,6 +57,7 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
   const [waDelivery, setWaDelivery] = useState('unai_retirada');
   const [waNeighborhood, setWaNeighborhood] = useState('Centro');
   const [waAddress, setWaAddress] = useState('');
+  const [waCep, setWaCep] = useState('');
   const [waSubmitting, setWaSubmitting] = useState(false);
   const [waError, setWaError] = useState('');
 
@@ -66,7 +68,10 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
   }, []);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      setRemovedItem(null);
+      return;
+    }
     setItems(cartStore.getItems());
     fetchOrderBumps().then(setBumps);
     cartStore
@@ -79,6 +84,11 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
         setIssues([]);
       });
   }, [isOpen]);
+
+  const removeItem = (item) => {
+    setRemovedItem(item);
+    cartStore.removeItem(item.variant_id);
+  };
 
   const rawSubtotalCents = items.reduce(
     (sum, item) => sum + Number(item.price_cents || 0) * Number(item.quantity || 1),
@@ -176,6 +186,10 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
       setWaError('Informe seu WhatsApp com DDD.');
       return;
     }
+    if (waDelivery === 'unai_motoboy' && waCep.replace(/\D/g, '').length !== 8) {
+      setWaError('Informe o CEP de entrega com 8 dígitos.');
+      return;
+    }
     if (waDelivery === 'unai_motoboy' && waAddress.trim().length < 5) {
       setWaError('Informe a rua e número para entrega.');
       return;
@@ -199,12 +213,12 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
           email: `whatsapp@${brand.domain}`,
           phone: phoneDigits,
         },
-        shipping: {
-          cep: brand.address.cep,
-          street: waDelivery === 'unai_retirada' ? 'Retirada na Loja' : waAddress.trim(),
-          number: waDelivery === 'unai_retirada' ? 'S/N' : '1',
-          neighborhood: waNeighborhood.trim() || 'Centro',
+        shipping: waDelivery === 'unai_retirada' ? { method: waDelivery } : {
           method: waDelivery,
+          cep: waCep,
+          street: waAddress.trim(),
+          number: '1',
+          neighborhood: waNeighborhood.trim() || 'Centro',
         },
         payment: { method: 'whatsapp_arrange' },
       });
@@ -297,6 +311,17 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
               </Alert>
             ) : null}
 
+            {removedItem && (
+              <div className="cart-undo">
+                <span role="status">{removedItem.name} saiu da sacola.</span>
+                <Button type="button" variant="ghost" onPress={() => {
+                  cartStore.addItem(removedItem, removedItem.quantity);
+                  setRemovedItem(null);
+                }}>
+                  Desfazer
+                </Button>
+              </div>
+            )}
             {items.length === 0 ? (
               <div style={{ paddingBlock: '2.5rem', textAlign: 'center' }}>
                 <p style={{ color: 'var(--text-secondary)', marginBottom: '1rem' }}>
@@ -352,7 +377,9 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
                           isIconOnly
                           className="qty-dec"
                           aria-label={`Diminuir quantidade de ${item.name}`}
-                          onPress={() => cartStore.updateQuantity(item.variant_id, item.quantity - 1)}
+                          onPress={() => item.quantity === 1
+                            ? removeItem(item)
+                            : cartStore.updateQuantity(item.variant_id, item.quantity - 1)}
                         >
                           −
                         </Button>
@@ -363,6 +390,7 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
                           size="sm"
                           isIconOnly
                           className="qty-inc"
+                          isDisabled={item.quantity >= Math.min(99, item.stock_qty ?? 20)}
                           aria-label={`Aumentar quantidade de ${item.name}`}
                           onPress={() => cartStore.updateQuantity(item.variant_id, item.quantity + 1)}
                         >
@@ -377,7 +405,7 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
                       size="sm"
                       className="remove-item"
                       aria-label={`Remover ${item.name}`}
-                      onPress={() => cartStore.removeItem(item.variant_id)}
+                      onPress={() => removeItem(item)}
                     >
                       Remover
                     </Button>
@@ -538,13 +566,25 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
                   <select
                     className="field-control"
                     value={waDelivery}
-                    onChange={(e) => setWaDelivery(e.target.value)}
+                    onChange={(e) => { setWaDelivery(e.target.value); setWaError(''); }}
                   >
                     <option value="unai_retirada">Retirada na loja ({brandHelpers.cityUfDash}) — Grátis</option>
                     <option value="unai_motoboy">Entrega Motoboy ({brandHelpers.cityUfDash})</option>
                   </select>
                   {waDelivery === 'unai_motoboy' ? (
                     <>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="postal-code"
+                        required
+                        maxLength={9}
+                        aria-label="CEP de entrega"
+                        className="field-control"
+                        placeholder="CEP de entrega *"
+                        value={waCep}
+                        onChange={(e) => setWaCep(e.target.value)}
+                      />
                       <input
                         type="text"
                         required

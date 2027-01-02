@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { hasDatabaseUrl, query, getLocalStore } from '../db/client.js';
+import { hasDatabaseUrl, query, getLocalStore, withTransaction } from '../db/client.js';
 import { logAudit } from './adminService.js';
 import {
   encryptSensitive,
@@ -169,7 +169,7 @@ function toPublicTracking(record, events = []) {
   };
 }
 
-export async function createPrescription({ customer, files, notes, isControlled }) {
+export async function createPrescription({ customer, files, notes, isControlled }, { tx, rc2Ref = null } = {}) {
   const input = validatePrescriptionInput({ customer, files, notes, isControlled });
   const protocol = generateProtocol();
   const now = new Date().toISOString();
@@ -208,7 +208,9 @@ export async function createPrescription({ customer, files, notes, isControlled 
     if (!store.prescription_files) store.prescription_files = [];
     if (!store.prescription_events) store.prescription_events = [];
     record.id = (store.prescriptions.at(-1)?.id || 0) + 1;
+    record.rc2_ref = rc2Ref;
     store.prescriptions.push(record);
+    if (!rc2Ref) (store.rc2_prescription_deliveries ??= []).push({ prescription_id: record.id, acknowledged_at: null });
     for (const file of input.files) {
       store.prescription_files.push({
         id: (store.prescription_files.at(-1)?.id || 0) + 1,
@@ -228,47 +230,54 @@ export async function createPrescription({ customer, files, notes, isControlled 
     return toPublicTracking(record, store.prescription_events.filter((e) => e.prescription_id === record.id));
   }
 
-  const [saved] = await query(
-    `INSERT INTO prescriptions (
-       protocol, customer_name, customer_email, customer_phone,
-       customer_cpf_encrypted, customer_cpf_hash, customer_cpf_last4,
-       patient_name, cep, city, neighborhood, delivery_preference,
-       is_controlled, notes, status, files_count
-     ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'recebida',$15)
-     RETURNING *`,
-    [
-      record.protocol,
-      record.customer_name,
-      record.customer_email,
-      record.customer_phone,
-      record.customer_cpf_encrypted,
-      record.customer_cpf_hash,
-      record.customer_cpf_last4,
-      record.patient_name,
-      record.cep,
-      record.city,
-      record.neighborhood,
-      record.delivery_preference,
-      record.is_controlled,
-      record.notes,
-      record.files_count,
-    ]
-  );
-
-  for (const file of input.files) {
-    await query(
-      `INSERT INTO prescription_files (prescription_id, filename, mime_type, byte_size, file_url)
-       VALUES ($1,$2,$3,$4,$5)`,
-      [saved.id, file.filename, file.mime_type, file.byte_size, file.file_url]
+  const save = async (persist) => {
+    const [saved] = await persist(
+      `INSERT INTO prescriptions (
+         protocol, customer_name, customer_email, customer_phone,
+         customer_cpf_encrypted, customer_cpf_hash, customer_cpf_last4,
+         patient_name, cep, city, neighborhood, delivery_preference,
+         is_controlled, notes, status, files_count, rc2_ref
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'recebida',$15,$16)
+       RETURNING *`,
+      [
+        record.protocol,
+        record.customer_name,
+        record.customer_email,
+        record.customer_phone,
+        record.customer_cpf_encrypted,
+        record.customer_cpf_hash,
+        record.customer_cpf_last4,
+        record.patient_name,
+        record.cep,
+        record.city,
+        record.neighborhood,
+        record.delivery_preference,
+        record.is_controlled,
+        record.notes,
+        record.files_count,
+        rc2Ref,
+      ]
     );
-  }
-  await query(
-    `INSERT INTO prescription_events (prescription_id, status, note, admin_email)
-     VALUES ($1,'recebida',$2,'system')`,
-    [saved.id, 'Receita recebida pelo site. Aguardando análise farmacêutica.']
-  );
 
-  return toPublicTracking(saved, []);
+    for (const file of input.files) {
+      await persist(
+        `INSERT INTO prescription_files (prescription_id, filename, mime_type, byte_size, file_url)
+         VALUES ($1,$2,$3,$4,$5)`,
+        [saved.id, file.filename, file.mime_type, file.byte_size, file.file_url]
+      );
+    }
+    await persist(
+      `INSERT INTO prescription_events (prescription_id, status, note, admin_email)
+       VALUES ($1,'recebida',$2,'system')`,
+      [saved.id, 'Receita recebida pelo site. Aguardando análise farmacêutica.']
+    );
+
+    if (!rc2Ref) {
+      await persist('INSERT INTO rc2_prescription_deliveries (prescription_id) VALUES ($1)', [saved.id]);
+    }
+    return toPublicTracking(saved, []);
+  };
+  return tx ? save(tx) : withTransaction(save);
 }
 
 export async function trackPrescription({ protocol, contact, token = '' }) {
@@ -723,16 +732,80 @@ export async function importRc2Prescription({ ref, origin, name, phone, patientN
   }
   const originLabel = origin === 'site' ? 'site' : 'WhatsApp';
   const tag = `[RC2 ${ref}]`;
-  const existing = hasDatabaseUrl()
-    ? await query('SELECT protocol FROM prescriptions WHERE notes LIKE $1', [`%${tag}%`])
-    : (getLocalStore().prescriptions || []).filter((p) => p.notes.includes(tag));
-  if (existing.length) return { protocol: existing[0].protocol, duplicate: true };
+  const receive = async (tx) => {
+    if (tx) await tx('SELECT pg_advisory_xact_lock(hashtext($1), 7812)', [ref]);
+    const existing = tx
+      ? await tx('SELECT protocol FROM prescriptions WHERE rc2_ref = $1 OR starts_with(notes, $2) LIMIT 1', [ref, tag])
+      : (getLocalStore().prescriptions || []).filter((p) => p.rc2_ref === ref || p.notes?.startsWith(tag));
+    if (existing.length) return { protocol: existing[0].protocol, duplicate: true };
 
-  const created = await createPrescription({
-    customer: { name, phone, patient_name: patientName, delivery_preference: 'whatsapp' },
-    files: Array.isArray(files) ? files : [],
-    notes: `${tag} Origem: ${originLabel}. ${String(notes || '')}`.slice(0, 1200),
-    isControlled: false,
-  });
-  return { protocol: created.protocol, duplicate: false };
+    const created = await createPrescription({
+      customer: { name, phone, patient_name: patientName, delivery_preference: 'whatsapp' },
+      files: Array.isArray(files) ? files : [],
+      notes: `${tag} Origem: ${originLabel}. ${String(notes || '')}`.slice(0, 1200),
+      isControlled: false,
+    }, { rc2Ref: ref, tx });
+    return { protocol: created.protocol, duplicate: false };
+  };
+  return hasDatabaseUrl() ? withTransaction(receive) : receive();
+}
+
+/** Entradas do site para a fila de atendimento. Anexos e dados clínicos ficam no painel da Vivi. */
+export async function listPrescriptionsForRc2(after) {
+  const limit = 50;
+  const cutoff = new Date(Date.now() - 7 * 86400000).toISOString();
+  const rows = hasDatabaseUrl()
+    ? await query(
+        `SELECT id, protocol, customer_name, customer_phone, city, created_at
+           FROM prescriptions
+          WHERE id > $1 AND ($1 > 0 OR created_at >= $2)
+            AND rc2_ref IS NULL AND COALESCE(notes, '') NOT LIKE '[RC2 %'
+          ORDER BY id ASC LIMIT $3`,
+        [after, cutoff, limit],
+      )
+    : (getLocalStore().prescriptions || [])
+        .filter((p) => p.id > after && (after > 0 || p.created_at >= cutoff)
+          && !p.rc2_ref && !p.notes?.startsWith('[RC2 '))
+        .sort((a, b) => a.id - b.id).slice(0, limit);
+  return toRc2Requests(rows);
+}
+
+function toRc2Requests(rows) {
+  return rows.map(({ id, protocol, customer_name, customer_phone, city, created_at }) => ({
+    id: Number(id), protocol, name: customer_name, phone: customer_phone, city, createdAt: created_at,
+  }));
+}
+
+export async function listPendingRc2Deliveries() {
+  if (!hasDatabaseUrl()) {
+    const store = getLocalStore();
+    const pending = new Set((store.rc2_prescription_deliveries || [])
+      .filter((event) => !event.acknowledged_at).map((event) => event.prescription_id));
+    return toRc2Requests(store.prescriptions.filter((record) => pending.has(record.id))
+      .sort((a, b) => a.id - b.id).slice(0, 50));
+  }
+  const rows = await query(
+    `SELECT p.id, p.protocol, p.customer_name, p.customer_phone, p.city, p.created_at
+       FROM rc2_prescription_deliveries d JOIN prescriptions p ON p.id = d.prescription_id
+      WHERE d.acknowledged_at IS NULL ORDER BY d.prescription_id LIMIT 50`
+  );
+  return toRc2Requests(rows);
+}
+
+export async function acknowledgeRc2Deliveries(ids) {
+  if (!Array.isArray(ids) || ids.length < 1 || ids.length > 50 ||
+      ids.some((id) => !Number.isInteger(id) || id <= 0 || id > 2147483647)) {
+    throw Object.assign(new Error('Identificadores de entrega inválidos.'), { status: 400 });
+  }
+  if (!hasDatabaseUrl()) {
+    const selected = new Set(ids);
+    for (const event of getLocalStore().rc2_prescription_deliveries || []) {
+      if (selected.has(event.prescription_id)) event.acknowledged_at ??= new Date().toISOString();
+    }
+    return;
+  }
+  await query(
+    `UPDATE rc2_prescription_deliveries SET acknowledged_at = NOW()
+      WHERE prescription_id = ANY($1::int[]) AND acknowledged_at IS NULL`, [ids]
+  );
 }

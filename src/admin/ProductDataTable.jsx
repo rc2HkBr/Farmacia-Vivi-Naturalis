@@ -63,6 +63,7 @@ function productStockStatus(product) {
 const STOCK_FILTERS = [
   { id: 'todos', label: 'Todos' },
   { id: 'ativos', label: 'Ativos' },
+  { id: 'inativos', label: 'Inativos' },
   { id: 'baixo', label: 'Estoque baixo' },
   { id: 'esgotado', label: 'Esgotados' },
 ];
@@ -91,6 +92,7 @@ export function ProductDataTable({ products = [], onToggle, onEdit }) {
     const term = query.trim().toLowerCase();
     return products.filter((product) => {
       if (statusFilter === 'ativos' && !product.active) return false;
+      if (statusFilter === 'inativos' && product.active) return false;
       if (statusFilter === 'baixo') {
         const status = productStockStatus(product);
         if (!product.active || !status.low) return false;

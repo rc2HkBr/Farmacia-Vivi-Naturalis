@@ -17,15 +17,30 @@ export function PackageViewer3D({ config, fallback, className = '', open = false
   const hostRef = useRef(null);
   const viewerRef = useRef(null);
   const [ready, setReady] = useState(false);
+  const [nearViewport, setNearViewport] = useState(() => typeof IntersectionObserver === 'undefined');
 
   useEffect(() => {
-    if (!config || !hostRef.current || !supportsWebGL()) return undefined;
+    if (nearViewport || !hostRef.current) return undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setNearViewport(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '180px' });
+    observer.observe(hostRef.current);
+    return () => observer.disconnect();
+  }, [nearViewport]);
+
+  const shouldLoad = nearViewport || open;
+  useEffect(() => {
+    if (!shouldLoad || !config || !hostRef.current) return undefined;
     let disposed = false;
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (viewerRef.current) {
       viewerRef.current.setConfig(config);
       return undefined;
     }
+    if (!supportsWebGL()) return undefined;
     import('./showcaseScene.js')
       .then(({ createViewer }) => createViewer(hostRef.current, config, { reducedMotion }))
       .then((viewer) => {
@@ -40,7 +55,7 @@ export function PackageViewer3D({ config, fallback, className = '', open = false
     return () => {
       disposed = true;
     };
-  }, [config]);
+  }, [config, shouldLoad]);
 
   useEffect(() => {
     viewerRef.current?.setOpen?.(open);

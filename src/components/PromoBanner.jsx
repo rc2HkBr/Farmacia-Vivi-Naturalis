@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Button } from '@heroui/react';
+import { Button, Link } from '@heroui/react';
+import { ArrowRight, ChevronLeft, ChevronRight, MessageCircle } from 'lucide-react';
 import { Shine } from '@animate-ui/react/primitives/effects/shine';
 import { navigate } from '../router.js';
 import { brand, brandHelpers } from '../config/brand.js';
@@ -113,12 +114,15 @@ export function PromoBanner({ promos: promosProp, promo: single, interval = DEFA
   const productHref = promo.productSlug ? `/produto/${encodeURIComponent(promo.productSlug)}` : null;
   const ctaHref = productHref || (promo.triageTopic ? '#atendimento' : brandHelpers.whatsappLink(promo.ctaMessage || `Olá! Quero saber mais sobre ${promo.title}`));
   const ctaExternal = !productHref && !promo.triageTopic;
-  const onCtaClick = (event) => {
-    if (ctaExternal || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-    event.preventDefault();
-    if (productHref) navigate(productHref, { transitionTypes: ['push', 'nav-forward'] });
-    else openWhatsAppTriage(promo.triageTopic);
-  };
+  const ctaContent = (
+    <>
+      <strong className="promo-banner__cta-label">{promo.ctaLabel || 'Quero saber mais'}</strong>
+      {productHref && <strong className="promo-banner__cta-short">Ver produto</strong>}
+      <span className="promo-banner__cta-icon" aria-hidden="true">
+        {productHref ? <ArrowRight size={18} /> : <MessageCircle size={18} />}
+      </span>
+    </>
+  );
   const titleId = 'promo-banner-title';
 
   return (
@@ -194,15 +198,25 @@ export function PromoBanner({ promos: promosProp, promo: single, interval = DEFA
             )}
             <motion.div variants={itemVariants} className="promo-banner__actions">
               <Shine asChild loop loopDelay={2200} color="var(--promo-ink)" opacity={0.25}>
-                <a
-                  className="promo-banner__cta"
-                  href={ctaHref}
-                  onClick={onCtaClick}
-                  {...(ctaExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                >
-                  {promo.ctaLabel || 'Quero saber mais'}
-                  <span aria-hidden="true">→</span>
-                </a>
+                {productHref || ctaExternal ? (
+                  <Link
+                    className="promo-banner__cta"
+                    href={ctaHref}
+                    aria-describedby={productHref ? titleId : undefined}
+                    data-transition-types="push nav-forward"
+                    {...(ctaExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  >
+                    {ctaContent}
+                  </Link>
+                ) : (
+                  <Button
+                    className="promo-banner__cta"
+                    type="button"
+                    onPress={() => openWhatsAppTriage(promo.triageTopic)}
+                  >
+                    {ctaContent}
+                  </Button>
+                )}
               </Shine>
               {promo.secondaryHref && (
                 <Button
@@ -244,9 +258,16 @@ export function PromoBanner({ promos: promosProp, promo: single, interval = DEFA
 
         {count > 1 && (
           <div className="promo-banner__nav">
-            <button type="button" className="promo-banner__arrow" onClick={() => go(index - 1, -1)} aria-label="Anúncio anterior">
-              ‹
-            </button>
+            <Button
+              isIconOnly
+              variant="ghost"
+              type="button"
+              className="promo-banner__arrow"
+              onPress={() => go(index - 1, -1)}
+              aria-label="Anúncio anterior"
+            >
+              <ChevronLeft size={20} aria-hidden="true" />
+            </Button>
             <div className="promo-banner__dots" role="tablist" aria-label="Escolher anúncio">
               {promos.map((p, i) => (
                 <button
@@ -271,9 +292,16 @@ export function PromoBanner({ promos: promosProp, promo: single, interval = DEFA
                 </button>
               ))}
             </div>
-            <button type="button" className="promo-banner__arrow" onClick={() => go(index + 1, 1)} aria-label="Próximo anúncio">
-              ›
-            </button>
+            <Button
+              isIconOnly
+              variant="ghost"
+              type="button"
+              className="promo-banner__arrow"
+              onPress={() => go(index + 1, 1)}
+              aria-label="Próximo anúncio"
+            >
+              <ChevronRight size={20} aria-hidden="true" />
+            </Button>
           </div>
         )}
       </div>

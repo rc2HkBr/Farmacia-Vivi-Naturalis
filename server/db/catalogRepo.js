@@ -24,7 +24,7 @@ function sortProducts(list, sortKey = 'relevancia') {
   }
 }
 
-function applyCatalogFilters(publicProducts, filters = {}) {
+function applyCatalogFilters(publicProducts, filters = {}, categorySlugs = new Set()) {
   const {
     category,
     gender,
@@ -44,7 +44,7 @@ function applyCatalogFilters(publicProducts, filters = {}) {
   const normalizedSize = size ? String(size).trim().toUpperCase() : '';
 
   const filtered = publicProducts.filter((product) => {
-    if (category && product.category_slug !== category) return false;
+    if (category && !categorySlugs.has(product.category_slug)) return false;
     if (gender && product.gender !== gender && product.gender !== 'unissex') return false;
     if (featured === true && !product.featured) return false;
     if (isNew === true && !product.is_new) return false;
@@ -105,6 +105,7 @@ export async function getPublicSettings() {
 }
 
 function sanitizeSettings(s) {
+  const presentation = s.storefront_presentation || {};
   return {
     store_name: s.store_name || brand.name,
     legal_name: s.legal_name || brand.legalName,
@@ -135,6 +136,17 @@ function sanitizeSettings(s) {
     local_pickup_hours: s.local_pickup_hours || brand.hours.short,
     pharmacist_name: s.pharmacist_name || brand.pharmacist.name,
     pharmacist_crf: s.pharmacist_crf || brand.pharmacist.crf,
+    storefront_presentation: {
+      packaging_enabled: presentation.packaging_enabled === true,
+      ...(presentation.packaging_enabled === true ? {
+        packaging_image_url: presentation.packaging_image_url,
+        packaging_alt: presentation.packaging_alt,
+        packaging_description: presentation.packaging_description,
+      } : {}),
+      anvisa_afe: presentation.anvisa_afe || '',
+      anvisa_ae: presentation.anvisa_ae || '',
+      sanitary_license: presentation.sanitary_license || '',
+    },
     anvisa_notice:
       s.anvisa_notice ||
       'Venda sob prescrição de profissional habilitado, podendo este ser o nosso farmacêutico.',
@@ -223,11 +235,11 @@ export async function getHomeData() {
   let banners;
   if (!hasDatabaseUrl()) {
     const store = getLocalStore();
-    categories = store.categories.filter((c) => c.active).sort((a, b) => a.sort_order - b.sort_order);
+    categories = store.categories.filter((c) => c.active).sort((a, b) => a.sort_order - b.sort_order || a.id - b.id);
     banners = store.banners.filter((b) => b.active).sort((a, b) => a.sort_order - b.sort_order);
   } else {
     [categories, banners] = await Promise.all([
-      query('SELECT id, name, slug, description, image_url, sort_order FROM categories WHERE active = TRUE ORDER BY sort_order ASC'),
+      query('SELECT id, name, slug, description, image_url, sort_order, parent_slug FROM categories WHERE active = TRUE ORDER BY sort_order ASC, id ASC'),
       query('SELECT id, title, subtitle, cta_label, cta_href, image_desktop_url, image_mobile_url FROM banners WHERE active = TRUE ORDER BY sort_order ASC'),
     ]);
   }
@@ -290,11 +302,15 @@ export async function listPublicProducts(filters = {}) {
   const [allProducts, categories] = await Promise.all([
     getAllPublicProducts(),
     !hasDatabaseUrl()
-      ? Promise.resolve(getLocalStore().categories.filter((c) => c.active))
-      : query('SELECT id, name, slug, description, sort_order FROM categories WHERE active = TRUE ORDER BY sort_order ASC'),
+      ? Promise.resolve(getLocalStore().categories.filter((c) => c.active).sort((a, b) => a.sort_order - b.sort_order || a.id - b.id))
+      : query('SELECT id, name, slug, description, sort_order, parent_slug FROM categories WHERE active = TRUE ORDER BY sort_order ASC, id ASC'),
   ]);
 
-  const items = applyCatalogFilters(allProducts, filters);
+  const categoryAvailable = !filters.category || categories.some((category) => category.slug === filters.category);
+  const categorySlugs = new Set(categories
+    .filter((category) => category.slug === filters.category || category.parent_slug === filters.category)
+    .map((category) => category.slug));
+  const items = categoryAvailable ? applyCatalogFilters(allProducts, filters, categorySlugs) : [];
 
   // Opções disponíveis de filtro para a UI
   const facetColorsMap = new Map();

@@ -105,6 +105,17 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
     navigate(qs ? `${basePath}?${qs}` : basePath);
   };
 
+  const changeCategory = (slug) => {
+    const params = new URLSearchParams(window.location.search);
+    params.delete('page');
+    params.delete('categoria');
+    params.delete('lancamento');
+    const news = slug === 'novidades';
+    if (news) params.set('lancamento', 'true');
+    const path = slug && !news ? `/categoria/${encodeURIComponent(slug)}` : '/catalogo';
+    navigate(params.size ? `${path}?${params}` : path);
+  };
+
   const handleSortChange = (nextSort) => {
     const nextParams = new URLSearchParams(window.location.search);
     if (nextSort && nextSort !== 'relevancia') nextParams.set('ordenar', nextSort);
@@ -207,13 +218,29 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
 
   const categories = data.categories || [];
   const activeCategory = categories.find((c) => c.slug === filters.categoria);
+  const primaryCategories = categories.filter((category) => !category.parent_slug);
+  const primarySlug = activeCategory?.parent_slug || activeCategory?.slug || '';
+  const subcategories = categories.filter((category) => category.parent_slug === primarySlug && primarySlug);
+  const showingNews = !activeCategory && filters.lancamento === 'true';
+  if (categorySlug && !categories.some((category) => category.slug === categorySlug)) {
+    return (
+      <div className="container catalog-hero">
+        <div className="catalog-hero__copy">
+          <h1 className="display-heading">Categoria indisponível</h1>
+          <p>Explore as categorias disponíveis no catálogo.</p>
+          <a href="/catalogo" className="btn btn-outline">Abrir catálogo</a>
+        </div>
+      </div>
+    );
+  }
+
   const title = activeCategory
     ? activeCategory.name
     : filters.modalidade === 'pronta_entrega_unai'
       ? `Manipulado em ${brand.address.city} - ${brand.address.uf}`
       : filters.q
         ? `Busca: "${filters.q}"`
-        : 'Catálogo Completo';
+        : showingNews ? 'Novidades' : 'Catálogo Completo';
 
   const filterChipLabels = {
     unissex: 'Uso adulto',
@@ -356,13 +383,27 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
           label="Categorias de produtos"
           className="catalog-cat-rail"
           size="md"
-          value={filters.categoria}
-          onChange={(slug) => navigate(slug ? `/categoria/${slug}` : '/catalogo')}
+          value={showingNews ? 'novidades' : primarySlug}
+          onChange={changeCategory}
           options={[
             { value: '', label: 'Todas' },
-            ...categories.map((category) => ({ value: category.slug, label: category.name })),
+            ...primaryCategories.map((category) => ({ value: category.slug, label: category.name })),
+            ...(brand.slug === 'vivinaturalis' ? [{ value: 'novidades', label: 'Novidades' }] : []),
           ]}
         />
+        {subcategories.length ? (
+          <ChoiceChips
+            label="Subcategorias"
+            className="catalog-cat-rail"
+            size="md"
+            value={filters.categoria}
+            onChange={(slug) => changeCategory(slug || primarySlug)}
+            options={[
+              { value: primarySlug, label: 'Ver toda a categoria' },
+              ...subcategories.map((category) => ({ value: category.slug, label: category.name })),
+            ]}
+          />
+        ) : null}
       </div>
 
       <section className="container catalog-layout">

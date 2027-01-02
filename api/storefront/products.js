@@ -24,7 +24,7 @@ export default async function handler(req, res) {
     });
 
     return sendJson(res, 200, result, {
-      'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=86400',
+      'Cache-Control': 'no-cache',
     });
   } catch (err) {
     console.error('[api/storefront/products]', err);

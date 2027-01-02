@@ -149,7 +149,7 @@ async function runSeed() {
       )
       ON CONFLICT (slug) DO UPDATE SET
         name = EXCLUDED.name,
-        description = EXCLUDED.description,
+        description = CASE WHEN products.description ~ '^[[:space:]]*$' THEN EXCLUDED.description ELSE products.description END,
         short_description = EXCLUDED.short_description,
         active_ingredients = EXCLUDED.active_ingredients,
         pharmaceutical_form = EXCLUDED.pharmaceutical_form,

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { brand } from '../config/brand.js';
 
 async function api(method, url, body) {
   const res = await fetch(url, {
@@ -67,59 +68,73 @@ export function IntegrationsPanel() {
   };
 
   return (
-    <section className="admin-panel" aria-labelledby="ml-title">
-      <h2 id="ml-title" className="display-heading" style={{ fontSize: '1.3rem', marginBottom: '0.35rem' }}>
-        Mercado Livre
-      </h2>
-      <p style={{ margin: '0 0 0.9rem', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-        Cole as chaves do aplicativo criado no painel de desenvolvedores do Mercado Livre. Depois de salvas, a chave
-        secreta não aparece mais na tela: só mostramos se está configurada e os últimos 4 caracteres.
-      </p>
-
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', alignItems: 'center', margin: '0 0 1rem' }}>
-        <strong style={{ color: connection?.connected ? 'var(--color-success)' : 'var(--text-secondary)' }}>
-          {connection?.connected ? 'Conta conectada' : 'Conta não conectada'}
-        </strong>
-        <button type="button" className="btn btn-primary" disabled={busy} onClick={connect}>
-          {connection?.connected ? 'Reconectar conta' : 'Conectar conta do Mercado Livre'}
-        </button>
-      </div>
-
-      {!keys ? (
-        <p>Carregando…</p>
-      ) : (
-        <form onSubmit={save} style={{ display: 'grid', gap: '0.8rem', maxWidth: '640px' }}>
-          {keys.map((k) => (
-            <label key={k.key} style={{ display: 'grid', gap: '0.25rem' }}>
-              <span style={{ fontWeight: 600 }}>
-                {k.label}{' '}
-                <small style={{ fontWeight: 400, color: k.configured ? 'var(--color-success)' : 'var(--text-secondary)' }}>
-                  {k.configured ? `· configurada (…${k.last4})` : '· não configurada'}
-                </small>
-              </span>
-              <input
-                className="admin-input"
-                type={k.secret ? 'password' : 'text'}
-                autoComplete="off"
-                placeholder={k.configured ? 'Deixe vazio para manter' : ''}
-                value={values[k.key] || ''}
-                onChange={(e) => setValues({ ...values, [k.key]: e.target.value })}
-              />
-            </label>
-          ))}
+    <>
+      {brand.operationsAppUrl && (
+        <section className="admin-panel admin-vivi-app" aria-labelledby="admin-vivi-app-title">
           <div>
-            <button type="submit" className="btn btn-primary" disabled={busy}>
-              {busy ? 'Salvando…' : 'Salvar chaves'}
-            </button>
+            <h2 className="display-heading" id="admin-vivi-app-title">App Vivi Naturalis</h2>
+            <p>Abra o RC2 Farma para acessar o atendimento e ativar a licença da farmácia.</p>
+            <p>As solicitações de receita do site entram na fila do app. Os anexos enviados pelo app são encaminhados ao painel de receitas da farmácia.</p>
           </div>
-        </form>
+          <a className="btn btn-outline" href={brand.operationsAppUrl} target="_blank" rel="noopener noreferrer">
+            Abrir App Vivi Naturalis
+          </a>
+        </section>
       )}
-
-      {msg.text ? (
-        <p role="status" style={{ marginTop: '0.8rem', color: msg.type === 'error' ? 'var(--color-danger)' : 'var(--color-success)' }}>
-          {msg.text}
+      <section className="admin-panel" aria-labelledby="ml-title">
+        <h2 id="ml-title" className="display-heading" style={{ fontSize: '1.3rem', marginBottom: '0.35rem' }}>
+          Mercado Livre
+        </h2>
+        <p style={{ margin: '0 0 0.9rem', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+          Cole as chaves do aplicativo criado no painel de desenvolvedores do Mercado Livre. Depois de salvas, a chave
+          secreta não aparece mais na tela: só mostramos se está configurada e os últimos 4 caracteres.
         </p>
-      ) : null}
-    </section>
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', alignItems: 'center', margin: '0 0 1rem' }}>
+          <strong style={{ color: connection?.connected ? 'var(--color-success)' : 'var(--text-secondary)' }}>
+            {connection?.connected ? 'Conta conectada' : 'Conta não conectada'}
+          </strong>
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={connect}>
+            {connection?.connected ? 'Reconectar conta' : 'Conectar conta do Mercado Livre'}
+          </button>
+        </div>
+
+        {!keys ? (
+          <p>Carregando…</p>
+        ) : (
+          <form onSubmit={save} style={{ display: 'grid', gap: '0.8rem', maxWidth: '640px' }}>
+            {keys.map((k) => (
+              <label key={k.key} style={{ display: 'grid', gap: '0.25rem' }}>
+                <span style={{ fontWeight: 600 }}>
+                  {k.label}{' '}
+                  <small style={{ fontWeight: 400, color: k.configured ? 'var(--color-success)' : 'var(--text-secondary)' }}>
+                    {k.configured ? `· configurada (…${k.last4})` : '· não configurada'}
+                  </small>
+                </span>
+                <input
+                  className="admin-input"
+                  type={k.secret ? 'password' : 'text'}
+                  autoComplete="off"
+                  placeholder={k.configured ? 'Deixe vazio para manter' : ''}
+                  value={values[k.key] || ''}
+                  onChange={(e) => setValues({ ...values, [k.key]: e.target.value })}
+                />
+              </label>
+            ))}
+            <div>
+              <button type="submit" className="btn btn-primary" disabled={busy}>
+                {busy ? 'Salvando…' : 'Salvar chaves'}
+              </button>
+            </div>
+          </form>
+        )}
+
+        {msg.text ? (
+          <p role="status" style={{ marginTop: '0.8rem', color: msg.type === 'error' ? 'var(--color-danger)' : 'var(--color-success)' }}>
+            {msg.text}
+          </p>
+        ) : null}
+      </section>
+    </>
   );
 }

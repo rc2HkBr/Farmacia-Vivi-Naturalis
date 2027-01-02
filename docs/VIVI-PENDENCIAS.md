@@ -3,6 +3,15 @@
 Atualizado em 03/12/2026. Itens marcados como **P0** bloqueiam publicação em
 produção; **P1** são importantes para a operação; **P2** são evolução.
 
+## Fechamento do site antes da ampliação
+
+Os requisitos e critérios de entrega estão na [especificação do e-commerce](VIVI-ECOMMERCE.md).
+
+1. **Revisão sanitária.** Conferir com a farmacêutica responsável os dados da loja, o horário, os contatos, o alvará sanitário, a AFE e a AE quando aplicável. Validar se as regras de solicitação remota de medicamentos se aplicam ao fluxo da Vivi. Nesse caso, verificar o domínio `.com.br`, o endereço informado na AFE, as informações acessíveis na página inicial e o procedimento de recebimento e avaliação de receitas. A farmácia precisa validar quais itens, imagens e textos podem aparecer na vitrine. [RDC 44/2009, arts. 52 a 55](https://bvsms.saude.gov.br/bvs/saudelegis/anvisa/2009/rdc0044_17_08_2009.html)
+2. **Catálogo.** Usar **Produtos & Estoque → Cadastro** para incluir produtos e **Produtos → Editar** para atualizar as descrições. Usar **Desativar** para retirar um item da vitrine e o filtro **Inativos** para localizá-lo ou reativá-lo. Conferir preços e fotos com a equipe antes de publicar a versão.
+3. **Publicação.** Verificar no site publicado as descrições, o aviso de embalagem ilustrativa e o vídeo da página institucional. Conferir a navegação e a compra em celular.
+4. **Pedidos.** Validar em ambiente de teste um pedido do checkout até a **Central de Pedidos**, incluindo o status e o rastreamento. Depois da publicação, conferir a integração no ambiente da loja com a equipe.
+
 ## 1. Dados da empresa (P0)
 
 | Item | Onde atualizar | Observação |
