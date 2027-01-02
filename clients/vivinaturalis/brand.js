@@ -147,7 +147,6 @@ export default {
       {
         slug: 'shake-morosil',
         name: 'Shake Morosil',
-        badge: 'Carro-chefe da Vivi',
         backdrop: '#cfe6cd',
         glow: '#ffffff',
         labelTexture: '/assets/3d/rotulo-shake-morosil.webp',
