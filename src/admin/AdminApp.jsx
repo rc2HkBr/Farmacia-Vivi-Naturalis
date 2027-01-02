@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Alert, Button, Card, Chip, Input, Label, ListBox, Select, TextField } from '@heroui/react';
 import {
-  BarChart3,
   Boxes,
   CalendarClock,
   ArrowUpRight,
   ChevronDown,
+  BarChart3,
   CalendarDays,
   ClipboardList,
   HelpCircle,
@@ -479,6 +479,7 @@ export function AdminApp() {
   const [creatingProduct, setCreatingProduct] = useState(false);
   const [createProductError, setCreateProductError] = useState('');
   const [adminMenuOpen, setAdminMenuOpen] = useState(false);
+  const [viviChartRange, setViviChartRange] = useState(14);
   const [openNavGroups, setOpenNavGroups] = useState({ Operação: true });
   const [categoryForm, setCategoryForm] = useState(EMPTY_CATEGORY_FORM);
 
@@ -1256,7 +1257,7 @@ export function AdminApp() {
         ) : null}
 
         {!admin.open_access && !admin.totp_enabled ? (
-          <Card className="admin-panel rounded-none shadow-none mb-4" style={{ borderColor: 'var(--color-warning, #d97706)' }}>
+          <Card className={`admin-panel rounded-none shadow-none mb-4${brand.slug === 'vivinaturalis' ? ' admin-vivi-2fa' : ''}`} style={{ borderColor: 'var(--color-warning, #d97706)' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
               <div>
                 <h2 className="display-heading" style={{ fontSize: '1.2rem' }}>
@@ -1433,24 +1434,63 @@ export function AdminApp() {
             ) : null}
             {viviDashboard ? (
               <section className="admin-panel admin-vivi-chart" aria-labelledby="admin-vivi-chart-title">
-                <div className="admin-vivi-chart-head">
-                  <div>
-                    <h2 id="admin-vivi-chart-title">Vendas e entradas</h2>
-                    <p>Faturamento diário (últimos 14 dias)</p>
-                  </div>
-                </div>
                 {(() => {
-                  const days = tabData.metrics.daily_sales_14d || [];
-                  const max = Math.max(1, ...days.map((d) => d.cents));
+                  const all = tabData.metrics.daily_sales_90d || [];
+                  const days = all.slice(-viviChartRange);
+                  const total = days.reduce((acc, d) => acc + d.cents, 0);
+                  const maxVal = Math.max(0, ...days.map((d) => d.cents));
+                  const magnitude = maxVal > 0 ? 10 ** Math.floor(Math.log10(maxVal)) : 100;
+                  const step = magnitude / 2;
+                  const top = Math.max(step, Math.ceil(maxVal / step) * step);
+                  const ticks = [1, 0.75, 0.5, 0.25, 0].map((f) => top * f);
+                  const shortDate = (iso) => `${iso.slice(8)}/${iso.slice(5, 7)}`;
                   return (
-                    <div className="admin-vivi-bars" role="img" aria-label="Gráfico de faturamento diário dos últimos 14 dias">
-                      {days.map((d) => (
-                        <div className="admin-vivi-bar-col" key={d.date} title={`${d.date.slice(8)}/${d.date.slice(5, 7)}: ${formatBRL(d.cents)}`}>
-                          <div className="admin-vivi-bar" style={{ height: `${Math.max(2, (d.cents / max) * 100)}%` }} />
-                          <span>{d.date.slice(8)}/{d.date.slice(5, 7)}</span>
+                    <>
+                      <div className="admin-vivi-chart-head">
+                        <div className="admin-vivi-chart-title">
+                          <span className="admin-vivi-kpi-icon admin-vivi-kpi-icon--green" aria-hidden="true">
+                            <BarChart3 size={18} />
+                          </span>
+                          <div>
+                            <h2 id="admin-vivi-chart-title">Vendas e entradas</h2>
+                            <p>Faturamento diário · últimos {viviChartRange} dias · {formatBRL(total)}</p>
+                          </div>
                         </div>
-                      ))}
-                    </div>
+                        <div className="admin-vivi-range" role="group" aria-label="Período do gráfico">
+                          {[14, 30, 90].map((n) => (
+                            <button
+                              key={n}
+                              type="button"
+                              className={viviChartRange === n ? 'is-active' : ''}
+                              aria-pressed={viviChartRange === n}
+                              onClick={() => setViviChartRange(n)}
+                            >
+                              {n} dias
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="admin-vivi-chart-plot">
+                        <div className="admin-vivi-yaxis" aria-hidden="true">
+                          {ticks.map((v) => (
+                            <span key={v}>{formatBRL(v)}</span>
+                          ))}
+                        </div>
+                        <div className="admin-vivi-bars" style={{ '--vivi-bars': days.length }} role="img" aria-label={`Gráfico de faturamento diário dos últimos ${viviChartRange} dias`}>
+                          {ticks.map((v) => (
+                            <span key={`g-${v}`} className="admin-vivi-grid" aria-hidden="true" />
+                          ))}
+                          {days.map((d) => (
+                            <div className="admin-vivi-bar-col" key={d.date} title={`${shortDate(d.date)}: ${formatBRL(d.cents)}`}>
+                              <div className="admin-vivi-bar" style={{ height: `${Math.max(1.5, (d.cents / top) * 100)}%` }} />
+                              {days.length <= 14 || d === days[days.length - 1] || days.indexOf(d) % 7 === 0 ? (
+                                <span>{shortDate(d.date)}</span>
+                              ) : null}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </>
                   );
                 })()}
               </section>

@@ -2808,3 +2808,312 @@
   .admin-vivi-bar-col span { font-size: 0.56rem; }
   .admin-vivi-bars { gap: 0.25rem; }
 }
+
+/* ---------- Painel Vivi: ajuste fino no padrão visual da Colatto (cores da Vivi) ---------- */
+.admin-shell--vivinaturalis .admin-vivi-2fa {
+  background: #fff6e5;
+  border: 1px solid #ecd9a6;
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+.admin-shell--vivinaturalis .admin-vivi-2fa h2 {
+  color: #6b4a06;
+}
+
+/* Cabeçalho "Visão geral": herói em gradiente verde, com botão branco */
+.admin-shell--vivinaturalis .admin-vivi-dashboard-header {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  padding: 1.6rem 2rem 1.6rem 2.6rem;
+  background: radial-gradient(120% 140% at 100% 100%, #17734f, #0d4a34 45%, #0a3b29);
+  box-shadow: none;
+}
+
+.admin-shell--vivinaturalis .admin-vivi-dashboard-header::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-radial-gradient(circle at 100% 120%, rgba(255, 246, 231, 0.09) 0 1px, transparent 1px 34px);
+  mask-image: linear-gradient(90deg, transparent 35%, #000 100%);
+}
+
+.admin-shell--vivinaturalis .admin-vivi-dashboard-header > * {
+  position: relative;
+  z-index: 1;
+}
+
+.admin-shell--vivinaturalis .admin-main .admin-vivi-dashboard-header h1 {
+  font-size: clamp(2rem, 3.6vw, 2.6rem);
+  font-weight: 780;
+  letter-spacing: -0.04em;
+}
+
+.admin-shell--vivinaturalis .admin-vivi-dashboard-actions button {
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.admin-shell--vivinaturalis .admin-vivi-dashboard-action-main {
+  background: #ffffff;
+  color: #0e2a20;
+  border-color: #ffffff;
+}
+
+/* Cartões de indicadores: branco, borda suave, ícone de 46 px, rótulo em texto comum */
+.admin-shell--vivinaturalis .admin-vivi-kpi {
+  background: #ffffff;
+  border: 1px solid #e3e7e1;
+  border-radius: 14px;
+  padding: 16px 16.8px;
+  box-shadow: 0 1px 2px rgba(16, 40, 30, 0.04);
+}
+
+.admin-shell--vivinaturalis .admin-vivi-kpi-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  margin-bottom: 0.9rem;
+}
+
+.admin-shell--vivinaturalis .admin-vivi-kpi .kpi-label {
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ad-muted, #5c6b60);
+}
+
+.admin-shell--vivinaturalis .admin-vivi-kpi .kpi-value {
+  font-size: 1.6rem;
+  font-weight: 760;
+  letter-spacing: -0.03em;
+  color: var(--ad-ink);
+  margin-top: 0.2rem;
+}
+
+.admin-vivi-kpi-icon--green { background: #e3f4ea; color: #13805a; }
+.admin-vivi-kpi-icon--blue { background: #e7eefa; color: #2a64b0; }
+.admin-vivi-kpi-icon--violet { background: #efe9fb; color: #6a4bb5; }
+.admin-vivi-kpi-icon--gold { background: #fbf1dc; color: #9a6b12; }
+.admin-vivi-kpi-icon--red { background: #fbe7e5; color: #b4362a; }
+
+/* Gráfico */
+.admin-shell--vivinaturalis .admin-vivi-chart {
+  border-radius: 14px;
+  padding: 1.25rem 1.4rem 1.2rem;
+  background: #ffffff;
+  border: 1px solid #e3e7e1;
+  box-shadow: none;
+}
+
+.admin-vivi-chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.admin-vivi-chart-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.admin-vivi-chart-title .admin-vivi-kpi-icon {
+  margin: 0;
+  width: 40px;
+  height: 40px;
+}
+
+.admin-vivi-chart-head h2 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ad-ink);
+  margin: 0;
+}
+
+.admin-vivi-chart-head p {
+  margin: 0.15rem 0 0;
+  font-size: 0.8rem;
+  color: var(--ad-muted, #5c6b60);
+}
+
+.admin-vivi-range {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.admin-vivi-range button {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid #e3e7e1;
+  background: #ffffff;
+  color: #444444;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.admin-vivi-range button.is-active {
+  background: #0f5c41;
+  border-color: #0f5c41;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.admin-vivi-chart-plot {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+}
+
+.admin-vivi-yaxis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 210px;
+  font-size: 0.68rem;
+  color: var(--ad-muted, #5c6b60);
+  text-align: right;
+  padding-bottom: 22px;
+}
+
+.admin-shell--vivinaturalis .admin-vivi-bars {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--vivi-bars, 14), minmax(0, 1fr));
+  align-items: end;
+  gap: 3px;
+  height: 232px;
+  border-bottom: 1px solid #e3e7e1;
+}
+
+.admin-vivi-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1px dashed #e9ece7;
+}
+
+.admin-vivi-grid:nth-child(1) { top: 0; }
+.admin-vivi-grid:nth-child(2) { top: 25%; }
+.admin-vivi-grid:nth-child(3) { top: 50%; }
+.admin-vivi-grid:nth-child(4) { top: 75%; }
+.admin-vivi-grid:nth-child(5) { top: 100%; }
+
+.admin-vivi-bar-col {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  height: 100%;
+  min-width: 0;
+}
+
+.admin-shell--vivinaturalis .admin-vivi-bar {
+  width: 100%;
+  max-width: 26px;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, #1f7a57, #0f5c41);
+}
+
+.admin-vivi-bar-col span {
+  position: absolute;
+  bottom: -22px;
+  font-size: 0.62rem;
+  color: var(--ad-muted, #5c6b60);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .admin-shell--vivinaturalis .admin-vivi-chart-plot { grid-template-columns: 56px 1fr; }
+  .admin-vivi-yaxis { font-size: 0.58rem; }
+}
+
+/* Menu lateral verde escuro, como no admin da Colatto (o bloco de tema claro acima o tinha clareado). */
+.admin-shell--vivinaturalis .admin-sidebar {
+  background: #0e2a20;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.admin-shell--vivinaturalis .admin-sidebar > .brand-wordmark {
+  color: #ffffff !important;
+}
+
+.admin-shell--vivinaturalis .admin-sidebar > .brand-wordmark span {
+  color: #e8c170;
+}
+
+.admin-shell--vivinaturalis .admin-sidebar :is(.admin-nav-group__title, .admin-account-label) {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.admin-shell--vivinaturalis .admin-sidebar :is(.admin-nav-btn, .admin-mobile-menu-toggle) {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.admin-shell--vivinaturalis .admin-sidebar :is(.admin-nav-btn:hover) {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.admin-shell--vivinaturalis .admin-sidebar .admin-nav-btn.is-active {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.admin-shell--vivinaturalis .admin-sidebar .admin-nav-btn.is-active::before {
+  background: #e8c170;
+}
+
+.admin-shell--vivinaturalis .admin-sidebar .admin-store-link,
+.admin-shell--vivinaturalis .admin-sidebar .admin-nav-btn:not(.admin-revoke-btn) {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.admin-shell--vivinaturalis .admin-sidebar .admin-revoke-btn {
+  color: #ffb3a8;
+}
+
+/* Botão "Ir para loja" no menu escuro: contorno claro, como o "Ver Loja" da Colatto */
+.admin-shell--vivinaturalis .admin-sidebar .admin-store-link {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 10px;
+  justify-content: center;
+  color: #ffffff;
+}
+
+.admin-shell--vivinaturalis .admin-sidebar .admin-store-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+/* Eixo de valores alinhado às linhas de grade (mesma altura da área de barras) */
+.admin-vivi-yaxis {
+  height: 232px;
+  padding-bottom: 0;
+  position: relative;
+}
+
+.admin-vivi-yaxis span {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  line-height: 1;
+}
+
+.admin-vivi-yaxis span:nth-child(1) { top: 0; }
+.admin-vivi-yaxis span:nth-child(2) { top: 25%; }
+.admin-vivi-yaxis span:nth-child(3) { top: 50%; }
+.admin-vivi-yaxis span:nth-child(4) { top: 75%; }
+.admin-vivi-yaxis span:nth-child(5) { top: 100%; }

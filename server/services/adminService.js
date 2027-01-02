@@ -89,18 +89,18 @@ export async function getAdminDashboardData() {
     approvedOrders.filter((o) => now - new Date(o.created_at).getTime() <= 30 * dayMs)
   );
 
-  // Faturamento diário dos últimos 14 dias (fuso de Brasília), para o gráfico do painel.
-  const dailySales14d = [];
+  // Faturamento diário dos últimos 90 dias (fuso de Brasília); o painel mostra 14, 30 ou 90.
+  const dailySales90d = [];
   const brDayKey = (ms) => new Date(ms).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
   const dayIndex = new Map();
-  for (let i = 13; i >= 0; i -= 1) {
+  for (let i = 89; i >= 0; i -= 1) {
     const key = brDayKey(now - i * dayMs);
-    dayIndex.set(key, dailySales14d.length);
-    dailySales14d.push({ date: key, cents: 0 });
+    dayIndex.set(key, dailySales90d.length);
+    dailySales90d.push({ date: key, cents: 0 });
   }
   for (const o of approvedOrders) {
     const idx = dayIndex.get(brDayKey(new Date(o.created_at).getTime()));
-    if (idx !== undefined) dailySales14d[idx].cents += Number(o.total_cents || 0);
+    if (idx !== undefined) dailySales90d[idx].cents += Number(o.total_cents || 0);
   }
 
   const ticketAvgCents = approvedOrders.length
@@ -168,7 +168,7 @@ export async function getAdminDashboardData() {
   return {
     metrics: {
       sales_today_cents: salesTodayCents,
-      daily_sales_14d: dailySales14d,
+      daily_sales_90d: dailySales90d,
       sales_week_cents: salesWeekCents,
       sales_month_cents: salesMonthCents,
       ticket_avg_cents: ticketAvgCents,
